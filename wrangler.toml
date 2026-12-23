@@ -1,3 +1,15 @@
 name = "cijapati-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+
+# biarkan aktif sampai index.html baru sudah ter-deploy
+workers_dev = true
+
+routes = [
+  { pattern = "fotocijapati.my.id/api/*", zone_name = "fotocijapati.my.id" },
+  { pattern = "fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
+]
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "cijapatiT"
