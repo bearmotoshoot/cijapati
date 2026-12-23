@@ -22,13 +22,7 @@
   .ico{@apply grid place-items-center w-8 h-8 shrink-0 rounded-lg text-white hover:brightness-110 active:scale-95 transition}
   .day{@apply relative h-9 rounded-lg text-sm hover:bg-slate-800}
   .sel{@apply w-full min-w-0 h-8 bg-slate-950 border border-slate-700 rounded-md px-1.5 text-xs md:text-sm text-left truncate focus:outline-none focus:border-cyan-400}
-  #grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
-  .card{container-type:inline-size;content-visibility:auto;contain-intrinsic-size:auto 260px}
-  @container (max-width:150px){
-    .acts{flex-wrap:wrap}.acts .go{flex-basis:100%;height:1.75rem}.acts .ico{flex:1;width:auto;height:1.75rem}
-    .wide{display:none}.narrow{display:inline!important}.meta{padding:.25rem}.meta h3{font-size:11px}.badge{font-size:9px}
-  }
-  .narrow{display:none}
+  .card{content-visibility:auto;contain-intrinsic-size:auto 98px}
   #status:empty{display:none}
   .tab{@apply flex-1 md:flex-none h-8 px-4 rounded-md text-sm font-semibold text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-cyan-300}
   .tab[aria-selected="true"]{@apply bg-cyan-400 text-slate-950}
@@ -55,14 +49,13 @@
   <div id="filters" class="relative max-w-6xl mx-auto px-3 py-1.5">
     <select id="fMonth" class="hidden" aria-hidden="true" tabindex="-1"></select>
     <div class="flex gap-1 md:gap-1.5">
-      <div class="grid grid-cols-3 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
+      <div class="grid grid-cols-[0.8fr_1fr_1.2fr] md:grid-cols-3 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
         <select id="fSpot" class="sel" aria-label="Lokasi"></select>
         <button id="fDate" type="button" class="sel" aria-label="Tanggal">Tanggal</button>
-        <input id="fQ" type="search" class="sel" placeholder="Cari nama" aria-label="Cari fotografer">
+        <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
       </div>
       <div class="flex gap-1 md:gap-1.5 ml-auto">
         <button id="share" type="button" class="sel !w-8 md:!w-auto shrink-0 !text-cyan-300 grid place-items-center" aria-label="Bagikan" title="Bagikan"><svg viewBox="0 0 24 24" class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span class="hidden md:inline">Bagikan</span></button>
-        <button id="cols" type="button" class="w-8 h-8 shrink-0 rounded-md border border-cyan-400 text-cyan-300 text-sm font-bold active:scale-90 transition"></button>
       </div>
     </div>
     <div id="cal" class="hidden glass absolute left-3 top-full z-30 p-2 w-[min(20rem,calc(100%-1.5rem))] max-h-[calc(100dvh-11rem)] overflow-y-auto shadow-2xl shadow-black"></div>
@@ -72,20 +65,20 @@
 <main class="max-w-6xl mx-auto px-3 pt-1.5">
   <div id="katalog">
   <p id="status" class="text-center text-slate-400 py-8">Memuat…</p>
-  <div id="grid" class="gap-1.5 md:gap-3"></div>
+  <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2"></div>
   <div id="more" class="h-8"></div>
   </div>
   <section id="tentang" class="hidden max-w-2xl mx-auto py-3 space-y-3">
     <div class="glass p-4">
       <h2 class="text-lg font-bold text-white mb-1">Tentang web</h2>
-      <p class="text-sm leading-relaxed">Web ini dibangun secara otodidak oleh <b class="text-cyan-300">Bear</b> dari berbagai referensi, dengan tujuan memudahkan para rider menemukan foto terbaiknya dengan cepat setelah riding.</p>
+      <p class="text-sm leading-relaxed">Web ini dibangun secara otodidak oleh <b class="text-cyan-300">Bear Motoshoot</b>, dengan tujuan memudahkan para rider menemukan foto terbaiknya dengan cepat setelah riding.</p>
     </div>
     <div class="glass p-4">
       <h2 class="text-lg font-bold text-white mb-2">Panduan cepat</h2>
-      <ol class="list-decimal pl-5 space-y-1.5 text-sm leading-relaxed marker:text-cyan-300">
-        <li>Pilih tanggal riding. Persempit dengan lokasi atau nama fotografer, lalu cocokkan jam kamu lewat.</li>
-        <li>Tekan <b>Galeri</b> pada kartu fotografer dan cari fotomu.</li>
-        <li>Unduh atau pesan foto sesuai ketentuan fotografer. Jangan hapus watermark, dan tag fotografernya saat mengunggah.</li>
+      <ol class="list-decimal pl-5 space-y-1 text-sm marker:text-cyan-300">
+        <li>Pilih tanggal riding dan lokasi.</li>
+        <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
+        <li>Hargai karya: jangan hapus watermark, tag FG saat unggah.</li>
       </ol>
     </div>
     <div class="glass p-4">
@@ -213,17 +206,18 @@ function card(x) {
     const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} di ${x.spot} dari Rekap Link Cijapati.`;
     const chat = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg>';
     const cam = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
-    return `<article class="card glass overflow-hidden ${x.pinned ? '!border-cyan-300 shadow-[0_0_18px_rgba(6,182,212,.35)]' : ''}">
-      <div class="relative">${img(x.cover, 'w-full')}
-        <span class="badge absolute top-1 left-1 bg-slate-950/80 rounded px-1 text-[10px]"><span class="wide">${esc(fmtDate(x.date))}</span><span class="narrow">${esc(dmy(x.date).slice(0, 5))}</span></span>
-        <span class="badge absolute bottom-1 left-1 bg-slate-950/80 text-cyan-300 rounded px-1 text-[10px]">${esc(x.start)}–${esc(x.end)}</span>
-        ${x.pinned ? '<span class="absolute top-1 right-1 bg-cyan-300 text-slate-950 rounded px-1 text-[10px] font-bold" title="Unggulan">★</span>' : ''}
+    return `<article class="card glass flex gap-2.5 p-2 min-w-0 ${x.pinned ? '!border-cyan-300 shadow-[0_0_12px_rgba(6,182,212,.3)]' : ''}">
+      <div class="relative shrink-0 self-center">${img(x.cover, 'w-20 h-20 rounded-lg')}
+        ${x.pinned ? '<span class="absolute top-0.5 right-0.5 bg-cyan-300 text-slate-950 rounded px-1 text-[10px] font-bold" title="Unggulan">★</span>' : ''}
       </div>
-      <div class="meta p-1.5">
-        <h3 class="truncate text-sm font-semibold text-white leading-tight">${esc(x.name)}</h3>
-        <p class="truncate text-[11px] text-slate-400 mb-1.5">${esc(x.spot)}</p>
-        <div class="acts flex gap-1">
-          <a class="go flex-1 min-w-0" target="_blank" rel="noopener" href="${esc(x.link)}"><span class="wide">Buka </span>Galeri</a>
+      <div class="flex-1 min-w-0 flex flex-col justify-between gap-1">
+        <div class="leading-tight">
+          <h3 class="truncate text-sm font-semibold text-white">${esc(x.name)}</h3>
+          <p class="truncate text-[11px] text-slate-400">${esc(x.spot)}</p>
+          <p class="flex flex-wrap gap-x-2 text-[11px] text-slate-300"><span>${esc(fmtDate(x.date))}</span><span class="text-cyan-300">${esc(x.start)}–${esc(x.end)}</span></p>
+        </div>
+        <div class="flex gap-1.5">
+          <a class="go flex-1 min-w-0" target="_blank" rel="noopener" href="${esc(x.link)}">Buka Galeri</a>
           <a class="ico bg-gradient-to-br from-emerald-400 to-green-600" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(hi)}">${chat}</a>
           ${x.ig ? `<a class="ico bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" href="https://instagram.com/${esc(x.ig)}">${cam}</a>` : ''}
         </div>
@@ -242,21 +236,8 @@ function addBatch() {
 }
 const watcher = new IntersectionObserver(e => e[0].isIntersecting && addBatch(), { rootMargin: '600px' });
 
-// Pilihan kolom: HP 2-3-4, PC 4-5-6
 const wide = matchMedia('(min-width:768px)');
-function setCols(n) {
-  const list = wide.matches ? [4, 5, 6] : [2, 3, 4], key = wide.matches ? 'cjColsPc' : 'cjColsHp';
-  const cur = list.includes(n) ? n : list.includes(+localStorage.getItem(key)) ? +localStorage.getItem(key) : list[0];
-  localStorage.setItem(key, cur);
-  $('#grid').style.setProperty('--cols', cur);
-  const next = list[(list.indexOf(cur) + 1) % list.length];
-  $('#cols').textContent = cur;
-  $('#cols').dataset.next = next;
-  $('#cols').setAttribute('aria-label', `${cur} kolom. Ketuk untuk ${next} kolom`);
-}
-$('#cols').onclick = () => setCols(+$('#cols').dataset.next);
-wide.onchange = () => { setCols(); if ($('#fMonth').value) render(); };
-setCols();
+wide.onchange = () => { if ($('#fMonth').value) render(); };
 
 // Bagikan link sesuai tanggal & spot yang sedang dipilih
 $('#share').onclick = async () => {
