@@ -1,5 +1,6 @@
 // cijapati-worker.js
-// Binding: R2_BUCKET (R2) · Secret: WORKER_SECRET (min. 32 karakter acak)
+// Binding: R2_BUCKET (R2)
+// Secret: WORKER_SECRET (tanda tangan token) dan ADMIN_KEY (kunci admin); min. 32 karakter acak, harus berbeda
 const DIR = 'cijapati-dir/', USERS = '_private/photographers.json', CONF = '_private/config.json';
 const QRIS = DIR + 'qris/';
 const enc = new TextEncoder();
@@ -61,7 +62,7 @@ const months = async env => (await read(env, DIR + 'index.json', { months: [] })
 const allItems = async env => (await Promise.all((await months(env)).map(async m =>
   (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
 const delCover = (env, key) => key && env.R2_BUCKET.delete(key);
-const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned });
+const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned, pending: !!u.pending });
 
 function cleanWa(v) {
   let n = String(v || '').replace(/\D/g, '');
@@ -158,7 +159,8 @@ async function saveSession(env, ctx, req, username, id) {
   if (link.protocol !== 'https:') throw new Fail('Link harus diawali https://');
   const spot = text(f.get('spot'), 60, 'Lokasi');
   const spots = (await read(env, CONF, {})).spots || [];
-  if (spots.length && !spots.includes(spot)) throw new Fail('Pilih lokasi dari daftar');
+  if (!spots.length) throw new Fail('Daftar lokasi belum diatur developer');
+  if (!spots.includes(spot)) throw new Fail('Pilih lokasi dari daftar');
 
   const u = (await read(env, USERS, { users: [] })).users.find(x => x.username === username);
   if (!u) throw new Fail('Akun tidak ditemukan', 401);
@@ -209,12 +211,13 @@ async function api(req, env, ctx, path) {
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
     if (String(b.password || '').length < 8) throw new Fail('Password minimal 8 karakter');
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-    const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(b.password, salt) };
+    const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(b.password, salt), pending: true, created: Date.now() };
     await mutate(env, ctx, req, USERS, { users: [] }, d => {
       if (d.users.some(x => x.username === username || x.wa === u.wa)) throw new Fail('Username atau nomor WA sudah terdaftar');
+      if (d.users.filter(x => x.pending).length >= 30) throw new Fail('Antrean pendaftaran penuh, coba lagi nanti', 429);
       d.users.push(u);
     });
-    return json({ token: await sign(env, username), user: profile(u) });
+    return json({ pending: true }); // token baru diberikan setelah disetujui developer
   }
 
   if (path === 'login' && method === 'POST') {
@@ -223,6 +226,7 @@ async function api(req, env, ctx, path) {
     try { wa = cleanWa(id); } catch {}
     const u = (await read(env, USERS, { users: [] })).users.find(x => x.username === id || (wa && /^[\d+\s-]+$/.test(id) && x.wa === wa));
     if (!u || u.hash !== await hashPw(String(b.password), u.salt)) throw new Fail('Akun atau password salah', 401);
+    if (u.pending) throw new Fail('Akun menunggu persetujuan developer', 403);
     return json({ token: await sign(env, u.username), user: profile(u) });
   }
 
@@ -237,7 +241,8 @@ async function api(req, env, ctx, path) {
   }
 
   if (path.startsWith('admin')) {
-    if (!env.WORKER_SECRET || req.headers.get('Authorization') !== 'Admin ' + env.WORKER_SECRET) throw new Fail('Kunci admin salah', 401);
+    if (!env.ADMIN_KEY || env.ADMIN_KEY === env.WORKER_SECRET) throw new Fail('ADMIN_KEY belum diatur atau sama dengan WORKER_SECRET', 500);
+    if (req.headers.get('Authorization') !== 'Admin ' + env.ADMIN_KEY) throw new Fail('Kunci admin salah', 401);
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
@@ -263,6 +268,12 @@ async function api(req, env, ctx, path) {
         return x;
       });
       await syncProfile(env, ctx, req, u);
+    } else if (path === 'admin/approve' || path === 'admin/reject') {
+      await mutate(env, ctx, req, USERS, { users: [] }, d => {
+        const i = d.users.findIndex(x => x.username === b.username && x.pending);
+        if (i < 0) throw new Fail('Pendaftaran tidak ditemukan', 404);
+        if (path === 'admin/approve') delete d.users[i].pending; else d.users.splice(i, 1);
+      });
     } else if (path === 'admin/delete') {
       const x = await removeEntry(env, ctx, req, String(b.month), b.id);
       await delCover(env, x.cover);
@@ -271,6 +282,8 @@ async function api(req, env, ctx, path) {
   }
 
   const username = await verify(env, req);
+  const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === username);
+  if (!account || account.pending) throw new Fail('Akun tidak aktif', 401);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
     if (b.password && b.password.length < 8) throw new Fail('Password minimal 8 karakter');
