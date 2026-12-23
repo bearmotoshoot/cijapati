@@ -146,7 +146,11 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
   <div id="katalog">
   <p id="status" class="text-center text-slate-400 py-8">Memuat…</p>
   <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2"></div>
-  <div id="more" class="h-8"></div>
+  <nav id="pager" class="hidden flex items-center justify-center gap-2" style="padding-top:.75rem" aria-label="Halaman daftar">
+    <button id="pPrev" type="button" class="btn">Sebelumnya</button>
+    <span id="pInfo" class="text-sm text-slate-400" role="status"></span>
+    <button id="pNext" type="button" class="btn">Berikutnya</button>
+  </nav>
   </div>
   
   <footer class="text-center py-6"></footer>
@@ -176,7 +180,7 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 </dialog>
 
 <dialog id="dlg">
-  <div class="flex justify-between items-center mb-3"><h2 id="dTitle" class="text-lg font-bold"></h2><button id="dClose" class="btn !py-1">Tutup</button></div>
+  <div class="flex justify-between items-center mb-3"><h2 id="dTitle" class="text-lg font-bold"></h2><div class="flex gap-2 shrink-0"><button id="dOut" type="button" class="btn !py-1 text-rose-300 hidden">Keluar</button><button id="dClose" class="btn !py-1">Tutup</button></div></div>
   <p id="msg" role="status" class="text-sm text-cyan-300 mb-2"></p>
   <div id="dBody" class="space-y-3"></div>
 </dialog>
@@ -239,6 +243,7 @@ const data = f => Object.fromEntries(new FormData(f));
 function open(title, html) {
   cropper?.destroy(); cropper = null;
   $('#dlg').classList.remove('big'); $('#dBody').onclick = null;
+  $('#dOut').classList.add('hidden');
   $('#dTitle').textContent = title; $('#dBody').innerHTML = html; say('');
   if (!$('#dlg').open) $('#dlg').showModal();
 }
@@ -253,7 +258,7 @@ async function loadIndex() {
   } catch { $('#status').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
 }
 async function loadMonth() {
-  $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = '';
+  $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; $('#pager').classList.add('hidden');
   try {
     const m = $('#fMonth').value, r = await fetch(`${API}/cijapati-dir/${m}.json`);
     items = r.ok ? (await r.json()).items : [];
@@ -277,7 +282,7 @@ async function pickDate(d, view) {
     if (![...sel.options].some(o => o.value === m)) sel.add(new Option(fmtMonth(m), m));
     sel.value = m; await loadMonth();
   }
-  date = d; render();
+  date = d; page = 1; render();
 }
 function render() {
   const mon = $('#fMonth').value;
@@ -286,7 +291,7 @@ function render() {
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
     .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
   $('#status').textContent = list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
-  queue = list; $('#grid').innerHTML = ''; addBatch();
+  queue = list; showPage();
 }
 function card(x) {
     const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} di ${x.spot} dari Foto Cijapati.`;
@@ -310,18 +315,28 @@ function card(x) {
         <a class="self-end text-[10px] text-slate-500 underline" target="_blank" rel="noopener" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(`Halo ${x.name}, link galeri dari Foto Cijapati tidak bisa dibuka.\nSesi: ${fmtDate(x.date)}, ${x.spot}\nLink: ${x.link}`)}">Lapor link rusak</a>
       </div></article>`;
 }
-$('#fMonth').onchange = loadMonth;
+$('#fMonth').onchange = () => { page = 1; loadMonth(); };
 let timer;
-$('#fSpot').onchange = render;
-$('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(render, 200); };
+$('#fSpot').onchange = () => { page = 1; render(); };
+$('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { page = 1; render(); }, 200); };
 
-// Kartu dimuat bertahap saat digulir
-function addBatch() {
-  $('#grid').insertAdjacentHTML('beforeend', queue.splice(0, 24).map(card).join(''));
-  watcher.unobserve($('#more'));
-  if (queue.length) watcher.observe($('#more'));
+// Daftar dibagi per halaman
+const PER_PAGE = 20;
+let page = 1;
+function showPage() {
+  const total = Math.max(1, Math.ceil(queue.length / PER_PAGE));
+  page = Math.min(Math.max(page, 1), total);
+  $('#grid').innerHTML = queue.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card).join('');
+  $('#pager').classList.toggle('hidden', total < 2);
+  $('#pInfo').textContent = `Halaman ${page} dari ${total}`;
+  $('#pPrev').disabled = page === 1;
+  $('#pNext').disabled = page === total;
+  $('#pPrev').style.opacity = page === 1 ? .4 : 1;
+  $('#pNext').style.opacity = page === total ? .4 : 1;
 }
-const watcher = new IntersectionObserver(e => e[0].isIntersecting && addBatch(), { rootMargin: '600px' });
+function turnPage(step) { page += step; showPage(); scrollTo({ top: 0 }); }
+$('#pPrev').onclick = () => turnPage(-1);
+$('#pNext').onclick = () => turnPage(1);
 
 const wide = matchMedia('(min-width:768px)');
 wide.onchange = () => { if ($('#fMonth').value) render(); };
@@ -335,7 +350,7 @@ const SORTS = {
   time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date)
 };
 $('#fSort').value = SORTS[localStorage.getItem('cjSort')] ? localStorage.getItem('cjSort') : 'new';
-$('#fSort').onchange = () => { localStorage.setItem('cjSort', $('#fSort').value); render(); toast('Urutan: ' + $('#fSort').selectedOptions[0].text); };
+$('#fSort').onchange = () => { localStorage.setItem('cjSort', $('#fSort').value); page = 1; render(); toast('Urutan: ' + $('#fSort').selectedOptions[0].text); };
 async function loadSpots() { try { SPOTS = (await call('spots', 'GET', null, null)).spots; } catch {} }
 $('#fDate').onclick = () => $('#cal').classList.contains('hidden') ? showCal(date ? date.slice(0, 7) : $('#fMonth').value || today().slice(0, 7)) : $('#cal').classList.add('hidden');
 
@@ -449,13 +464,13 @@ function dashboard(tab = 'sesi') {
       <div id="pickCal" class="hidden glass p-2"></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
     <div data-panel="profil" class="space-y-2">
-      <form id="fp" class="space-y-2">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}${save('Simpan profil')}</form>
-      <button id="out" class="btn w-full text-rose-300">Keluar</button></div>
+      <form id="fp" class="space-y-2">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}${save('Simpan profil')}</form></div>
     <form id="fs2" data-panel="sandi" class="space-y-2">${field('oldPassword', 'Password lama', 'password')}${field('password', 'Password baru (min. 8 karakter)', 'password', '', 'required minlength="8"')}${save('Ganti password')}</form>`);
   panes(tab);
   loadSpots();
   $('[data-pane="tambah"]').onclick = () => sessionForm();
-  $('#out').onclick = logout;
+  $('#dOut').classList.remove('hidden');
+  $('#dOut').onclick = logout;
   $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     const res = await call('me', 'PUT', data(e.target)); saveToken(res.token); saveMe(res.user); loadIndex(); $('#dTitle').textContent = 'Halo, ' + me.name; say('Profil tersimpan');
   }); };
@@ -509,6 +524,7 @@ async function sessionForm(x) {
     <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Terapkan Crop</button></div>
     <img id="preview" alt="Pratinjau sampul" class="w-40 aspect-square rounded-lg ${x ? '' : 'hidden'}" ${x ? `src="${esc(API + '/' + x.cover)}"` : ''}>
     <button class="btn cta w-full">Simpan sesi</button></form><button id="back" class="btn w-full">Kembali</button>`);
+  if (!x) $('#dOut').classList.remove('hidden'); // tab Tambah sesi
   $('#back').onclick = () => dashboard();
   document.querySelectorAll('[data-pane]').forEach(b => { b.setAttribute('aria-selected', b.dataset.pane === 'tambah'); if (b.dataset.pane !== 'tambah') b.onclick = () => dashboard(b.dataset.pane); });
   const linkIn = $('#fs').elements.link;
