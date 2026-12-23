@@ -27,6 +27,14 @@
   .tab{@apply flex-1 md:flex-none h-8 px-4 rounded-md text-sm font-semibold text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-cyan-300}
   .tab[aria-selected="true"]{@apply bg-cyan-400 text-slate-950}
   dialog{@apply w-[min(30rem,94vw)] max-h-[90dvh] p-4 bg-[#0f172a] text-slate-200 border border-cyan-400/30 rounded-2xl}
+  dialog.big{width:min(46rem,94vw)}
+  .tabs{@apply flex gap-1 p-0.5 rounded-lg bg-slate-950 border border-slate-700 overflow-x-auto}
+  .tabs .tab{@apply flex-1 px-2 text-xs whitespace-nowrap}
+  .list{@apply grid gap-1.5 content-start max-h-[52dvh] overflow-y-auto overscroll-contain}
+  .row{@apply flex items-center gap-2 min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-1.5 text-sm}
+  .sm{@apply shrink-0 !px-2 !py-1 !text-xs}
+  [data-panel].hidden{display:none}
+  dialog .inp{@apply py-1.5}
   dialog::backdrop{background:#000b}
 </style>
 </head>
@@ -55,7 +63,12 @@
         <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
       </div>
       <div class="flex gap-1 md:gap-1.5 ml-auto">
-        <button id="share" type="button" class="sel !w-8 md:!w-auto shrink-0 !text-cyan-300 grid place-items-center" aria-label="Bagikan link web" title="Bagikan link web"><svg viewBox="0 0 24 24" class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span class="hidden md:inline">Bagikan link</span></button>
+        <label class="sel !w-8 md:!w-auto shrink-0 relative flex items-center justify-center gap-1 !text-cyan-300 focus-within:border-cyan-400" title="Urutkan">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg><span class="hidden md:inline">Urutkan</span>
+          <select id="fSort" class="absolute inset-0 w-full opacity-0 cursor-pointer bg-slate-950 text-slate-200" aria-label="Urutkan">
+            <option value="new">Terbaru</option><option value="old">Terlama</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option><option value="time">Jam paling pagi</option>
+          </select>
+        </label>
       </div>
     </div>
     <div id="cal" class="hidden glass absolute left-3 top-full z-30 p-2 w-[min(20rem,calc(100%-1.5rem))] max-h-[calc(100dvh-11rem)] overflow-y-auto shadow-2xl shadow-black"></div>
@@ -80,6 +93,11 @@
         <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
         <li>Hargai karya: jangan hapus watermark, tag FG saat unggah.</li>
       </ol>
+    </div>
+    <div class="glass p-4">
+      <h2 class="text-lg font-bold text-white mb-1">Bagikan web ini</h2>
+      <p class="text-sm text-slate-400 mb-3">Kirim link ke teman riding supaya mereka juga bisa mencari fotonya.</p>
+      <button id="btnCopyLink" type="button" class="btn w-full !text-cyan-300">Salin link</button>
     </div>
     <div class="glass p-4">
       <h2 class="text-lg font-bold text-white mb-1">Support developer</h2>
@@ -132,7 +150,7 @@ const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { mo
 const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
 const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null'), adminKey = '';
-let SPOTS = [], queue = [], items = [], date = '', cropper, blob, mine = [], editing;
+let adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, blob, mine = [], editing;
 
 async function call(path, method = 'GET', body, auth = token && 'Bearer ' + token) {
   const headers = auth ? { Authorization: auth } : {};
@@ -153,6 +171,7 @@ const say = t => $('#msg').textContent = t || '';
 const data = f => Object.fromEntries(new FormData(f));
 function open(title, html) {
   cropper?.destroy(); cropper = null;
+  $('#dlg').classList.remove('big'); $('#dBody').onclick = null;
   $('#dTitle').textContent = title; $('#dBody').innerHTML = html; say('');
   if (!$('#dlg').open) $('#dlg').showModal();
 }
@@ -198,7 +217,7 @@ function render() {
   $('#fDate').textContent = date ? dmy(date) : !mon ? 'Tanggal' : wide.matches ? fmtMonth(mon) : new Date(mon + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
   const q = $('#fQ').value.trim().toLowerCase(), spot = $('#fSpot').value;
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
-    .sort((a, b) => b.pinned - a.pinned || b.date.localeCompare(a.date) || a.start.localeCompare(b.start));
+    .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
   $('#status').textContent = list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
   queue = list; $('#grid').innerHTML = ''; addBatch();
 }
@@ -239,16 +258,16 @@ const watcher = new IntersectionObserver(e => e[0].isIntersecting && addBatch(),
 const wide = matchMedia('(min-width:768px)');
 wide.onchange = () => { if ($('#fMonth').value) render(); };
 
-// Bagikan link sesuai tanggal & spot yang sedang dipilih
-$('#share').onclick = async () => {
-  const u = new URL(location.pathname, location.origin), spot = $('#fSpot').value;
-  if (date) u.searchParams.set('tgl', date);
-  if (spot) u.searchParams.set('spot', spot);
-  const text = `Foto riding Cijapati${date ? ' ' + fmtDate(date) : ''}${spot ? ' di ' + spot : ''}`;
-  if (navigator.share) return navigator.share({ title: 'Rekap Link Cijapati', text, url: u.href }).catch(() => {});
-  try { await navigator.clipboard.writeText(`${text}\n${u.href}`); toast('Link tersalin'); }
-  catch { prompt('Salin link ini', u.href); }
+// Pilihan urutan diingat di perangkat; FG unggulan tetap di atas
+const SORTS = {
+  new: (a, b) => b.date.localeCompare(a.date) || a.start.localeCompare(b.start),
+  old: (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
+  az: (a, b) => a.name.localeCompare(b.name, 'id') || b.date.localeCompare(a.date),
+  za: (a, b) => b.name.localeCompare(a.name, 'id') || b.date.localeCompare(a.date),
+  time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date)
 };
+$('#fSort').value = SORTS[localStorage.getItem('cjSort')] ? localStorage.getItem('cjSort') : 'new';
+$('#fSort').onchange = () => { localStorage.setItem('cjSort', $('#fSort').value); render(); toast('Urutan: ' + $('#fSort').selectedOptions[0].text); };
 async function loadSpots() { try { SPOTS = (await call('spots', 'GET', null, null)).spots; } catch {} }
 $('#fDate').onclick = () => $('#cal').classList.contains('hidden') ? showCal(date ? date.slice(0, 7) : $('#fMonth').value || today().slice(0, 7)) : $('#cal').classList.add('hidden');
 
@@ -262,7 +281,7 @@ function toast(t) {
 }
 function showTab(name) {
   const about = name === 'tentang';
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   $('#tentang').classList.toggle('hidden', !about);
   $('#katalog').classList.toggle('hidden', about);
   $('#filters').classList.toggle('hidden', about);
@@ -270,7 +289,7 @@ function showTab(name) {
   history.replaceState(null, '', location.pathname + location.search + (about ? '#tentang' : ''));
   scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 let supports = [];
 async function loadAbout(fresh) {
@@ -311,8 +330,25 @@ $('#support').onclick = async e => {
   try { await navigator.clipboard.writeText(no.replace(/[\s-]/g, '')); toast('Nomor tersalin'); }
   catch { prompt('Salin nomor ini', no); }
 };
+$('#btnCopyLink').onclick = async () => {
+  const link = location.origin + location.pathname; // tanpa #tentang, penerima langsung ke katalog
+  try { await navigator.clipboard.writeText(link); toast('Link tersalin'); }
+  catch { prompt('Salin link ini', link); }
+};
 $('#qDown').onclick = downloadQris;
 $('#qClose').onclick = () => $('#zoom').close();
+
+/* ---------- Tab di dalam dialog ---------- */
+const tabBar = list => `<div class="tabs" role="tablist">${list.map(([k, t]) => `<button type="button" role="tab" class="tab" data-pane="${k}">${t}</button>`).join('')}</div>`;
+function panes(active, onShow) {
+  const show = name => {
+    document.querySelectorAll('[data-pane]').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === name));
+    document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('hidden', !p.dataset.panel.split(' ').includes(name)));
+    onShow?.(name);
+  };
+  document.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => { say(''); show(b.dataset.pane); });
+  show(active);
+}
 
 /* ---------- Login & daftar ---------- */
 const field = (name, label, type = 'text', value = '', extra = 'required') =>
@@ -327,6 +363,7 @@ function auth(reg) {
   $('#swap').onclick = () => auth(!reg);
   $('#fa').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     const d = await call(reg ? 'register' : 'login', 'POST', data(e.target), null);
+    if (d.pending) { auth(); return say('Pendaftaran terkirim. Akun bisa dipakai setelah disetujui developer.'); }
     token = d.token; localStorage.setItem('cjToken', token); saveMe(d.user); dashboard();
   }); };
 }
@@ -334,19 +371,38 @@ function saveMe(u) { me = u; localStorage.setItem('cjUser', JSON.stringify(u)); 
 function logout() { token = me = null; localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser'); $('#btnLogin').textContent = 'Login Fotografer'; auth(); }
 
 /* ---------- Dashboard ---------- */
-function dashboard() {
-  open('Halo, ' + me.name, `<div class="grid grid-cols-3 gap-2"><button id="add" class="btn cta">Tambah sesi</button><button id="prof" class="btn">Profil Saya</button><button id="out" class="btn">Keluar</button></div><div id="mine" class="space-y-2">Memuat sesi…</div>`);
+function dashboard(tab = 'sesi') {
+  const save = label => `<button class="btn cta w-full">${label}</button>`;
+  open('Halo, ' + me.name, tabBar([['sesi', 'Sesi saya'], ['profil', 'Profil'], ['sandi', 'Password']]) + `
+    <div data-panel="sesi" class="space-y-2">
+      <div class="flex gap-1.5"><input id="mQ" type="search" class="sel flex-1" placeholder="Cari tanggal atau lokasi" aria-label="Cari sesi"><button id="add" class="btn cta sm">Tambah sesi</button></div>
+      <div id="mine" class="list">Memuat sesi…</div></div>
+    <div data-panel="profil" class="space-y-2">
+      <form id="fp" class="space-y-2">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}${save('Simpan profil')}</form>
+      <button id="out" class="btn w-full text-rose-300">Keluar</button></div>
+    <form id="fs2" data-panel="sandi" class="space-y-2">${field('oldPassword', 'Password lama', 'password')}${field('password', 'Password baru (min. 8 karakter)', 'password', '', 'required minlength="8"')}${save('Ganti password')}</form>`);
+  panes(tab);
   loadSpots();
   $('#add').onclick = () => sessionForm();
-  $('#prof').onclick = profileForm;
   $('#out').onclick = logout;
+  $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
+    saveMe((await call('me', 'PUT', data(e.target))).user); loadIndex(); $('#dTitle').textContent = 'Halo, ' + me.name; say('Profil tersimpan');
+  }); };
+  $('#fs2').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
+    await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) }); e.target.reset(); say('Password diganti');
+  }); };
+  const list = () => {
+    const q = $('#mQ').value.trim().toLowerCase();
+    $('#mine').innerHTML = mine.map((x, i) => !`${fmtDate(x.date)} ${x.spot}`.toLowerCase().includes(q) ? '' : `<div class="row">${img(x.cover, 'w-9 h-9 rounded')}
+      <div class="flex-1 min-w-0 leading-tight"><p class="text-xs font-semibold">${esc(fmtDate(x.date))}</p><p class="truncate text-xs text-slate-400">${esc(x.spot)}</p><p class="text-xs text-slate-400">${esc(x.start)}–${esc(x.end)}</p></div>
+      <button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button></div>`).join('')
+      || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi. Tekan "Tambah sesi".'}</p>`;
+  };
   run(null, async () => {
     mine = (await call('sessions')).items.sort((a, b) => b.date.localeCompare(a.date));
     say('');
     if (!$('#mine')) return;
-    $('#mine').innerHTML = mine.map((x, i) => `<div class="glass p-2 flex gap-2 items-center">${img(x.cover, 'w-14 rounded')}
-      <div class="flex-1 min-w-0 text-sm"><p class="truncate">${esc(fmtDate(x.date))}</p><p class="truncate text-slate-400">${esc(x.spot)}</p></div>
-      <button class="btn" data-edit="${i}">Edit</button><button class="btn text-rose-300" data-del="${i}">Hapus</button></div>`).join('') || '<p class="text-slate-400 text-sm">Belum ada sesi. Tekan "Tambah sesi".</p>';
+    list(); $('#mQ').oninput = list;
     $('#mine').onclick = e => {
       const { edit, del } = e.target.dataset;
       if (edit) sessionForm(mine[edit]);
@@ -356,26 +412,18 @@ function dashboard() {
     };
   });
 }
-function profileForm() {
-  open('Profil Saya', `<form id="fp" class="space-y-3">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}
-    ${field('oldPassword', 'Password lama (bila ganti)', 'password', '', '')}${field('password', 'Password baru (opsional)', 'password', '', 'minlength="8"')}
-    <button class="btn cta w-full">Simpan profil</button></form><button id="back" class="btn w-full">Kembali</button>`);
-  $('#back').onclick = dashboard;
-  $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
-    saveMe((await call('me', 'PUT', data(e.target))).user); loadIndex(); say('Profil tersimpan');
-  }); };
-}
-function sessionForm(x) {
+async function sessionForm(x) {
+  if (!SPOTS.length) await loadSpots();
   editing = x; blob = null;
   open(x ? 'Edit sesi' : 'Tambah sesi', `<form id="fs" class="space-y-3">
-    <div class="text-sm">Tanggal jepret<button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div>${SPOTS.length ? `<label class="block text-sm">Lokasi<select class="inp mt-1" name="spot" required><option value="">Pilih lokasi</option>${SPOTS.map(p => `<option ${p === x?.spot ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : field('spot', 'Lokasi', 'text', x?.spot, 'required maxlength="60"')}
+    <div class="text-sm">Tanggal jepret<button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><label class="block text-sm">Lokasi<select class="inp mt-1" name="spot" required><option value="">${SPOTS.length ? 'Pilih lokasi' : 'Belum diatur developer'}</option>${SPOTS.map(p => `<option ${p === x?.spot ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
     <div class="grid grid-cols-2 gap-2">${timeField('start', 'Jam mulai', x?.start)}${timeField('end', 'Jam selesai', x?.end)}</div>
     ${field('link', 'Link galeri', 'url', x?.link, 'required pattern="https://.*" placeholder="https://"')}
     <label class="block text-sm">Foto sampul<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
     <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Terapkan Crop</button></div>
     <img id="preview" alt="Pratinjau sampul" class="w-40 aspect-square rounded-lg ${x ? '' : 'hidden'}" ${x ? `src="${esc(API + '/' + x.cover)}"` : ''}>
     <button class="btn cta w-full">Simpan sesi</button></form><button id="back" class="btn w-full">Kembali</button>`);
-  $('#back').onclick = dashboard;
+  $('#back').onclick = () => dashboard();
   let pending = false;
   const dIn = $('#fs').elements.date, dBox = $('#dCal');
   const draw = view => calendar(dBox, { view, selected: dIn.value, onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').textContent = dmy(d); dBox.classList.add('hidden'); } });
@@ -431,15 +479,31 @@ const supportRow = (s = {}) => `<div class="srow glass p-2 space-y-1.5">
 async function adminPanel() {
   const auth = 'Admin ' + adminKey, d = await call('admin', 'GET', null, auth);
   d.items.sort((a, b) => b.date.localeCompare(a.date));
-  open('Panel Admin', `<form id="fc" class="space-y-2"><input class="inp" name="invite" value="${esc(d.invite)}" placeholder="Kode undangan (kosong = tutup)"><label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="4">${esc(d.spots.join('\n'))}</textarea></label>
-    <h3 class="font-bold pt-2">Support developer</h3>
-    <label class="block text-sm">URL gambar QRIS (kosongkan bila tidak dipakai)<input class="inp mt-1" name="qris" type="url" pattern="https://.*" value="${esc(d.qris)}" placeholder="https://"></label>
-    <label class="block text-sm">Atau unggah gambar QRIS (maks. 1 MB)<input id="qFile" class="inp mt-1" type="file" accept="image/png,image/jpeg,image/webp"></label>
-    <div id="rows" class="space-y-2">${(d.supports || []).map(supportRow).join('')}</div>
-    <button type="button" class="btn w-full" data-addrow>Tambah metode</button>
-    <button class="btn cta w-full">Simpan konfigurasi</button></form>
-    <h3 class="font-bold">Akun</h3>${d.users.map((u, i) => `<div class="flex justify-between items-center gap-2"><span class="truncate">${esc(u.name)} (${esc(u.username)})</span><button class="btn ml-auto" data-reset="${i}">Reset</button><button class="btn" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button></div>`).join('')}
-    <h3 class="font-bold">Semua sesi</h3>${d.items.map((x, i) => `<div class="flex justify-between items-center gap-2 text-sm"><a class="truncate underline" target="_blank" rel="noopener" href="${esc(x.link)}">${esc(x.date)} ${esc(x.name)}</a><button class="btn text-rose-300" data-rm="${i}">Hapus</button></div>`).join('')}`);
+  const wait = d.users.filter(u => u.pending), users = d.users.filter(u => !u.pending);
+  const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
+  const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
+  const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="truncate">${esc(u.name)}</p><p class="truncate text-xs text-slate-400">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
+  open('Panel Developer', tabBar([['acc', `ACC (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Support']]) + `
+    <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
+    <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row">${who(u)}<button class="btn sm" data-reset="${i}">Reset</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button></div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="sesi" class="space-y-2">${find('lSesi', 'Cari sesi')}<div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="truncate underline">${esc(x.name)}</p><p class="truncate text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button></div>`).join('') || empty('Belum ada sesi.')}</div></div>
+    <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
+      <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
+        <label class="block text-sm">Kode undangan (kosong = pendaftaran ditutup)<input class="inp mt-1" name="invite" value="${esc(d.invite)}"></label>
+        <label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="6">${esc(d.spots.join('\n'))}</textarea></label></div>
+      <div data-panel="support" class="space-y-2 max-h-[48dvh] overflow-y-auto">
+        <div class="grid md:grid-cols-2 gap-2">
+          <label class="block text-sm">URL gambar QRIS<input class="inp mt-1" name="qris" type="url" value="${esc(d.qris)}" placeholder="https://"></label>
+          <label class="block text-sm">Atau unggah (maks. 1 MB)<input id="qFile" class="inp mt-1" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+        <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
+        <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
+      <button class="btn cta w-full">Simpan konfigurasi</button></form>`);
+  $('#dlg').classList.add('big');
+  panes(adminTab, t => adminTab = t);
+  document.querySelectorAll('[data-find]').forEach(inp => inp.oninput = () => {
+    const q = inp.value.trim().toLowerCase();
+    document.querySelectorAll(`#${inp.dataset.find} > .row`).forEach(r => r.classList.toggle('hidden', !r.textContent.toLowerCase().includes(q)));
+  });
   const act = (btn, path, body) => run(btn, async () => { await call(path, 'POST', body, auth); await adminPanel(); loadSpots(); loadIndex(); loadAbout(true); say('Tersimpan'); });
   $('#qFile').onchange = e => {
     const file = e.target.files[0]; if (!file) return;
@@ -456,17 +520,19 @@ async function adminPanel() {
     act(e.submitter, 'admin/config', { ...data(e.target), supports });
   };
   $('#dBody').onclick = e => {
-    const { pin, rm, reset } = e.target.dataset;
+    const { pin, rm, reset, ok, no } = e.target.dataset;
+    if (ok) act(e.target, 'admin/approve', { username: ok });
+    if (no && confirm(`Tolak pendaftaran ${no}?`)) act(e.target, 'admin/reject', { username: no });
     if ('delrow' in e.target.dataset) return e.target.closest('.srow').remove();
     if ('addrow' in e.target.dataset) {
       if (document.querySelectorAll('.srow').length >= 10) return say('Metode support maksimal 10');
       return $('#rows').insertAdjacentHTML('beforeend', supportRow());
     }
     if (reset) {
-      const password = prompt(`Password baru untuk ${d.users[reset].username} (min. 8 karakter)`);
-      if (password) act(e.target, 'admin/reset', { username: d.users[reset].username, password });
+      const password = prompt(`Password baru untuk ${users[reset].username} (min. 8 karakter)`);
+      if (password) act(e.target, 'admin/reset', { username: users[reset].username, password });
     }
-    if (pin) act(e.target, 'admin/pin', { username: d.users[pin].username, pinned: !d.users[pin].pinned });
+    if (pin) act(e.target, 'admin/pin', { username: users[pin].username, pinned: !users[pin].pinned });
     if (rm && confirm('Hapus sesi ini?')) act(e.target, 'admin/delete', d.items[rm]);
   };
 }
