@@ -369,7 +369,7 @@ const field = (name, label, type = 'text', value = '', extra = 'required') =>
   `<label class="block text-sm">${label}<input class="inp mt-1" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 function auth(reg) {
   open(reg ? 'Daftar Akun Fotografer' : 'Login Fotografer', `<form id="fa" class="space-y-3">
-    ${reg ? field('invite', 'Kode undangan') + field('username', 'Username') + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
+    ${reg ? field('username', 'Username') + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
       : field('id', 'Username atau nomor WA')}
     ${field('password', 'Password', 'password', '', reg ? 'required minlength="6"' : 'required')}
     <button class="btn cta w-full">${reg ? 'Daftar' : 'Masuk'}</button></form>
@@ -505,7 +505,6 @@ async function adminPanel() {
     <div data-panel="sesi" class="space-y-2">${find('lSesi', 'Cari sesi')}<div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="truncate underline">${esc(x.name)}</p><p class="truncate text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button></div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
       <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
-        <label class="block text-sm">Kode undangan (kosong = pendaftaran ditutup)<input class="inp mt-1" name="invite" value="${esc(d.invite)}"></label>
         <label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="6">${esc(d.spots.join('\n'))}</textarea></label></div>
       <div data-panel="support" class="space-y-2 max-h-[48dvh] overflow-y-auto">
         <div class="grid md:grid-cols-2 gap-2">

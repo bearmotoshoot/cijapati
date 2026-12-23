@@ -163,7 +163,7 @@ async function saveConfig(env, req, b) {
   // Field yang tidak dikirim (halaman admin versi lama) tidak ikut terhapus
   const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
   const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
-  await env.R2_BUCKET.put(CONF, JSON.stringify({ invite: String(b.invite || '').trim(), spots, qris, supports }));
+  await env.R2_BUCKET.put(CONF, JSON.stringify({ spots, qris, supports }));
   // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
   if (old.qris) {
     const key = new URL(old.qris).pathname.slice(1);
@@ -271,8 +271,7 @@ async function api(req, env, ctx, path) {
   const body = async () => { try { return await req.json(); } catch { throw new Fail('Data tidak valid'); } };
 
   if (path === 'register' && method === 'POST') {
-    const b = await body(), conf = await read(env, CONF, {});
-    if (!conf.invite || b.invite !== conf.invite) throw new Fail('Kode undangan salah atau pendaftaran ditutup', 403);
+    const b = await body();
     const username = String(b.username || '').trim().toLowerCase();
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
     if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 6 karakter');
@@ -303,7 +302,7 @@ async function api(req, env, ctx, path) {
 
   if (path === 'spots' && method === 'GET') return json({ spots: (await read(env, CONF, {})).spots || [] });
 
-  // Publik: hanya data support, tanpa invite atau data sensitif
+  // Publik: hanya data support, tanpa data sensitif
   if (path === 'about' && method === 'GET') {
     const c = await read(env, CONF, {});
     const res = json({ qris: qrisUrl(c.qris, req), supports: c.supports || [] });
@@ -321,7 +320,7 @@ async function api(req, env, ctx, path) {
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ invite: conf.invite || '', spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
+      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     const b = await body();
