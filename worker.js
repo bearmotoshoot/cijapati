@@ -1,9 +1,9 @@
 // worker.js
 // Binding: R2_BUCKET (R2)
-// Secret: WORKER_SECRET (tanda tangan token, min. 32 karakter acak) dan ADMIN_KEY (password admin awal, min. 8 karakter); harus berbeda
-// Password admin bisa diganti di /admin. Lupa password: hapus _private/admin.json di R2, lalu masuk dengan ADMIN_KEY
+// Secret: WORKER_SECRET (tanda tangan token, minimal 32 karakter acak).
+// Owner admin ditetapkan melalui username akun fotografer, bukan password admin terpisah.
 const DIR = 'cijapati-dir/', USERS = '_private/photographers.json', CONF = '_private/config.json';
-const ADMIN = '_private/admin.json', FAILS = '_private/fail/';
+const FAILS = '_private/fail/';
 const QRIS = DIR + 'qris/';
 // Logo FG dipakai bersama banyak sesi: hanya dihapus saat diganti, bukan saat sesi dihapus
 const LOGO = DIR + 'covers/logo-';
@@ -15,7 +15,8 @@ const CORS = {
 };
 // Hanya web ini yang boleh memanggil API dari browser
 const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://fotocijapati.pages.dev'];
-const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
+const SESSION = 6 * 36e5; // semua sesi, termasuk owner/admin, maksimal 6 jam sejak login
+const OWNER_USERNAME = 'bearmotoshoot'; // satu-satunya akun yang boleh mengakses panel admin
 const MINPW = 8; // hanya berlaku untuk password baru; akun lama tetap bisa login
 const CACHE_HOST = 'https://fotocijapati.my.id'; // satu kunci cache untuk domain dengan dan tanpa www
 const KEEP = 12, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
@@ -41,22 +42,22 @@ async function matchPw(env, pw, u) {
 // Berubah otomatis saat password diganti, sehingga sesi lama langsung tidak berlaku
 const stamp = async (env, u) => (await hmac(env, 'sesi:' + u.hash)).slice(0, 16);
 
-async function sign(env, u) {
-  const body = b64(enc.encode(JSON.stringify({ username: u.username, v: await stamp(env, u), exp: Date.now() + SESSION })));
+async function sign(env, u, expiresAt = Date.now() + SESSION) {
+  // Saat profil disimpan atau password diganti, token baru tetap memakai batas sesi login awal.
+  const body = b64(enc.encode(JSON.stringify({ username: u.username, v: await stamp(env, u), sv: 2, iat: expiresAt - SESSION, exp: expiresAt })));
   return body + '.' + b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(body)));
 }
 async function verify(env, req) {
   try {
-    const [body, sig] = req.headers.get('Authorization').replace('Bearer ', '').split('.');
-    if (!await crypto.subtle.verify('HMAC', await hmacKey(env), unb64(sig), enc.encode(body))) throw 0;
+    const header = req.headers.get('Authorization') || '';
+    if (!header.startsWith('Bearer ')) throw 0;
+    const [body, sig] = header.slice(7).split('.');
+    if (!body || !sig || !await crypto.subtle.verify('HMAC', await hmacKey(env), unb64(sig), enc.encode(body))) throw 0;
     const p = JSON.parse(new TextDecoder().decode(unb64(body)));
-    if (p.exp < Date.now()) throw 0;
+    if (p.sv !== 2 || !Number.isFinite(p.iat) || p.iat > Date.now() || !Number.isFinite(p.exp) || p.exp - p.iat !== SESSION || p.exp <= Date.now()) throw 0;
     return p;
   } catch { throw new Fail('Sesi habis, silakan login lagi', 401); }
 }
-
-// Password admin disimpan sebagai HMAC (bukan teks asli)
-const hashAdmin = async (env, pw, salt) => b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode('admin:' + salt + ':' + pw)));
 
 // 5 kali salah dari IP yang sama = dikunci 15 menit
 async function limit(env, req, scope, check, message) {
@@ -71,14 +72,13 @@ async function limit(env, req, scope, check, message) {
   }
   if (fail.n) await env.R2_BUCKET.delete(key);
 }
-async function checkAdmin(env, req) {
-  const header = req.headers.get('Authorization') || '';
-  let pw = '';
-  try { if (header.startsWith('Admin ')) pw = decodeURIComponent(header.slice(6)); } catch {}
-  await limit(env, req, 'admin', async () => {
-    const saved = await read(env, ADMIN, null);
-    return !!pw && (saved ? await hashAdmin(env, pw, saved.salt) === saved.hash : !!env.ADMIN_KEY && pw === env.ADMIN_KEY);
-  }, 'Password admin salah');
+async function requireOwner(env, req) {
+  const session = await verify(env, req);
+  const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === session.username);
+  if (!account || account.pending || session.v !== await stamp(env, account))
+    throw new Fail('Sesi habis atau akun tidak aktif, silakan login lagi', 401);
+  if (account.username !== OWNER_USERNAME) throw new Fail('Panel admin hanya dapat diakses owner Bear Motoshoot', 403);
+  return { session, account };
 }
 
 async function read(env, key, fallback) {
@@ -131,7 +131,7 @@ const months = async env => (await read(env, DIR + 'index.json', { months: [] })
 const allItems = async env => (await Promise.all((await months(env)).map(async m =>
   (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
 const delCover = (env, key) => key && !key.startsWith(LOGO) && env.R2_BUCKET.delete(key);
-const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned, pending: !!u.pending, logo: u.logo || '' });
+const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, role: u.username === OWNER_USERNAME ? 'owner' : 'photographer', pinned: !!u.pinned, pending: !!u.pending, logo: u.logo || '' });
 
 function cleanWa(v) {
   let n = String(v || '').replace(/\D/g, '');
@@ -456,8 +456,7 @@ async function api(req, env, ctx, path) {
   }
 
   if (path.startsWith('admin')) {
-    if (env.ADMIN_KEY === env.WORKER_SECRET) throw new Fail('ADMIN_KEY tidak boleh sama dengan WORKER_SECRET', 500);
-    await checkAdmin(env, req);
+    await requireOwner(env, req);
     if (path === 'admin/backup' && method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       return json({ created: new Date().toISOString(), users: d.users, config: await read(env, CONF, {}), sessions: await allItems(env) });
@@ -475,11 +474,6 @@ async function api(req, env, ctx, path) {
     if (path === 'admin/restore') return json(await restore(env, ctx, req, String(b.name)));
     if (path === 'admin/config') {
       return json({ ok: true, ...await saveConfig(env, req, b) });
-    } else if (path === 'admin/password') {
-      const pw = String(b.password || '');
-      if (pw.length < 8 || pw.length > 128) throw new Fail('Password minimal 8, maksimal 128 karakter');
-      const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-      await env.R2_BUCKET.put(ADMIN, JSON.stringify({ salt, hash: await hashAdmin(env, pw, salt) }));
     } else if (path === 'admin/reset') {
       if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 8 karakter');
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
@@ -531,7 +525,7 @@ async function api(req, env, ctx, path) {
       return x;
     });
     await syncProfile(env, ctx, req, u);
-    return json({ user: profile(u), token: await sign(env, u) });
+    return json({ user: profile(u), token: await sign(env, u, session.exp) });
   }
   if (path === 'sessions' && method === 'GET') {
     const r = await listSessions(env, req);
