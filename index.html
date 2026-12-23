@@ -48,6 +48,20 @@
   #filters .filter-field>.sel{padding-left:1.12rem!important;font-size:10px}
 }
 
+
+/* Hotfix layout: header tetap terlihat, dialog ringkas, dan tombol aksi tidak memenuhi lebar. */
+#top{position:sticky!important;top:0!important;z-index:40!important;isolation:isolate;background:#090d16}
+#top>header{position:relative;z-index:2;background:#090d16}
+#dlg{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;display:flex;flex-direction:column;overflow:hidden;height:min(86dvh,48rem);max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#dlg>div:first-child{position:sticky!important;top:0!important;flex:0 0 3.5rem!important;height:3.5rem!important;min-height:3.5rem!important;z-index:10!important}
+#dBody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+#dlg:has(#fa){width:min(25rem,calc(100vw - 1.25rem))!important;height:auto!important;max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+#dlg:has(#fa) #dBody{flex:0 1 auto!important;max-height:calc(100dvh - 6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#fa>.cta{display:block;width:auto!important;min-width:8rem;max-width:70%;margin:.25rem auto 0!important;padding-left:2rem;padding-right:2rem}
+#dlg:has(#fp),#dlg:has(#fs2){height:min(82dvh,46rem)}
+#fp>.cta,#fs2>.cta{display:block;width:auto!important;min-width:9rem;max-width:75%;margin:.4rem auto 0!important}
+@media(max-width:420px){#dlg:not(:has(#fa)){height:min(84dvh,46rem)}#dlg:has(#fa){width:min(23rem,calc(100vw - 1rem))!important}#fa>.cta{max-width:76%;min-width:7.5rem}#fp>.cta,#fs2>.cta{max-width:82%}}
+
 </style>
 <style>
 /* FOTO CIJAPATI: gaya tambahan */
@@ -200,6 +214,20 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
   #btnAbout,#btnLogin{font-size:9px!important;padding:.38rem .35rem!important}
   #dlg>div:first-child .btn{padding:.3rem .4rem!important;font-size:.7rem}
 }
+
+/* Hotfix layout: header tetap terlihat, dialog ringkas, dan tombol aksi tidak memenuhi lebar. */
+#top{position:sticky!important;top:0!important;z-index:40!important;isolation:isolate;background:#090d16}
+#top>header{position:relative;z-index:2;background:#090d16}
+#dlg{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;display:flex;flex-direction:column;overflow:hidden;height:min(86dvh,48rem);max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#dlg>div:first-child{position:sticky!important;top:0!important;flex:0 0 3.5rem!important;height:3.5rem!important;min-height:3.5rem!important;z-index:10!important}
+#dBody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+#dlg:has(#fa){width:min(25rem,calc(100vw - 1.25rem))!important;height:auto!important;max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+#dlg:has(#fa) #dBody{flex:0 1 auto!important;max-height:calc(100dvh - 6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#fa>.cta{display:block;width:auto!important;min-width:8rem;max-width:70%;margin:.25rem auto 0!important;padding-left:2rem;padding-right:2rem}
+#dlg:has(#fp),#dlg:has(#fs2){height:min(82dvh,46rem)}
+#fp>.cta,#fs2>.cta{display:block;width:auto!important;min-width:9rem;max-width:75%;margin:.4rem auto 0!important}
+@media(max-width:420px){#dlg:not(:has(#fa)){height:min(84dvh,46rem)}#dlg:has(#fa){width:min(23rem,calc(100vw - 1rem))!important}#fa>.cta{max-width:76%;min-width:7.5rem}#fp>.cta,#fs2>.cta{max-width:82%}}
+
 </style>
 </head>
 <body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
@@ -834,7 +862,7 @@ async function adminPanel() {
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="break-words underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
       <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
-        <label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="6">${esc(d.spots.join('\n'))}</textarea></label></div>
+        <label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="6">${esc(d.spots.join('\\n'))}</textarea></label></div>
       <div data-panel="support" class="space-y-2 max-h-[48dvh] overflow-y-auto">
         <div class="grid md:grid-cols-2 gap-2">
           <label class="block text-sm">URL gambar QRIS<input class="inp mt-1" name="qris" type="url" value="${esc(d.qris)}" placeholder="https://"></label>
