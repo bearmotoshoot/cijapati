@@ -107,8 +107,8 @@
 <div id="toast" role="status" class="hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 w-max max-w-[90vw] rounded-lg bg-cyan-300 text-slate-950 text-sm font-semibold px-4 py-2 shadow-lg"></div>
 
 <script>
-const API = 'https://fotocijapati.my.id'; // tanpa garis miring di akhir
-const $ = s => document.querySelector(s);
+const API = 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di akhir
+const $ = s => documati.my.ident.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dmy = d => d.split('-').reverse().join('/');
 const fmtDate = d => { const t = new Date(d + 'T00:00'); return t.toLocaleDateString('id-ID', { weekday: 'short' }) + ', ' + t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
