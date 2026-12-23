@@ -1,4 +1,4 @@
-// cijapati-worker.js
+// worker.js
 // Binding: R2_BUCKET (R2)
 // Secret: WORKER_SECRET (tanda tangan token, min. 32 karakter acak) dan ADMIN_KEY (password admin awal, min. 8 karakter); harus berbeda
 // Password admin bisa diganti di /admin. Lupa password: hapus _private/admin.json di R2, lalu masuk dengan ADMIN_KEY
@@ -439,7 +439,11 @@ async function api(req, env, ctx, path) {
     return json({ token: await sign(env, u), user: profile(u) });
   }
 
-  if (path === 'spots' && method === 'GET') return json({ spots: (await cached(env, ctx, CONF, {})).spots || [] });
+  if (path === 'spots' && method === 'GET') {
+    const res = json({ spots: (await cached(env, ctx, CONF, {})).spots || [] });
+    res.headers.set('Cache-Control', PUB);
+    return res;
+  }
 
   // Publik: hanya data support, tanpa data sensitif
   if (path === 'about' && method === 'GET') {
