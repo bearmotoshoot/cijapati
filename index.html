@@ -35,7 +35,9 @@
 .card .go{font-size:.8125rem}
 #filters .sel{height:2.5rem}
 @media(max-width:767px){#filters .\!w-8{width:2.5rem!important}}
-.card p{font-size:12px;line-height:1.35}
+.card p{font-size:13px;line-height:1.35}
+.card .date{display:flex;align-items:center;gap:.25rem;font-size:13px;font-weight:600;color:#f1f5f9}
+.card .date svg{color:#22d3ee}
 @media(min-width:1024px){#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}}
 #katalog{min-height:100vh} /* teks bawah tidak bergeser saat daftar dimuat */
 body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 70%),#090d16;background-attachment:fixed}
@@ -49,7 +51,7 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 .card{padding:.375rem;border-radius:12px;background:linear-gradient(135deg,#132033,#0c1320);transition:border-color .2s}
 .card:hover{border-color:#22d3ee}
 .card img{width:4.5rem;height:4.5rem}
-.card h2{font-family:'Chakra Petch',sans-serif;font-size:.9375rem}
+.card h2{font-family:'Chakra Petch',sans-serif;font-size:1rem}
 #tentang{width:min(22rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1rem);overflow-y:auto;margin:auto;padding:.75rem .9rem;border:1px solid #334155;border-radius:16px;background:#0f1828;color:#cbd5e1;font-size:.8125rem;line-height:1.4}
 #tentang::backdrop{background:rgba(2,6,14,.72)}
 .about-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
@@ -325,7 +327,7 @@ function card(x) {
         <div class="leading-tight">
           <div class="flex items-baseline justify-between gap-2">
             <h2 class="truncate min-w-0 font-semibold text-white">${esc(x.name)}</h2>
-            <span class="shrink-0 rounded px-1 bg-cyan-300 text-slate-950 text-[11px] font-bold">${esc(day)}</span>
+            <span class="date shrink-0"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(day)}</span>
           </div>
           <p class="flex justify-between gap-2 text-slate-400"><span class="truncate min-w-0">${esc(x.spot)}</span><span class="shrink-0 text-cyan-300">${esc(x.start)}–${esc(x.end)}</span></p>
         </div>
