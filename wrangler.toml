@@ -12,4 +12,4 @@ routes = [
 
 [[r2_buckets]]
 binding = "R2_BUCKET"
-bucket_name = "cijapatiT"
+bucket_name = "cijapati"
