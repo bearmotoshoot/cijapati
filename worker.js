@@ -1,14 +1,20 @@
 // cijapati-worker.js
 // Binding: R2_BUCKET (R2)
-// Secret: WORKER_SECRET (tanda tangan token) dan ADMIN_KEY (kunci admin); min. 32 karakter acak, harus berbeda
+// Secret: WORKER_SECRET (tanda tangan token, min. 32 karakter acak) dan ADMIN_KEY (password admin awal, min. 8 karakter); harus berbeda
+// Password admin bisa diganti di /admin. Lupa password: hapus _private/admin.json di R2, lalu masuk dengan ADMIN_KEY
 const DIR = 'cijapati-dir/', USERS = '_private/photographers.json', CONF = '_private/config.json';
+const ADMIN = '_private/admin.json', FAILS = '_private/fail/';
 const QRIS = DIR + 'qris/';
 const enc = new TextEncoder();
 const CORS = {
-  'Access-Control-Allow-Origin': '*', // ganti dengan domain Pages Anda bila mau dikunci
+  'Access-Control-Allow-Origin': 'https://fotocijapati.my.id', // domain web; tambahan lain di ORIGINS
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
+// Hanya web ini yang boleh memanggil API dari browser
+const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id'];
+const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
+const MINPW = 6;
 const PUB = 'public, max-age=60, s-maxage=300';
 
 class Fail extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
@@ -19,10 +25,18 @@ const json = (d, status = 200) => new Response(JSON.stringify(d), {
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const hmacKey = env => crypto.subtle.importKey('raw', enc.encode(env.WORKER_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-const hashPw = async (pw, salt) => b64(await crypto.subtle.digest('SHA-256', enc.encode(salt + ':' + pw)));
+const hmac = async (env, s) => b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(s)));
+// Catatan: mengganti WORKER_SECRET membuat semua password fotografer harus di-reset
+const hashPw = async (env, pw, salt) => 'h1.' + await hmac(env, 'user:' + salt + ':' + pw);
+async function matchPw(env, pw, u) {
+  if (u.hash.startsWith('h1.')) return u.hash === await hashPw(env, pw, u.salt);
+  return u.hash === b64(await crypto.subtle.digest('SHA-256', enc.encode(u.salt + ':' + pw))); // format lama
+}
+// Berubah otomatis saat password diganti, sehingga sesi lama langsung tidak berlaku
+const stamp = async (env, u) => (await hmac(env, 'sesi:' + u.hash)).slice(0, 16);
 
-async function sign(env, username) {
-  const body = b64(enc.encode(JSON.stringify({ username, exp: Date.now() + 7 * 864e5 })));
+async function sign(env, u) {
+  const body = b64(enc.encode(JSON.stringify({ username: u.username, v: await stamp(env, u), exp: Date.now() + SESSION })));
   return body + '.' + b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(body)));
 }
 async function verify(env, req) {
@@ -31,8 +45,34 @@ async function verify(env, req) {
     if (!await crypto.subtle.verify('HMAC', await hmacKey(env), unb64(sig), enc.encode(body))) throw 0;
     const p = JSON.parse(new TextDecoder().decode(unb64(body)));
     if (p.exp < Date.now()) throw 0;
-    return p.username;
+    return p;
   } catch { throw new Fail('Sesi habis, silakan login lagi', 401); }
+}
+
+// Password admin disimpan sebagai HMAC (bukan teks asli)
+const hashAdmin = async (env, pw, salt) => b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode('admin:' + salt + ':' + pw)));
+
+// 5 kali salah dari IP yang sama = dikunci 15 menit
+async function limit(env, req, scope, check, message) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'lokal';
+  const key = FAILS + b64(await crypto.subtle.digest('SHA-256', enc.encode(scope + '|' + ip)));
+  const fail = await read(env, key, { n: 0, at: 0 });
+  const fresh = Date.now() - fail.at < 9e5;
+  if (fresh && fail.n >= 5) throw new Fail('Terlalu banyak percobaan, coba lagi 15 menit lagi', 429);
+  if (!await check()) {
+    await env.R2_BUCKET.put(key, JSON.stringify({ n: fresh ? fail.n + 1 : 1, at: Date.now() }));
+    throw new Fail(message, 401);
+  }
+  if (fail.n) await env.R2_BUCKET.delete(key);
+}
+async function checkAdmin(env, req) {
+  const header = req.headers.get('Authorization') || '';
+  let pw = '';
+  try { if (header.startsWith('Admin ')) pw = decodeURIComponent(header.slice(6)); } catch {}
+  await limit(env, req, 'admin', async () => {
+    const saved = await read(env, ADMIN, null);
+    return !!pw && (saved ? await hashAdmin(env, pw, saved.salt) === saved.hash : !!env.ADMIN_KEY && pw === env.ADMIN_KEY);
+  }, 'Password admin salah');
 }
 
 async function read(env, key, fallback) {
@@ -127,6 +167,7 @@ async function saveConfig(env, req, b) {
     const key = new URL(old.qris).pathname.slice(1);
     if (key.startsWith(QRIS)) await env.R2_BUCKET.delete(key);
   }
+  return { qris, supports };
 }
 
 async function syncProfile(env, ctx, req, u) {
@@ -209,9 +250,9 @@ async function api(req, env, ctx, path) {
     if (!conf.invite || b.invite !== conf.invite) throw new Fail('Kode undangan salah atau pendaftaran ditutup', 403);
     const username = String(b.username || '').trim().toLowerCase();
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
-    if (String(b.password || '').length < 8) throw new Fail('Password minimal 8 karakter');
+    if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 6 karakter');
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-    const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(b.password, salt), pending: true, created: Date.now() };
+    const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(env, String(b.password), salt), pending: true, created: Date.now() };
     await mutate(env, ctx, req, USERS, { users: [] }, d => {
       if (d.users.some(x => x.username === username || x.wa === u.wa)) throw new Fail('Username atau nomor WA sudah terdaftar');
       if (d.users.filter(x => x.pending).length >= 30) throw new Fail('Antrean pendaftaran penuh, coba lagi nanti', 429);
@@ -225,9 +266,14 @@ async function api(req, env, ctx, path) {
     let wa = null;
     try { wa = cleanWa(id); } catch {}
     const u = (await read(env, USERS, { users: [] })).users.find(x => x.username === id || (wa && /^[\d+\s-]+$/.test(id) && x.wa === wa));
-    if (!u || u.hash !== await hashPw(String(b.password), u.salt)) throw new Fail('Akun atau password salah', 401);
+    await limit(env, req, 'login:' + (u?.username || id), async () => !!u && matchPw(env, String(b.password), u), 'Akun atau password salah');
     if (u.pending) throw new Fail('Akun menunggu persetujuan developer', 403);
-    return json({ token: await sign(env, u.username), user: profile(u) });
+    if (!u.hash.startsWith('h1.')) { // perbarui penyimpanan password lama tanpa mengganggu pengguna
+      const hash = await hashPw(env, String(b.password), u.salt);
+      await mutate(env, ctx, req, USERS, { users: [] }, d => { const x = d.users.find(x => x.username === u.username); if (x) x.hash = hash; });
+      u.hash = hash;
+    }
+    return json({ token: await sign(env, u), user: profile(u) });
   }
 
   if (path === 'spots' && method === 'GET') return json({ spots: (await read(env, CONF, {})).spots || [] });
@@ -241,8 +287,12 @@ async function api(req, env, ctx, path) {
   }
 
   if (path.startsWith('admin')) {
-    if (!env.ADMIN_KEY || env.ADMIN_KEY === env.WORKER_SECRET) throw new Fail('ADMIN_KEY belum diatur atau sama dengan WORKER_SECRET', 500);
-    if (req.headers.get('Authorization') !== 'Admin ' + env.ADMIN_KEY) throw new Fail('Kunci admin salah', 401);
+    if (env.ADMIN_KEY === env.WORKER_SECRET) throw new Fail('ADMIN_KEY tidak boleh sama dengan WORKER_SECRET', 500);
+    await checkAdmin(env, req);
+    if (path === 'admin/backup' && method === 'GET') {
+      const d = await read(env, USERS, { users: [] });
+      return json({ created: new Date().toISOString(), users: d.users, config: await read(env, CONF, {}), sessions: await allItems(env) });
+    }
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
@@ -251,13 +301,18 @@ async function api(req, env, ctx, path) {
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     const b = await body();
     if (path === 'admin/config') {
-      await saveConfig(env, req, b);
+      return json({ ok: true, ...await saveConfig(env, req, b) });
+    } else if (path === 'admin/password') {
+      const pw = String(b.password || '');
+      if (pw.length < 8 || pw.length > 128) throw new Fail('Password minimal 8, maksimal 128 karakter');
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      await env.R2_BUCKET.put(ADMIN, JSON.stringify({ salt, hash: await hashAdmin(env, pw, salt) }));
     } else if (path === 'admin/reset') {
-      if (String(b.password || '').length < 8) throw new Fail('Password minimal 8 karakter');
+      if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 6 karakter');
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
         const x = d.users.find(x => x.username === b.username);
         if (!x) throw new Fail('Akun tidak ditemukan', 404);
-        x.hash = await hashPw(b.password, x.salt);
+        x.hash = await hashPw(env, String(b.password), x.salt);
       });
     }
     else if (path === 'admin/pin') {
@@ -281,26 +336,27 @@ async function api(req, env, ctx, path) {
     return json({ ok: true });
   }
 
-  const username = await verify(env, req);
+  const session = await verify(env, req), { username } = session;
   const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === username);
   if (!account || account.pending) throw new Fail('Akun tidak aktif', 401);
+  if (session.v !== await stamp(env, account)) throw new Fail('Sesi habis, silakan login lagi', 401);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
-    if (b.password && b.password.length < 8) throw new Fail('Password minimal 8 karakter');
+    if (b.password && String(b.password).length < MINPW) throw new Fail('Password minimal 6 karakter');
     const u = await mutate(env, ctx, req, USERS, { users: [] }, async d => {
       const x = d.users.find(x => x.username === username);
       if (!x) throw new Fail('Akun tidak ditemukan', 401);
       const wa = cleanWa(b.wa);
       if (d.users.some(y => y !== x && y.wa === wa)) throw new Fail('Nomor WA dipakai akun lain');
       if (b.password) {
-        if (x.hash !== await hashPw(String(b.oldPassword), x.salt)) throw new Fail('Password lama salah');
-        x.hash = await hashPw(b.password, x.salt);
+        if (!await matchPw(env, String(b.oldPassword), x)) throw new Fail('Password lama salah');
+        x.hash = await hashPw(env, String(b.password), x.salt);
       }
       Object.assign(x, { name: text(b.name, 40, 'Nama brand'), wa, ig: cleanIg(b.ig) });
       return x;
     });
     await syncProfile(env, ctx, req, u);
-    return json({ user: profile(u) });
+    return json({ user: profile(u), token: await sign(env, u) });
   }
   if (path === 'sessions' && method === 'GET') return json({ items: (await allItems(env)).filter(x => x.owner === username) });
   if (path === 'sessions' && method === 'POST') return json(await saveSession(env, ctx, req, username));
@@ -331,6 +387,14 @@ async function publicFile(req, env, ctx, key) {
 
 // Mengembalikan null bila path bukan milik Cijapati (mudah digabung ke Worker lama)
 export async function handleCijapati(req, env, ctx) {
+  const res = await route(req, env, ctx);
+  const origin = req.headers.get('Origin');
+  if (!res || !ORIGINS.includes(origin)) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Access-Control-Allow-Origin', origin);
+  return out;
+}
+async function route(req, env, ctx) {
   const path = new URL(req.url).pathname.slice(1);
   if (!path.startsWith('cj/api/') && !path.startsWith(DIR)) return null;
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
