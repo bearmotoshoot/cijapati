@@ -12,7 +12,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 // Hanya web ini yang boleh memanggil API dari browser
-const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://rekap-cijapati.pages.dev'];
+const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://fotocijapati.pages.dev'];
 const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
 const MINPW = 6;
 const PUB = 'public, max-age=60, s-maxage=300';
