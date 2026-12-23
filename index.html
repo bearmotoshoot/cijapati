@@ -485,7 +485,7 @@ function showLogo() {
   $('#logoInfo').textContent = 'Logo ini menjadi sampul sesi Anda.';
 }
 async function refreshMe() { saveMe((await call('me')).user); }
-// Potong persegi lalu kompres ke WebP 300x300 di perangkat, baru diunggah
+// Potong persegi lalu kompres ke WebP 216x216 di perangkat, baru diunggah
 function logoForm() {
   refreshMe().then(showLogo).catch(() => {});
   $('#file').onchange = e => {
@@ -500,7 +500,7 @@ function logoForm() {
   };
   $('#apply').onclick = e => run(e.target, async () => {
     if (!cropper) throw new Error('Logo belum siap, coba lagi');
-    const c = cropper.getCroppedCanvas({ width: 300, height: 300, fillColor: '#0f172a', imageSmoothingQuality: 'high' });
+    const c = cropper.getCroppedCanvas({ width: 216, height: 216, fillColor: '#0f172a', imageSmoothingQuality: 'high' });
     const to = (type, q) => new Promise(r => c.toBlob(r, type, q));
     let q = 0.8, type = 'image/webp', out = await to(type, q);
     if (out.type !== type) { type = 'image/jpeg'; out = await to(type, q); } // browser tanpa encoder WebP
@@ -710,7 +710,7 @@ async function adminPanel() {
         <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
         <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
       <button class="btn cta w-full">Simpan konfigurasi</button></form>
-    <form id="fpw" data-panel="kunci" class="space-y-2">${field('password', 'Password admin baru (min. 8 karakter)', 'password', '', 'required minlength="8" maxlength="128" autocomplete="new-password"')}${field('again', 'Ulangi password baru', 'password', '', 'required autocomplete="new-password"')}<button class="btn cta w-full">Ganti password</button><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex gap-1.5"><select id="bList" class="sel flex-1" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn">Pulihkan</button></div></form>`);
+    <form id="fpw" data-panel="kunci" class="space-y-2">${field('password', 'Password admin baru (min. 8 karakter)', 'password', '', 'required minlength="8" maxlength="128" autocomplete="new-password"')}${field('again', 'Ulangi password baru', 'password', '', 'required autocomplete="new-password"')}<button class="btn cta w-full">Ganti password</button><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex gap-1.5"><select id="bList" class="sel flex-1" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn">Pulihkan</button></div></form>`);
   $('#dlg').classList.add('big');
   panes(adminTab, t => adminTab = t);
   let day = () => '';
@@ -743,6 +743,31 @@ async function adminPanel() {
     const supports = [...document.querySelectorAll('.srow')].map(row => Object.fromEntries([...row.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.value])));
     act(e.submitter, 'admin/config', { ...data(e.target), supports });
   };
+  // Gambar yang lebih besar dari 216px dikecilkan di perangkat admin; yang sudah kecil dilewati
+  $('#resize').onclick = e => run(e.target, async () => {
+    const snap = await call('admin/backup', 'GET', null, auth);
+    const keys = [...new Set([...snap.users.map(u => u.logo), ...snap.sessions.map(x => x.cover)].filter(Boolean))];
+    let done = 0, failed = 0;
+    for (const [i, key] of keys.entries()) {
+      say(`Memeriksa gambar ${i + 1} dari ${keys.length}…`);
+      try {
+        const r = await fetch(API + '/' + key);
+        if (!r.ok) throw new Error('Gagal mengambil gambar');
+        const bmp = await createImageBitmap(await r.blob());
+        if (bmp.width <= 216) continue;
+        const c = document.createElement('canvas'); c.width = c.height = 216;
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, 216, 216);
+        const to = type => new Promise(ok => c.toBlob(ok, type, 0.8));
+        let out = await to('image/webp');
+        if (out.type !== 'image/webp') out = await to('image/jpeg');
+        const fd = new FormData(); fd.set('key', key); fd.set('image', out, 'image');
+        await call('admin/shrink', 'POST', fd, auth);
+        done++;
+      } catch { failed++; }
+    }
+    loadIndex();
+    say(`Selesai: ${done} gambar dikecilkan${failed ? `, ${failed} gagal (tekan lagi untuk mengulang)` : ''}`);
+  });
   $('#backup').onclick = e => run(e.target, async () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(await call('admin/backup', 'GET', null, adminAuth()), null, 2)], { type: 'application/json' }));

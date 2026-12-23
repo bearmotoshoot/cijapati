@@ -302,6 +302,29 @@ async function saveLogo(env, ctx, req, username) {
   return json({ user: profile(u) });
 }
 
+// Ganti satu gambar lama dengan versi kecil. Nama file baru, karena cache gambar berlaku setahun
+async function shrinkImage(env, ctx, req) {
+  if (+req.headers.get('Content-Length') > 200000) throw new Fail('Unggahan terlalu besar', 413);
+  const f = await req.formData(), old = String(f.get('key')), file = f.get('image');
+  if (!old.startsWith(DIR + 'covers/') || !PUBLIC_KEY.test(old) || !await env.R2_BUCKET.head(old)) throw new Fail('Gambar tidak ditemukan', 404);
+  if (!file?.size || file.size > 100000) throw new Fail('Gambar tidak valid');
+  const buf = await file.arrayBuffer(), h = new Uint8Array(buf);
+  const webp = String.fromCharCode(...h.slice(8, 12)) === 'WEBP', jpg = h[0] === 0xff && h[1] === 0xd8;
+  if (!webp && !jpg) throw new Fail('Format harus WebP/JPEG');
+  const prefix = old.startsWith(LOGO) ? LOGO : DIR + 'covers/';
+  const key = `${prefix}${crypto.randomUUID()}.${webp ? 'webp' : 'jpg'}`;
+  await env.R2_BUCKET.put(key, buf, { httpMetadata: { contentType: webp ? 'image/webp' : 'image/jpeg' } });
+  await mutate(env, ctx, req, USERS, { users: [] }, d => d.users.forEach(u => { if (u.logo === old) u.logo = key; }));
+  for (const m of await months(env)) {
+    if (!(await read(env, monthFile(m), { items: [] })).items.some(x => x.cover === old)) continue;
+    await mutate(env, ctx, req, monthFile(m), { items: [] }, d => d.items.forEach(x => { if (x.cover === old) x.cover = key; }));
+  }
+  // File lama dihapus terakhir, setelah semua rujukan pindah
+  await env.R2_BUCKET.delete(old);
+  await purge(old);
+  return json({ ok: true });
+}
+
 // URL QRIS lama (mis. *.workers.dev) diarahkan ke domain yang sedang dipakai
 const qrisUrl = (v, req) => {
   if (!v) return '';
@@ -441,6 +464,7 @@ async function api(req, env, ctx, path) {
       return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...await listSessions(env, ctx, req) });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
+    if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
     const b = await body();
     if (path === 'admin/restore') return json(await restore(env, ctx, req, String(b.name)));
     if (path === 'admin/config') {
