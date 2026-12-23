@@ -5,11 +5,19 @@ compatibility_date = "2026-12-01"
 # biarkan aktif sampai index.html baru sudah ter-deploy
 workers_dev = true
 
+# Harus sama dengan path di cijapati-worker.js: /api/* dan /cijapati-dir/*
+# Rute www hanya berfungsi bila ada DNS record "www" yang di-proxy (awan oranye)
 routes = [
   { pattern = "fotocijapati.my.id/api/*", zone_name = "fotocijapati.my.id" },
-  { pattern = "fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
+  { pattern = "fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" },
+  { pattern = "www.fotocijapati.my.id/api/*", zone_name = "fotocijapati.my.id" },
+  { pattern = "www.fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
 ]
 
 [[r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "cijapati"
+
+# Log error bisa dilihat di dashboard Worker
+[observability]
+enabled = true

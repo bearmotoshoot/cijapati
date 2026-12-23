@@ -16,6 +16,8 @@ const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id',
 const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
 const MINPW = 6;
 const PUB = 'public, max-age=60, s-maxage=300';
+// Satu-satunya file R2 yang boleh dibaca publik (selain ini, mis. _private/, ditolak)
+const PUBLIC_KEY = /^cijapati-dir\/(?:index\.json|\d{4}-(?:0[1-9]|1[0-2])\.json|(?:covers|qris)\/[\w-]+(?:\.[\w-]+)*\.(?:webp|jpe?g|png|WEBP|JPE?G|PNG))$/;
 
 class Fail extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
 const json = (d, status = 200) => new Response(JSON.stringify(d), {
@@ -185,7 +187,22 @@ async function removeEntry(env, ctx, req, month, id, owner) {
   return mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
     const i = d.items.findIndex(x => x.id === id && (!owner || x.owner === owner));
     if (i < 0) throw new Fail('Sesi tidak ditemukan', 404);
-    return d.items.splice(i, 1)[0];
+    const [removed] = d.items.splice(i, 1);
+    return { removed, empty: d.items.length === 0 };
+  }).then(async ({ removed, empty }) => {
+    // Gagal merapikan index tidak boleh menggagalkan penghapusan sesi
+    if (empty) await dropMonth(env, ctx, req, month).catch(e => console.error(e));
+    return removed;
+  });
+}
+
+async function dropMonth(env, ctx, req, month) {
+  const index = DIR + 'index.json', filled = async () => (await read(env, monthFile(month), { items: [] })).items.length > 0;
+  if (await filled()) return;
+  await mutate(env, ctx, req, index, { months: [] }, d => { d.months = d.months.filter(m => m !== month); });
+  // Bila ada unggahan yang masuk bersamaan, kembalikan bulannya
+  if (await filled()) await mutate(env, ctx, req, index, { months: [] }, d => {
+    d.months = [...new Set([...d.months, month])].sort().reverse();
   });
 }
 
@@ -379,6 +396,7 @@ async function api(req, env, ctx, path) {
 }
 
 async function publicFile(req, env, ctx, key) {
+  if (key.includes('..') || !PUBLIC_KEY.test(key)) return new Response('Not found', { status: 404, headers: CORS });
   const url = new URL(req.url), cacheKey = url.origin + url.pathname;
   const hit = await caches.default.match(cacheKey);
   if (hit) return hit;
@@ -396,20 +414,25 @@ async function publicFile(req, env, ctx, key) {
 // Mengembalikan null bila path bukan milik Cijapati (mudah digabung ke Worker lama)
 export async function handleCijapati(req, env, ctx) {
   const res = await route(req, env, ctx);
+  if (!res) return res;
   const origin = req.headers.get('Origin');
-  if (!res || !ORIGINS.includes(origin)) return res;
   const out = new Response(res.body, res);
-  out.headers.set('Access-Control-Allow-Origin', origin);
+  // Selalu dipasang (juga preflight dan tanpa Origin) agar cache tidak tertukar antar-domain
+  out.headers.append('Vary', 'Origin');
+  if (ORIGINS.includes(origin)) out.headers.set('Access-Control-Allow-Origin', origin);
   return out;
 }
 async function route(req, env, ctx) {
-  const path = new URL(req.url).pathname.slice(1);
-  if (!/^(cj\/)?api\//.test(path) && !path.startsWith(DIR)) return null;
+  const url = new URL(req.url);
+  let path = url.pathname.slice(1);
+  // Awalan lama cj/ hanya diterima di *.workers.dev (untuk index.html versi lama)
+  if (url.hostname.endsWith('.workers.dev')) path = path.replace(/^cj\/(?=api\/)/, '');
+  if (!path.startsWith('api/') && !path.startsWith(DIR)) return null;
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   try {
     if (path.startsWith(DIR)) return await publicFile(req, env, ctx, path);
     if (!env.WORKER_SECRET) throw new Fail('WORKER_SECRET belum diatur', 500);
-    return await api(req, env, ctx, path.replace(/^(cj\/)?api\//, ''));
+    return await api(req, env, ctx, path.slice(4));
   } catch (e) {
     if (!(e instanceof Fail)) console.error(e);
     return json({ error: e instanceof Fail ? e.message : 'Kesalahan server' }, e.status || 500);
