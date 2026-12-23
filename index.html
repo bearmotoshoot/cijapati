@@ -46,9 +46,11 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 #support p{margin:0}
 .about-body h3{font-weight:700;color:#22d3ee;margin-bottom:.2rem}
 #support{display:grid;gap:.5rem}
-#support .text-center{display:grid;justify-items:center;gap:.35rem}
-#support .text-center p{margin:0;font-size:.6875rem}
-#support img{width:8rem;margin:0}
+#support .text-center{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:start;gap:.35rem .75rem;text-align:left;padding:.4rem .6rem;border:1px solid #334155;border-radius:.5rem;background:#020617}
+#support [data-zoom]{grid-row:span 2}
+#support .text-center p{margin:0;font-size:.6875rem;align-self:end}
+#support [data-down]{align-self:start}
+#support img{width:5rem;height:5rem;object-fit:contain;margin:0}
 #support .flex-1 p{font-size:.75rem}
 #support .flex-1 p.text-base{font-size:.9375rem}
 #support>.flex{padding:.4rem .6rem}
