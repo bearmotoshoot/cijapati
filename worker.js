@@ -19,7 +19,7 @@ const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
 const MINPW = 8; // hanya berlaku untuk password baru; akun lama tetap bisa login
 const CACHE_HOST = 'https://fotocijapati.my.id'; // satu kunci cache untuk domain dengan dan tanpa www
 const KEEP = 12, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
-const PUB = 'public, max-age=60, s-maxage=300';
+const PUB = 'public, max-age=300, s-maxage=300'; // 5 menit: hapus cache hanya berlaku di data center setempat
 // Satu-satunya file R2 yang boleh dibaca publik (selain ini, mis. _private/, ditolak)
 const PUBLIC_KEY = /^cijapati-dir\/(?:index\.json|\d{4}-(?:0[1-9]|1[0-2])\.json|(?:covers|qris)\/[\w-]+(?:\.[\w-]+)*\.(?:webp|jpe?g|png|WEBP|JPE?G|PNG))$/;
 
@@ -115,13 +115,14 @@ async function cached(env, ctx, key, fallback) {
 const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => caches.default.delete(u)));
 
 // Sesi per bulan: month = 'latest', 'all', atau YYYY-MM. Tanpa month = semua (halaman versi lama)
-async function listSessions(env, ctx, req) {
-  const all = (await cached(env, ctx, DIR + 'index.json', { months: [] })).months;
+// Hanya untuk admin dan fotografer: dibaca langsung dari R2 agar selalu terbaru
+async function listSessions(env, req) {
+  const all = await months(env);
   let month = new URL(req.url).searchParams.get('month') || 'all';
   if (month === 'latest') month = all[0] || 'all';
   const pick = month === 'all' ? all : all.filter(m => m === month);
   const items = (await Promise.all(pick.map(async m =>
-    (await cached(env, ctx, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
+    (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
   return { items, months: all, month };
 }
 
@@ -141,7 +142,7 @@ function cleanWa(v) {
 }
 const cleanIg = v => String(v || '').trim().replace(/^.*instagram\.com\//, '').replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 30);
 const text = (v, max, label) => {
-  const s = String(v || '').trim().slice(0, max);
+  const s = clean(v, max);
   if (!s) throw new Fail(label + ' wajib diisi');
   return s;
 };
@@ -240,12 +241,13 @@ async function saveSession(env, ctx, req, username, id) {
   if (+req.headers.get('Content-Length') > 300000) throw new Fail('Unggahan terlalu besar', 413);
   const f = await req.formData();
   const date = String(f.get('date'));
-  if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) throw new Fail('Tanggal tidak valid');
+  if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) || new Date(date + 'T00:00Z').toISOString().slice(0, 10) !== date) throw new Fail('Tanggal tidak valid');
   const start = String(f.get('start')), end = String(f.get('end'));
   if (![start, end].every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Fail('Jam tidak valid');
   let link;
   try { link = new URL(f.get('link')); } catch { throw new Fail('Link galeri tidak valid'); }
   if (link.protocol !== 'https:') throw new Fail('Link harus diawali https://');
+  if (link.href.length > 500) throw new Fail('Link galeri maksimal 500 karakter');
   const spot = text(f.get('spot'), 60, 'Lokasi');
   const spots = (await read(env, CONF, {})).spots || [];
   if (!spots.length) throw new Fail('Daftar lokasi belum diatur developer');
@@ -465,7 +467,7 @@ async function api(req, env, ctx, path) {
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...await listSessions(env, ctx, req) });
+      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...await listSessions(env, req) });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
@@ -532,7 +534,7 @@ async function api(req, env, ctx, path) {
     return json({ user: profile(u), token: await sign(env, u) });
   }
   if (path === 'sessions' && method === 'GET') {
-    const r = await listSessions(env, ctx, req);
+    const r = await listSessions(env, req);
     return json({ ...r, items: r.items.filter(x => x.owner === username) });
   }
   if (path === 'sessions' && method === 'POST') return json(await saveSession(env, ctx, req, username));
