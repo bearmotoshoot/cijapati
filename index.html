@@ -90,9 +90,22 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 .linkrow .btn{height:2.5rem;padding-top:0;padding-bottom:0}
 #cropBox .h-72{height:min(14rem,40dvh)}
 #preview:not(.hidden){width:5rem;justify-self:center}
+.fgbar{display:grid;grid-template-columns:1fr 1fr auto;gap:.4rem}
+.fgbar .dd-btn,.fgbar>#pickDay{height:2.5rem;padding-top:0;padding-bottom:0;font-size:.8125rem}
+.dd{position:relative;min-width:0}
+#fs label .dd{margin-top:.25rem}
+.dd .dd-btn{display:flex;align-items:center;justify-content:space-between;gap:.4rem;width:100%;text-align:left}
+.dd .dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd:not(.dd-icon) .dd-btn::after{content:'';flex:none;width:.4rem;height:.4rem;border:solid #22d3ee;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dd-icon .dd-btn{display:grid;place-items:center;width:2.5rem;color:#67e8f9}
+.dd-list{position:absolute;left:0;top:calc(100% + .25rem);z-index:20;width:100%;max-height:11rem;overflow-y:auto;overscroll-behavior:contain;padding:.25rem;border:1px solid #155e75;border-radius:.5rem;background:#020617;box-shadow:0 12px 24px #000a}
+.dd-icon .dd-list{left:auto;right:0;width:9rem}
+.dd-list button{display:block;width:100%;padding:.45rem .6rem;border-radius:.375rem;text-align:left;font-size:.875rem;color:#cbd5e1}
+.dd-list button:hover,.dd-list button:focus-visible{background:#164e63}
+.dd-list button[aria-selected=true]{background:#22d3ee;color:#020617;font-weight:700}
 #dlg .linkcol{display:flex;gap:.4rem;flex:1 0 100%;min-width:0}
 #dlg .linkcol input{flex:1;font-size:.75rem;color:#94a3b8}
-#dlg .linkcol button{flex:none}
+#dlg .linkcol button,#dlg .linkcol a{flex:none;display:flex;align-items:center}
 </style>
 </head>
 <body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
@@ -429,7 +442,7 @@ function dashboard(tab = 'sesi') {
   const save = label => `<button class="btn cta w-full">${label}</button>`;
   open('Halo, ' + me.name, tabBar(FG_TABS) + `
     <div data-panel="sesi" class="space-y-2">
-      <div class="flex gap-1.5"><input id="mQ" type="search" class="sel flex-1" placeholder="Cari tanggal atau lokasi" aria-label="Cari sesi">${dateBar}</div>
+      <div class="fgbar"><select id="mMonth" aria-label="Bulan"></select>${dateBar}<select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="pickCal" class="hidden glass p-2"></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
     <div data-panel="profil" class="space-y-2">
@@ -448,8 +461,9 @@ function dashboard(tab = 'sesi') {
   }); };
   let day = () => '';
   const list = () => {
-    const q = $('#mQ').value.trim().toLowerCase();
-    $('#mine').innerHTML = mine.map((x, i) => (day() && x.date !== day()) || !`${fmtDate(x.date)} ${x.spot}`.toLowerCase().includes(q) ? '' : `<div class="row">${img(x.cover, 'w-9 h-9 rounded')}
+    const month = $('#mMonth').value, dir = $('#mSort').value === 'old' ? -1 : 1;
+    mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
+    $('#mine').innerHTML = mine.map((x, i) => (day() ? x.date !== day() : month && !x.date.startsWith(month)) ? '' : `<div class="row">${img(x.cover, 'w-9 h-9 rounded')}
       <div class="flex-1 min-w-0 leading-tight"><p class="text-xs font-semibold">${esc(fmtDate(x.date))}</p><p class="truncate text-xs text-slate-400">${esc(x.spot)}</p><p class="text-xs text-slate-400">${esc(x.start)}–${esc(x.end)}</p></div>
       <button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('')
       || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi. Tekan "Tambah sesi".'}</p>`;
@@ -458,13 +472,18 @@ function dashboard(tab = 'sesi') {
     mine = (await call('sessions')).items.sort((a, b) => b.date.localeCompare(a.date));
     say('');
     if (!$('#mine')) return;
-    day = dateFilter(mine.map(x => x.date), list);
-    list(); $('#mQ').oninput = list;
+    $('#mMonth').innerHTML = '<option value="">Semua bulan</option>' + [...new Set(mine.map(x => x.date.slice(0, 7)))].map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
+    const monthLabel = dropdown($('#mMonth'));
+    dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
+    day = dateFilter(mine.map(x => x.date), () => { if (day()) { $('#mMonth').value = ''; monthLabel(); $('#pickDay').textContent = dmy(day()); } else $('#pickDay').textContent = 'Cari tanggal'; list(); });
+    $('#pickDay').textContent = 'Cari tanggal';
+    $('#mMonth').onchange = () => { if (day()) day.clear(); else list(); };
+    $('#mSort').onchange = list; list();
     $('#mine').onclick = e => {
       const { edit, del, copy } = e.target.dataset;
       if (copy) copyText(copy);
       if (edit) sessionForm(mine[edit]);
-      if (del && confirm('Hapus sesi ini beserta fotonya?')) run(e.target, async () => {
+      if (del && confirm(`Hapus sesi ${fmtDate(mine[del].date)} di ${mine[del].spot} beserta fotonya?`)) run(e.target, async () => {
         await call(`sessions/${mine[del].id}?month=${mine[del].month}`, 'DELETE'); dashboard(); loadIndex();
       });
     };
@@ -473,9 +492,12 @@ function dashboard(tab = 'sesi') {
 async function sessionForm(x) {
   if (!SPOTS.length) await loadSpots();
   editing = x; blob = null;
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem('cjLast:' + me.username)) || {}; } catch {}
+  const pre = x || last;
   open(x ? 'Edit sesi' : 'Tambah sesi', `${x ? '' : tabBar(FG_TABS)}<form id="fs" class="space-y-3">
-    <div class="text-sm">Tanggal jepret<button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><label class="block text-sm">Lokasi<select class="inp mt-1" name="spot" required><option value="">${SPOTS.length ? 'Pilih lokasi' : 'Belum diatur developer'}</option>${SPOTS.map(p => `<option ${p === x?.spot ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
-    <div class="grid grid-cols-2 gap-2">${timeField('start', 'Jam mulai', x?.start)}${timeField('end', 'Jam selesai', x?.end)}</div>
+    <div class="text-sm">Tanggal jepret<button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><label class="block text-sm">Lokasi<select class="inp mt-1" name="spot" required><option value="">${SPOTS.length ? 'Pilih lokasi' : 'Belum diatur developer'}</option>${SPOTS.map(p => `<option ${p === pre.spot ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+    <div class="grid grid-cols-2 gap-2">${timeField('start', 'Jam mulai', pre.start)}${timeField('end', 'Jam selesai', pre.end)}</div>
     <div class="linkrow">${field('link', 'Link album/galeri', 'url', x?.link, 'required pattern="https://.*" placeholder="https://"')}<button type="button" id="paste" class="btn">Tempel</button></div>
     <label class="block text-sm">Foto sampul<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
     <p id="coverInfo" class="text-xs text-slate-400">Foto otomatis dipotong persegi dan dikompres.</p>
@@ -492,6 +514,7 @@ async function sessionForm(x) {
     catch { linkIn.focus(); say('Tekan lama atau Ctrl+V di kolom link untuk menempel'); }
   };
   let pending = false;
+  ['spot', 'start', 'end'].forEach(n => { const el = $('#fs').elements[n]; el.setAttribute('aria-label', { spot: 'Lokasi', start: 'Jam mulai', end: 'Jam selesai' }[n]); dropdown(el); });
   const dIn = $('#fs').elements.date, dBox = $('#dCal');
   const draw = view => calendar(dBox, { view, selected: dIn.value, onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').textContent = dmy(d); dBox.classList.add('hidden'); } });
   $('#dBtn').onclick = () => { draw((dIn.value || today()).slice(0, 7)); dBox.classList.toggle('hidden'); };
@@ -525,6 +548,8 @@ async function sessionForm(x) {
     e.preventDefault();
     const form = e.target, button = e.submitter;
     if (!dIn.value) return say('Pilih tanggal jepret dulu');
+    if (!form.elements.spot.value) return say('Pilih lokasi dulu');
+    if (!form.elements.start.value || !form.elements.end.value) return say('Pilih jam mulai dan selesai');
     if (e.target.elements.end.value <= e.target.elements.start.value) return say('Jam selesai harus setelah jam mulai');
     if (pending && cropper) await applyCrop();
     if (pending) return say('Foto sampul belum siap, coba lagi');
@@ -533,7 +558,11 @@ async function sessionForm(x) {
     if (blob) fd.set('cover', blob, 'cover');
     if (editing) fd.set('month', editing.month);
     run(button, async () => {
+      const norm = u => String(u || '').trim().replace(/\/+$/, '');
+      const twin = (await call('sessions')).items.find(y => y.id !== editing?.id && norm(y.link) === norm(fd.get('link')));
+      if (twin && !confirm(`Link ini sudah dipakai di sesi ${fmtDate(twin.date)} (${twin.spot}). Tetap simpan?`)) return;
       await call(editing ? 'sessions/' + editing.id : 'sessions', editing ? 'PUT' : 'POST', fd);
+      try { localStorage.setItem('cjLast:' + me.username, JSON.stringify({ spot: fd.get('spot'), start: fd.get('start'), end: fd.get('end') })); } catch {}
       dashboard(); loadIndex();
     });
   };
@@ -544,7 +573,7 @@ async function copyText(t) {
   try { await navigator.clipboard.writeText(t); toast('Link disalin'); }
   catch { prompt('Salin link ini', t); }
 }
-const linkCol = url => `<div class="linkcol"><input class="sel" readonly value="${esc(url)}" aria-label="Link sesi" onfocus="this.select()"><button type="button" class="btn sm" data-copy="${esc(url)}">Salin link</button></div>`;
+const linkCol = url => `<div class="linkcol"><input class="sel" readonly value="${esc(url)}" aria-label="Link sesi" onfocus="this.select()"><button type="button" class="btn sm" data-copy="${esc(url)}">Salin link</button>${/^https:\/\//.test(url) ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a>` : ''}</div>`;
 const dateBar = `<button type="button" id="pickDay" class="btn sm">Semua tanggal</button>`;
 function dateFilter(dates, onChange) {
   const btn = $('#pickDay'), box = $('#pickCal'), marks = new Set(dates);
@@ -555,8 +584,34 @@ function dateFilter(dates, onChange) {
     box.insertAdjacentHTML('beforeend', '<button type="button" data-day="" class="btn w-full mt-2">Semua tanggal</button>');
   };
   btn.onclick = () => { draw((day || dates[0] || today()).slice(0, 7)); box.classList.toggle('hidden'); };
-  return () => day;
+  const get = () => day; get.clear = () => { const m = $('#mMonth').value; set(''); $('#mMonth').value = m; list_(); }; const list_ = onChange; return get;
 }
+
+/* ---------- Dropdown kecil bertema ---------- */
+function dropdown(sel, icon) {
+  const wrap = document.createElement('div'), btn = document.createElement('button'), list = document.createElement('div');
+  wrap.className = 'dd' + (icon ? ' dd-icon' : ''); btn.type = 'button'; btn.className = icon ? 'btn dd-btn' : 'inp dd-btn'; list.className = 'dd-list hidden';
+  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-label', sel.getAttribute('aria-label') || sel.name);
+  sel.required = false; sel.before(wrap); sel.classList.add('hidden'); wrap.append(sel, btn, list);
+  const label = () => { btn.innerHTML = icon || `<span>${esc(sel.selectedOptions[0]?.text)}</span>`; };
+  const close = () => list.classList.add('hidden');
+  btn.onclick = () => {
+    if (!list.classList.contains('hidden')) return close();
+    list.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</button>`).join('');
+    list.classList.remove('hidden'); list.scrollIntoView({ block: 'nearest' });
+    list.querySelector('[aria-selected=true]')?.focus();
+  };
+  list.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const i = e.target.dataset.i; if (i === undefined) return;
+    sel.selectedIndex = i; label(); close(); btn.focus(); sel.dispatchEvent(new Event('change'));
+  };
+  wrap.onkeydown = e => { if (e.key === 'Escape' && !list.classList.contains('hidden')) { e.preventDefault(); close(); } };
+  wrap.addEventListener('focusout', e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(); });
+  label();
+  return label;
+}
+document.addEventListener('click', e => document.querySelectorAll('.dd').forEach(d => { if (!d.contains(e.target)) d.querySelector('.dd-list').classList.add('hidden'); }));
 
 /* ---------- Admin ---------- */
 const adminAuth = () => 'Admin ' + encodeURIComponent(adminKey);
@@ -661,7 +716,7 @@ async function adminPanel() {
       if (password) act(e.target, 'admin/reset', { username: users[reset].username, password });
     }
     if (pin) act(e.target, 'admin/pin', { username: users[pin].username, pinned: !users[pin].pinned });
-    if (rm && confirm('Hapus sesi ini?')) act(e.target, 'admin/delete', d.items[rm]);
+    if (rm && confirm(`Hapus sesi ${d.items[rm].name}, ${fmtDate(d.items[rm].date)} di ${d.items[rm].spot}?`)) act(e.target, 'admin/delete', d.items[rm]);
   };
 }
 
