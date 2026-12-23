@@ -55,7 +55,7 @@
         <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
       </div>
       <div class="flex gap-1 md:gap-1.5 ml-auto">
-        <button id="share" type="button" class="sel !w-8 md:!w-auto shrink-0 !text-cyan-300 grid place-items-center" aria-label="Bagikan" title="Bagikan"><svg viewBox="0 0 24 24" class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span class="hidden md:inline">Bagikan</span></button>
+        <button id="share" type="button" class="sel !w-8 md:!w-auto shrink-0 !text-cyan-300 grid place-items-center" aria-label="Bagikan link web" title="Bagikan link web"><svg viewBox="0 0 24 24" class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span class="hidden md:inline">Bagikan link</span></button>
       </div>
     </div>
     <div id="cal" class="hidden glass absolute left-3 top-full z-30 p-2 w-[min(20rem,calc(100%-1.5rem))] max-h-[calc(100dvh-11rem)] overflow-y-auto shadow-2xl shadow-black"></div>
@@ -107,7 +107,7 @@ const API = 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dmy = d => d.split('-').reverse().join('/');
-const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short' }) + ', ' + dmy(d);
+const fmtDate = d => { const t = new Date(d + 'T00:00'); return t.toLocaleDateString('id-ID', { weekday: 'short' }) + ', ' + t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const TIMES = Array.from({ length: 27 }, (_, i) => `${pad((i + 10) >> 1)}:${i % 2 ? '30' : '00'}`); // 05:00 - 18:00
@@ -130,7 +130,7 @@ function calendar(box, { view, selected, marks, onPick, onNav, all }) {
 }
 const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
-const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="600" height="600" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
+const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null'), adminKey = '';
 let SPOTS = [], queue = [], items = [], date = '', cropper, blob, mine = [], editing;
 
@@ -391,12 +391,12 @@ function sessionForm(x) {
   };
   $('#apply').onclick = async () => {
     if (!cropper) return;
-    const c = document.createElement('canvas'); c.width = c.height = 600;
-    c.getContext('2d').drawImage(cropper.getCroppedCanvas({ width: 600, height: 600, fillColor: '#0f172a', imageSmoothingQuality: 'high' }), 0, 0);
+    const c = document.createElement('canvas'); c.width = c.height = 240; // tampil 80px, cukup tajam di layar 3x
+    c.getContext('2d').drawImage(cropper.getCroppedCanvas({ width: 240, height: 240, fillColor: '#0f172a', imageSmoothingQuality: 'high' }), 0, 0);
     const to = (type, q) => new Promise(r => c.toBlob(r, type, q));
-    let q = 0.8, type = 'image/webp', out = await to(type, q);
+    let q = 0.75, type = 'image/webp', out = await to(type, q);
     if (out.type !== type) { type = 'image/jpeg'; out = await to(type, q); } // browser tanpa encoder WebP
-    while (out.size > 80000 && q > 0.4) out = await to(type, q -= 0.1);
+    while (out.size > 15000 && q > 0.45) out = await to(type, q -= 0.1);
     blob = out; pending = false;
     $('#preview').src = URL.createObjectURL(out); $('#preview').classList.remove('hidden');
     cropper.destroy(); cropper = null; $('#cropBox').classList.add('hidden');
