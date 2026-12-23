@@ -1,6 +1,7 @@
 // cijapati-worker.js
 // Binding: R2_BUCKET (R2) · Secret: WORKER_SECRET (min. 32 karakter acak)
 const DIR = 'cijapati-dir/', USERS = '_private/photographers.json', CONF = '_private/config.json';
+const QRIS = DIR + 'qris/';
 const enc = new TextEncoder();
 const CORS = {
   'Access-Control-Allow-Origin': '*', // ganti dengan domain Pages Anda bila mau dikunci
@@ -75,6 +76,57 @@ const text = (v, max, label) => {
   if (!s) throw new Fail(label + ' wajib diisi');
   return s;
 };
+
+const httpsUrl = v => {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol === 'https:' && s.length <= 500) return u.href;
+  } catch {}
+  throw new Fail('URL QRIS harus diawali https://');
+};
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
+function cleanSupports(list) {
+  if (!Array.isArray(list)) throw new Fail('Daftar metode support tidak valid');
+  if (list.length > 10) throw new Fail('Metode support maksimal 10');
+  return list.map(x => ({ label: clean(x?.label, 30), number: clean(x?.number, 40), holder: clean(x?.holder, 60) }))
+    .filter(x => x.label || x.number || x.holder)
+    .map(x => {
+      if (!x.label || !x.number) throw new Fail('Nama bank/e-wallet dan nomor wajib diisi');
+      return x;
+    });
+}
+
+// Unggah gambar QRIS ke R2 (file asli, tanpa kompresi ulang agar tetap bisa dipindai)
+async function uploadQris(env, req) {
+  const tooBig = () => new Fail('Gambar QRIS maksimal 1 MB', 413);
+  if (+req.headers.get('Content-Length') > 1100000) throw tooBig();
+  const file = (await req.formData()).get('qris');
+  if (!file?.size) throw new Fail('Pilih gambar QRIS');
+  if (file.size > 1e6) throw tooBig();
+  const buf = await file.arrayBuffer(), h = new Uint8Array(buf, 0, Math.min(12, buf.byteLength));
+  const type = h[0] === 0x89 && h[1] === 0x50 ? 'png' : h[0] === 0xff && h[1] === 0xd8 ? 'jpeg'
+    : String.fromCharCode(...h.slice(8, 12)) === 'WEBP' ? 'webp' : '';
+  if (!type) throw new Fail('Format QRIS harus PNG, JPG, atau WebP');
+  const key = `${QRIS}${crypto.randomUUID()}.${type === 'jpeg' ? 'jpg' : type}`;
+  await env.R2_BUCKET.put(key, buf, { httpMetadata: { contentType: 'image/' + type } });
+  return json({ url: new URL('/' + key, req.url).href });
+}
+
+async function saveConfig(env, req, b) {
+  const old = await read(env, CONF, {});
+  const spots = [...new Set(String(b.spots || '').split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 50);
+  // Field yang tidak dikirim (halaman admin versi lama) tidak ikut terhapus
+  const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
+  const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
+  await env.R2_BUCKET.put(CONF, JSON.stringify({ invite: String(b.invite || '').trim(), spots, qris, supports }));
+  // Hapus gambar QRIS lama yang pernah diunggah ke R2
+  if (old.qris && old.qris !== qris) {
+    const key = new URL(old.qris).pathname.slice(1);
+    if (key.startsWith(QRIS)) await env.R2_BUCKET.delete(key);
+  }
+}
 
 async function syncProfile(env, ctx, req, u) {
   for (const m of await months(env)) {
@@ -176,17 +228,25 @@ async function api(req, env, ctx, path) {
 
   if (path === 'spots' && method === 'GET') return json({ spots: (await read(env, CONF, {})).spots || [] });
 
+  // Publik: hanya data support, tanpa invite atau data sensitif
+  if (path === 'about' && method === 'GET') {
+    const c = await read(env, CONF, {});
+    const res = json({ qris: c.qris || '', supports: c.supports || [] });
+    res.headers.set('Cache-Control', PUB);
+    return res;
+  }
+
   if (path.startsWith('admin')) {
     if (!env.WORKER_SECRET || req.headers.get('Authorization') !== 'Admin ' + env.WORKER_SECRET) throw new Fail('Kunci admin salah', 401);
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ invite: conf.invite || '', spots: conf.spots || [], users: d.users.map(profile), items: await allItems(env) });
+      return json({ invite: conf.invite || '', spots: conf.spots || [], qris: conf.qris || '', supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
     }
+    if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     const b = await body();
     if (path === 'admin/config') {
-      const spots = [...new Set(String(b.spots || '').split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 50);
-      await env.R2_BUCKET.put(CONF, JSON.stringify({ invite: String(b.invite || '').trim(), spots }));
+      await saveConfig(env, req, b);
     } else if (path === 'admin/reset') {
       if (String(b.password || '').length < 8) throw new Fail('Password minimal 8 karakter');
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
@@ -250,7 +310,7 @@ async function publicFile(req, env, ctx, key) {
   const res = new Response(o ? o.body : '{"months":[]}', { headers: {
     ...CORS,
     'Content-Type': o?.httpMetadata?.contentType || 'application/json',
-    'Cache-Control': key.startsWith(DIR + 'covers/') ? 'public, max-age=31536000, immutable' : PUB
+    'Cache-Control': key.startsWith(DIR + 'covers/') || key.startsWith(QRIS) ? 'public, max-age=31536000, immutable' : PUB
   } });
   ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
   return res;
