@@ -138,8 +138,8 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
     <select id="fMonth" class="hidden" aria-hidden="true" tabindex="-1"></select>
     <div class="flex gap-1 md:gap-1.5">
       <div class="grid grid-cols-[0.8fr_1fr_1.2fr] md:grid-cols-3 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
-        <select id="fSpot" class="sel" aria-label="Lokasi"></select>
-        <button id="fDate" type="button" class="sel" aria-label="Tanggal">Tanggal</button>
+        <select id="fSpot" class="sel" aria-label="Lokasi"><option value="">Cijapati</option></select>
+        <button id="fDate" type="button" class="sel" aria-label="Pilih tanggal">Pilih tanggal</button>
         <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
       </div>
       <div class="flex gap-1 md:gap-1.5 ml-auto">
@@ -167,9 +167,7 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
   </div>
   
   <footer class="max-w-2xl mx-auto text-center text-xs leading-relaxed text-slate-400 py-6 space-y-2">
-    <h2 class="text-sm font-bold text-slate-300">Cari foto riding motor di Cijapati</h2>
-    <p>FOTO CIJAPATI merekap link galeri dari para fotografer (FG) di jalur Cijapati, Bandung–Garut. Cari sesi foto sunmori atau riding berdasarkan tanggal, lokasi, dan nama FG, lalu buka galerinya.</p>
-    <p>Gratis untuk rider. Fotografer dapat mendaftar lewat tombol Login Fotografer untuk menambahkan sesi.</p>
+    <p>Cari foto Riding di jalur Cijapati (Bandung–Garut). Filter galeri berdasarkan tanggal dan nama fotografer. Gratis untuk rider!</p>
   </footer>
 </main>
 
@@ -270,6 +268,9 @@ async function loadIndex() {
   try {
     const { months } = await (await fetch(API + '/cijapati-dir/index.json')).json();
     $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
+    // Buka di bulan sekarang; bila belum ada sesinya, pakai bulan terbaru
+    const now = today().slice(0, 7);
+    if (months.includes(now)) $('#fMonth').value = now;
     if (months.length) return loadMonth();
     $('#status').textContent = 'Belum ada sesi. Fotografer bisa login untuk menambahkan.';
   } catch { $('#status').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
@@ -281,7 +282,7 @@ async function loadMonth() {
     items = r.ok ? (await r.json()).items : [];
     date = '';
     const spot = $('#fSpot').value, spots = [...new Set(items.map(x => x.spot))].sort();
-    $('#fSpot').innerHTML = `<option value="">${wide.matches ? 'Semua lokasi' : 'Lokasi'}</option>` + spots.map(s => `<option>${esc(s)}</option>`).join('');
+    $('#fSpot').innerHTML = `<option value="">Cijapati</option>` + spots.map(s => `<option>${esc(s)}</option>`).join('');
     if (spots.includes(spot)) $('#fSpot').value = spot;
     render();
   } catch { $('#status').textContent = 'Data bulan ini gagal dimuat.'; }
@@ -303,7 +304,7 @@ async function pickDate(d, view) {
 }
 function render() {
   const mon = $('#fMonth').value;
-  $('#fDate').textContent = date ? dmy(date) : !mon ? 'Tanggal' : wide.matches ? fmtMonth(mon) : new Date(mon + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+  $('#fDate').textContent = date ? dmy(date) : !mon || mon === today().slice(0, 7) ? 'Pilih tanggal' : wide.matches ? fmtMonth(mon) : new Date(mon + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
   const q = $('#fQ').value.trim().toLowerCase(), spot = $('#fSpot').value;
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
     .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
