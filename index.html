@@ -107,7 +107,7 @@
 <div id="toast" role="status" class="hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 w-max max-w-[90vw] rounded-lg bg-cyan-300 text-slate-950 text-sm font-semibold px-4 py-2 shadow-lg"></div>
 
 <script>
-const API = 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di akhir
+const API = 'https://fotocijapati.my.id'; // tanpa garis miring di akhir
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dmy = d => d.split('-').reverse().join('/');
@@ -141,7 +141,7 @@ let adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, bl
 async function call(path, method = 'GET', body, auth = token && 'Bearer ' + token) {
   const headers = auth ? { Authorization: auth } : {};
   if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
-  const r = await fetch(API + '/cj/api/' + path, { method, headers, body });
+  const r = await fetch(API + '/api/' + path, { method, headers, body });
   const d = await r.json().catch(() => ({ error: 'Server tidak merespons' }));
   if (!r.ok) { if (r.status === 401 && auth?.startsWith('Bearer')) logout(); throw new Error(d.error); }
   return d;
@@ -281,7 +281,7 @@ let supports = [];
 async function loadAbout(fresh) {
   const box = $('#support');
   try {
-    const r = await fetch(API + '/cj/api/about', fresh ? { cache: 'reload' } : {});
+    const r = await fetch(API + '/api/about', fresh ? { cache: 'reload' } : {});
     if (!r.ok) throw 0;
     const d = await r.json();
     supports = d.supports || [];

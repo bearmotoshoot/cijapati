@@ -12,7 +12,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS'
 };
 // Hanya web ini yang boleh memanggil API dari browser
-const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id'];
+const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://rekap-cijapati.pages.dev'];
 const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
 const MINPW = 6;
 const PUB = 'public, max-age=60, s-maxage=300';
@@ -162,10 +162,11 @@ async function saveConfig(env, req, b) {
   const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
   const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
   await env.R2_BUCKET.put(CONF, JSON.stringify({ invite: String(b.invite || '').trim(), spots, qris, supports }));
-  // Hapus gambar QRIS lama yang pernah diunggah ke R2
-  if (old.qris && old.qris !== qris) {
+  // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
+  if (old.qris) {
     const key = new URL(old.qris).pathname.slice(1);
-    if (key.startsWith(QRIS)) await env.R2_BUCKET.delete(key);
+    const kept = qris ? new URL(qris).pathname.slice(1) : '';
+    if (key.startsWith(QRIS) && key !== kept) await env.R2_BUCKET.delete(key);
   }
   return { qris, supports };
 }
@@ -241,6 +242,13 @@ async function saveSession(env, ctx, req, username, id) {
   return item;
 }
 
+// URL QRIS lama (mis. *.workers.dev) diarahkan ke domain yang sedang dipakai
+const qrisUrl = (v, req) => {
+  if (!v) return '';
+  const p = new URL(v).pathname;
+  return p.startsWith('/' + QRIS) ? new URL(p, req.url).href : v;
+};
+
 async function api(req, env, ctx, path) {
   const method = req.method;
   const body = async () => { try { return await req.json(); } catch { throw new Fail('Data tidak valid'); } };
@@ -281,7 +289,7 @@ async function api(req, env, ctx, path) {
   // Publik: hanya data support, tanpa invite atau data sensitif
   if (path === 'about' && method === 'GET') {
     const c = await read(env, CONF, {});
-    const res = json({ qris: c.qris || '', supports: c.supports || [] });
+    const res = json({ qris: qrisUrl(c.qris, req), supports: c.supports || [] });
     res.headers.set('Cache-Control', PUB);
     return res;
   }
@@ -296,7 +304,7 @@ async function api(req, env, ctx, path) {
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ invite: conf.invite || '', spots: conf.spots || [], qris: conf.qris || '', supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
+      return json({ invite: conf.invite || '', spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     const b = await body();
@@ -396,12 +404,12 @@ export async function handleCijapati(req, env, ctx) {
 }
 async function route(req, env, ctx) {
   const path = new URL(req.url).pathname.slice(1);
-  if (!path.startsWith('cj/api/') && !path.startsWith(DIR)) return null;
+  if (!/^(cj\/)?api\//.test(path) && !path.startsWith(DIR)) return null;
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   try {
     if (path.startsWith(DIR)) return await publicFile(req, env, ctx, path);
     if (!env.WORKER_SECRET) throw new Fail('WORKER_SECRET belum diatur', 500);
-    return await api(req, env, ctx, path.slice(7));
+    return await api(req, env, ctx, path.replace(/^(cj\/)?api\//, ''));
   } catch (e) {
     if (!(e instanceof Fail)) console.error(e);
     return json({ error: e instanceof Fail ? e.message : 'Kesalahan server' }, e.status || 500);
