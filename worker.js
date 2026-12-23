@@ -351,7 +351,7 @@ async function api(req, env, ctx, path) {
       await mutate(env, ctx, req, USERS, { users: [] }, d => {
         const i = d.users.findIndex(x => x.username === b.username && x.pending);
         if (i < 0) throw new Fail('Pendaftaran tidak ditemukan', 404);
-        if (path === 'admin/approve') delete d.users[i].pending; else d.users.splice(i, 1);
+        if (path === 'admin/approve') d.users[i].pending = false; else d.users.splice(i, 1);
       });
     } else if (path === 'admin/delete') {
       const x = await removeEntry(env, ctx, req, String(b.month), b.id);

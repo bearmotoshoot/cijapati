@@ -2,8 +2,8 @@ name = "cijapati-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# biarkan aktif sampai index.html baru sudah ter-deploy
-workers_dev = true
+# dimatikan: web memakai rute di domain sendiri (set true lagi bila perlu uji di pages.dev)
+workers_dev = false
 
 # Harus sama dengan path di cijapati-worker.js: /api/* dan /cijapati-dir/*
 # Rute www hanya berfungsi bila ada DNS record "www" yang di-proxy (awan oranye)
