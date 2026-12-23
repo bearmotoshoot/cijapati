@@ -217,7 +217,7 @@ const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { mo
 const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
 const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null'), adminKey = '';
-let lapor = '', myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, blob, mine = [], editing;
+let myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, blob, mine = [], editing;
 
 async function call(path, method = 'GET', body, auth = token && 'Bearer ' + token) {
   const headers = auth ? { Authorization: auth } : {};
@@ -307,7 +307,7 @@ function card(x) {
           <a class="ico bg-gradient-to-br from-emerald-400 to-green-600" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(hi)}">${chat}</a>
           ${x.ig ? `<a class="ico bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" href="https://instagram.com/${esc(x.ig)}">${cam}</a>` : ''}
         </div>
-        ${lapor ? `<a class="self-end text-[10px] text-slate-500 underline" target="_blank" rel="noopener" href="https://wa.me/${esc(lapor)}?text=${encodeURIComponent(`Lapor link rusak\nFG: ${x.name}\nSesi: ${fmtDate(x.date)}, ${x.spot}\nLink: ${x.link}`)}">Lapor link rusak</a>` : ''}
+        <a class="self-end text-[10px] text-slate-500 underline" target="_blank" rel="noopener" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(`Halo ${x.name}, link galeri dari Foto Cijapati tidak bisa dibuka.\nSesi: ${fmtDate(x.date)}, ${x.spot}\nLink: ${x.link}`)}">Lapor link rusak</a>
       </div></article>`;
 }
 $('#fMonth').onchange = loadMonth;
@@ -365,8 +365,6 @@ async function loadAbout(fresh) {
     if (!r.ok) throw 0;
     const d = await r.json();
     supports = d.supports || [];
-    lapor = d.lapor || '';
-    if (items.length) render();
     box.innerHTML = (d.qris ? `<div class="text-center"><button type="button" data-zoom aria-label="Perbesar QRIS"><img src="${esc(d.qris)}" alt="QRIS support developer" class="w-48 mx-auto rounded-lg bg-white p-1"></button>
         <p class="text-xs text-slate-400 my-1">Ketuk gambar untuk memperbesar</p><button type="button" class="btn !text-cyan-300" data-down>Unduh QRIS</button></div>` : '')
       + supports.map((s, i) => `<div class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 p-2.5">
@@ -657,7 +655,6 @@ async function adminPanel() {
         <div class="grid md:grid-cols-2 gap-2">
           <label class="block text-sm">URL gambar QRIS<input class="inp mt-1" name="qris" type="url" value="${esc(d.qris)}" placeholder="https://"></label>
           <label class="block text-sm">Atau unggah (maks. 1 MB)<input id="qFile" class="inp mt-1" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-        <label class="block text-sm">WhatsApp untuk "Lapor link rusak" (kosongkan untuk menyembunyikan)<input class="inp mt-1" name="lapor" type="tel" value="${esc(d.lapor)}"></label>
         <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
         <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
       <button class="btn cta w-full">Simpan konfigurasi</button></form>
