@@ -5,6 +5,8 @@
 const DIR = 'cijapati-dir/', USERS = '_private/photographers.json', CONF = '_private/config.json';
 const ADMIN = '_private/admin.json', FAILS = '_private/fail/';
 const QRIS = DIR + 'qris/';
+// Logo FG dipakai bersama banyak sesi: hanya dihapus saat diganti, bukan saat sesi dihapus
+const LOGO = DIR + 'covers/logo-';
 const enc = new TextEncoder();
 const CORS = {
   'Access-Control-Allow-Origin': 'https://fotocijapati.my.id', // domain web; tambahan lain di ORIGINS
@@ -127,8 +129,8 @@ const monthFile = m => `${DIR}${m}.json`;
 const months = async env => (await read(env, DIR + 'index.json', { months: [] })).months;
 const allItems = async env => (await Promise.all((await months(env)).map(async m =>
   (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
-const delCover = (env, key) => key && env.R2_BUCKET.delete(key);
-const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned, pending: !!u.pending });
+const delCover = (env, key) => key && !key.startsWith(LOGO) && env.R2_BUCKET.delete(key);
+const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned, pending: !!u.pending, logo: u.logo || '' });
 
 function cleanWa(v) {
   let n = String(v || '').replace(/\D/g, '');
@@ -203,7 +205,9 @@ async function syncProfile(env, ctx, req, u) {
   for (const m of await months(env)) {
     const has = (await read(env, monthFile(m), { items: [] })).items.some(x => x.owner === u.username);
     if (has) await mutate(env, ctx, req, monthFile(m), { items: [] }, d => d.items.forEach(x => {
-      if (x.owner === u.username) Object.assign(x, { name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned });
+      if (x.owner !== u.username) return;
+      Object.assign(x, { name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned });
+      if (u.logo && x.cover?.startsWith(LOGO)) x.cover = u.logo;
     }));
   }
 }
@@ -257,32 +261,45 @@ async function saveSession(env, ctx, req, username, id) {
     if (!old) throw new Fail('Sesi tidak ditemukan', 404);
   }
 
-  let cover = old?.cover, uploaded = null;
-  const file = f.get('cover');
-  if (file && file.size) {
-    if (file.size > 150000) throw new Fail('Sampul terlalu besar');
-    const buf = await file.arrayBuffer(), h = new Uint8Array(buf, 0, 12);
-    const webp = String.fromCharCode(...h.slice(8, 12)) === 'WEBP', jpg = h[0] === 0xff && h[1] === 0xd8;
-    if (!webp && !jpg) throw new Fail('Format sampul harus WebP/JPEG');
-    uploaded = cover = `${DIR}covers/${crypto.randomUUID()}.${webp ? 'webp' : 'jpg'}`;
-    await env.R2_BUCKET.put(cover, buf, { httpMetadata: { contentType: webp ? 'image/webp' : 'image/jpeg' } });
-  }
-  if (!cover) throw new Fail('Foto sampul wajib diunggah');
+  // Sesi lama yang punya foto sampul sendiri tetap memakainya; selain itu pakai logo FG
+  const cover = old?.cover && !old.cover.startsWith(LOGO) ? old.cover : u.logo;
+  if (!cover) throw new Fail('Unggah logo di tab Profil dulu');
 
   const item = { id: id || crypto.randomUUID(), owner: username, name: u.name, wa: u.wa, ig: u.ig,
     pinned: !!u.pinned, date, start, end, spot, link: link.href, cover, created: old?.created || Date.now() };
-  try {
-    await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
-      const i = d.items.findIndex(x => x.id === item.id);
-      if (i >= 0) d.items[i] = item; else d.items.push(item);
-    });
-  } catch (e) { await delCover(env, uploaded); throw e; }
+  await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
+    const i = d.items.findIndex(x => x.id === item.id);
+    if (i >= 0) d.items[i] = item; else d.items.push(item);
+  });
   await mutate(env, ctx, req, DIR + 'index.json', { months: [] }, d => {
     d.months = [...new Set([...d.months, month])].sort().reverse();
   });
   if (old && oldMonth !== month) await removeEntry(env, ctx, req, oldMonth, id, username);
-  if (old && uploaded) await delCover(env, old.cover);
   return item;
+}
+
+async function saveLogo(env, ctx, req, username) {
+  if (+req.headers.get('Content-Length') > 200000) throw new Fail('Unggahan terlalu besar', 413);
+  const file = (await req.formData()).get('logo');
+  if (!file?.size) throw new Fail('Pilih logo');
+  if (file.size > 100000) throw new Fail('Logo terlalu besar', 413);
+  const buf = await file.arrayBuffer(), h = new Uint8Array(buf);
+  const webp = String.fromCharCode(...h.slice(8, 12)) === 'WEBP', jpg = h[0] === 0xff && h[1] === 0xd8;
+  if (!webp && !jpg) throw new Fail('Format logo harus WebP/JPEG');
+  const key = `${LOGO}${crypto.randomUUID()}.${webp ? 'webp' : 'jpg'}`;
+  await env.R2_BUCKET.put(key, buf, { httpMetadata: { contentType: webp ? 'image/webp' : 'image/jpeg' } });
+  let previous;
+  const u = await mutate(env, ctx, req, USERS, { users: [] }, d => {
+    const x = d.users.find(x => x.username === username);
+    if (!x) throw new Fail('Akun tidak ditemukan', 401);
+    previous = x.logo;
+    x.logo = key;
+    return x;
+  });
+  await syncProfile(env, ctx, req, u);
+  // Dihapus setelah semua sesi pindah ke logo baru
+  if (previous) await env.R2_BUCKET.delete(previous);
+  return json({ user: profile(u) });
 }
 
 // URL QRIS lama (mis. *.workers.dev) diarahkan ke domain yang sedang dipakai
@@ -466,6 +483,8 @@ async function api(req, env, ctx, path) {
   const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === username);
   if (!account || account.pending) throw new Fail('Akun tidak aktif', 401);
   if (session.v !== await stamp(env, account)) throw new Fail('Sesi habis, silakan login lagi', 401);
+  if (path === 'me' && method === 'GET') return json({ user: profile(account) });
+  if (path === 'me/logo' && method === 'POST') return saveLogo(env, ctx, req, username);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
     if (b.password && String(b.password).length < MINPW) throw new Fail('Password minimal 8 karakter');
