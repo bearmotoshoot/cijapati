@@ -14,7 +14,9 @@ const CORS = {
 // Hanya web ini yang boleh memanggil API dari browser
 const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://fotocijapati.pages.dev'];
 const SESSION = 6 * 36e5; // login fotografer berlaku 6 jam
-const MINPW = 6;
+const MINPW = 8; // hanya berlaku untuk password baru; akun lama tetap bisa login
+const CACHE_HOST = 'https://fotocijapati.my.id'; // satu kunci cache untuk domain dengan dan tanpa www
+const KEEP = 12, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
 const PUB = 'public, max-age=60, s-maxage=300';
 // Satu-satunya file R2 yang boleh dibaca publik (selain ini, mis. _private/, ditolak)
 const PUBLIC_KEY = /^cijapati-dir\/(?:index\.json|\d{4}-(?:0[1-9]|1[0-2])\.json|(?:covers|qris)\/[\w-]+(?:\.[\w-]+)*\.(?:webp|jpe?g|png|WEBP|JPE?G|PNG))$/;
@@ -92,11 +94,33 @@ async function mutate(env, ctx, req, key, fallback, fn) {
       httpMetadata: { contentType: 'application/json' }
     });
     if (ok) {
-      if (key.startsWith(DIR)) ctx.waitUntil(caches.default.delete(new URL('/' + key, req.url).href));
+      if (key.startsWith(DIR)) ctx.waitUntil(purge(key));
       return result;
     }
   }
   throw new Fail('Server sedang sibuk, coba lagi', 409);
+}
+
+// Cache edge untuk daftar/tampilan agar tidak membaca R2 berulang. Jangan dipakai untuk akun atau proses simpan.
+const inner = key => CACHE_HOST + '/__cache/' + key;
+async function cached(env, ctx, key, fallback) {
+  const hit = await caches.default.match(inner(key));
+  if (hit) return hit.json();
+  const data = await read(env, key, fallback);
+  ctx.waitUntil(caches.default.put(inner(key), new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'public, max-age=300' } })));
+  return data;
+}
+const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => caches.default.delete(u)));
+
+// Sesi per bulan: month = 'latest', 'all', atau YYYY-MM. Tanpa month = semua (halaman versi lama)
+async function listSessions(env, ctx, req) {
+  const all = (await cached(env, ctx, DIR + 'index.json', { months: [] })).months;
+  let month = new URL(req.url).searchParams.get('month') || 'all';
+  if (month === 'latest') month = all[0] || 'all';
+  const pick = month === 'all' ? all : all.filter(m => m === month);
+  const items = (await Promise.all(pick.map(async m =>
+    (await cached(env, ctx, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
+  return { items, months: all, month };
 }
 
 const monthFile = m => `${DIR}${m}.json`;
@@ -163,7 +187,9 @@ async function saveConfig(env, req, b) {
   // Field yang tidak dikirim (halaman admin versi lama) tidak ikut terhapus
   const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
   const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
-  await env.R2_BUCKET.put(CONF, JSON.stringify({ spots, qris, supports }));
+  const lapor = b.lapor === undefined ? old.lapor || '' : String(b.lapor).trim() ? cleanWa(b.lapor) : '';
+  await env.R2_BUCKET.put(CONF, JSON.stringify({ spots, qris, supports, lapor }));
+  await purge(CONF);
   // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
   if (old.qris) {
     const key = new URL(old.qris).pathname.slice(1);
@@ -266,15 +292,88 @@ const qrisUrl = (v, req) => {
   return p.startsWith('/' + QRIS) ? new URL(p, req.url).href : v;
 };
 
+// ---------- Backup & pulihkan ----------
+const bucket = env => { if (!env.BACKUP_BUCKET) throw new Fail('BACKUP_BUCKET belum dipasang di Worker', 500); return env.BACKUP_BUCKET; };
+async function listKeys(b, prefix) {
+  const keys = [];
+  let cursor;
+  do {
+    const r = await b.list({ prefix, cursor });
+    keys.push(...r.objects.map(o => o.key));
+    cursor = r.truncated ? r.cursor : undefined;
+  } while (cursor);
+  return keys;
+}
+// Salin foto yang belum ada di tujuan (nama file unik, jadi tidak perlu disalin ulang)
+async function copyImages(from, to) {
+  let copied = 0, left = 0;
+  for (const prefix of [DIR + 'covers/', QRIS]) {
+    const have = new Set(await listKeys(to, prefix));
+    for (const key of await listKeys(from, prefix)) {
+      if (have.has(key)) continue;
+      if (copied >= COPY_MAX) { left++; continue; }
+      const o = await from.get(key);
+      if (!o) continue;
+      await to.put(key, await o.arrayBuffer(), { httpMetadata: o.httpMetadata });
+      copied++;
+    }
+  }
+  return { copied, left };
+}
+async function backup(env) {
+  const b = bucket(env);
+  const data = { created: new Date().toISOString(), users: (await read(env, USERS, { users: [] })).users,
+    config: await read(env, CONF, {}), sessions: await allItems(env) };
+  const name = data.created.slice(0, 19).replace(/:/g, '-');
+  await b.put(`data/${name}.json`, JSON.stringify(data));
+  const old = (await listKeys(b, 'data/')).sort().slice(0, -KEEP);
+  if (old.length) await b.delete(old);
+  return { name, ...await copyImages(env.R2_BUCKET, b) };
+}
+// Pulihkan hanya menambahkan yang hilang; data yang ada sekarang tidak ditimpa
+async function restore(env, ctx, req, name) {
+  if (!/^[\dT-]{19}$/.test(name)) throw new Fail('Nama backup tidak valid');
+  const b = bucket(env), snap = await read({ R2_BUCKET: b }, `data/${name}.json`, null);
+  if (!snap) throw new Fail('Backup tidak ditemukan', 404);
+  const images = await copyImages(b, env.R2_BUCKET);
+  const users = await mutate(env, ctx, req, USERS, { users: [] }, d => {
+    const add = snap.users.filter(u => !d.users.some(x => x.username === u.username || x.wa === u.wa));
+    d.users.push(...add);
+    return add.length;
+  });
+  let sessions = 0;
+  const have = new Set((await allItems(env)).map(x => x.id)), byMonth = {};
+  for (const { month, ...item } of snap.sessions) if (!have.has(item.id)) (byMonth[month] ||= []).push(item);
+  for (const [month, add] of Object.entries(byMonth)) {
+    sessions += await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
+      const fresh = add.filter(x => !d.items.some(y => y.id === x.id));
+      d.items.push(...fresh);
+      return fresh.length;
+    });
+    await mutate(env, ctx, req, DIR + 'index.json', { months: [] }, d => { d.months = [...new Set([...d.months, month])].sort().reverse(); });
+  }
+  if (!await env.R2_BUCKET.head(CONF)) { await env.R2_BUCKET.put(CONF, JSON.stringify(snap.config)); await purge(CONF); }
+  return { users, sessions, ...images };
+}
+
+// Pembatas bawaan Cloudflare (dilewati bila binding belum dipasang)
+async function throttle(limiter, req) {
+  if (limiter && !(await limiter.limit({ key: req.headers.get('CF-Connecting-IP') || 'lokal' })).success)
+    throw new Fail('Terlalu banyak permintaan, tunggu 1 menit', 429);
+}
+
 async function api(req, env, ctx, path) {
   const method = req.method;
   const body = async () => { try { return await req.json(); } catch { throw new Fail('Data tidak valid'); } };
+
+  if ((path === 'login' || path === 'register') && method === 'POST') await throttle(env.RL_AUTH, req);
+  if (path.startsWith('admin')) await throttle(env.RL_ADMIN, req);
 
   if (path === 'register' && method === 'POST') {
     const b = await body();
     const username = String(b.username || '').trim().toLowerCase();
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
-    if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 6 karakter');
+    if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 8 karakter');
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(env, String(b.password), salt), pending: true, created: Date.now() };
     await mutate(env, ctx, req, USERS, { users: [] }, d => {
@@ -300,12 +399,12 @@ async function api(req, env, ctx, path) {
     return json({ token: await sign(env, u), user: profile(u) });
   }
 
-  if (path === 'spots' && method === 'GET') return json({ spots: (await read(env, CONF, {})).spots || [] });
+  if (path === 'spots' && method === 'GET') return json({ spots: (await cached(env, ctx, CONF, {})).spots || [] });
 
   // Publik: hanya data support, tanpa data sensitif
   if (path === 'about' && method === 'GET') {
-    const c = await read(env, CONF, {});
-    const res = json({ qris: qrisUrl(c.qris, req), supports: c.supports || [] });
+    const c = await cached(env, ctx, CONF, {});
+    const res = json({ qris: qrisUrl(c.qris, req), supports: c.supports || [], lapor: c.lapor || '' });
     res.headers.set('Cache-Control', PUB);
     return res;
   }
@@ -317,13 +416,16 @@ async function api(req, env, ctx, path) {
       const d = await read(env, USERS, { users: [] });
       return json({ created: new Date().toISOString(), users: d.users, config: await read(env, CONF, {}), sessions: await allItems(env) });
     }
+    if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
+    if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], users: d.users.map(profile), items: await allItems(env) });
+      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...await listSessions(env, ctx, req) });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     const b = await body();
+    if (path === 'admin/restore') return json(await restore(env, ctx, req, String(b.name)));
     if (path === 'admin/config') {
       return json({ ok: true, ...await saveConfig(env, req, b) });
     } else if (path === 'admin/password') {
@@ -332,7 +434,7 @@ async function api(req, env, ctx, path) {
       const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
       await env.R2_BUCKET.put(ADMIN, JSON.stringify({ salt, hash: await hashAdmin(env, pw, salt) }));
     } else if (path === 'admin/reset') {
-      if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 6 karakter');
+      if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 8 karakter');
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
         const x = d.users.find(x => x.username === b.username);
         if (!x) throw new Fail('Akun tidak ditemukan', 404);
@@ -366,7 +468,7 @@ async function api(req, env, ctx, path) {
   if (session.v !== await stamp(env, account)) throw new Fail('Sesi habis, silakan login lagi', 401);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
-    if (b.password && String(b.password).length < MINPW) throw new Fail('Password minimal 6 karakter');
+    if (b.password && String(b.password).length < MINPW) throw new Fail('Password minimal 8 karakter');
     const u = await mutate(env, ctx, req, USERS, { users: [] }, async d => {
       const x = d.users.find(x => x.username === username);
       if (!x) throw new Fail('Akun tidak ditemukan', 401);
@@ -382,7 +484,10 @@ async function api(req, env, ctx, path) {
     await syncProfile(env, ctx, req, u);
     return json({ user: profile(u), token: await sign(env, u) });
   }
-  if (path === 'sessions' && method === 'GET') return json({ items: (await allItems(env)).filter(x => x.owner === username) });
+  if (path === 'sessions' && method === 'GET') {
+    const r = await listSessions(env, ctx, req);
+    return json({ ...r, items: r.items.filter(x => x.owner === username) });
+  }
   if (path === 'sessions' && method === 'POST') return json(await saveSession(env, ctx, req, username));
   const m = path.match(/^sessions\/([\w-]+)$/);
   if (m && method === 'PUT') return json(await saveSession(env, ctx, req, username, m[1]));
@@ -396,7 +501,7 @@ async function api(req, env, ctx, path) {
 
 async function publicFile(req, env, ctx, key) {
   if (key.includes('..') || !PUBLIC_KEY.test(key)) return new Response('Not found', { status: 404, headers: CORS });
-  const url = new URL(req.url), cacheKey = url.origin + url.pathname;
+  const cacheKey = CACHE_HOST + '/' + key;
   const hit = await caches.default.match(cacheKey);
   if (hit) return hit;
   const o = await env.R2_BUCKET.get(key);
@@ -439,6 +544,9 @@ async function route(req, env, ctx) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(backup(env).then(r => console.log('backup', JSON.stringify(r))));
+  },
   async fetch(req, env, ctx) {
     return (await handleCijapati(req, env, ctx)) || new Response('Not found', { status: 404 });
   }
