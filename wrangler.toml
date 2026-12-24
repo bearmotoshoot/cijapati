@@ -14,6 +14,15 @@ routes = [
   { pattern = "www.fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
 ]
 
+# Aktifkan (hapus tanda #) hanya setelah data selesai disalin ke bucket publik
+# [vars]
+# CDN_URL = "https://cdn.fotocijapati.my.id"
+
+# Bucket publik (custom domain cdn.fotocijapati.my.id): hanya berisi cijapati-dir/
+[[r2_buckets]]
+binding = "PUBLIC_BUCKET"
+bucket_name = "cijapati-cdn"
+
 [[r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "cijapati"
