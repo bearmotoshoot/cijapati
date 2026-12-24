@@ -131,7 +131,7 @@ const months = async env => (await read(env, DIR + 'index.json', { months: [] })
 const allItems = async env => (await Promise.all((await months(env)).map(async m =>
   (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
 const delCover = (env, key) => key && !key.startsWith(LOGO) && env.R2_BUCKET.delete(key);
-const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, role: u.username === OWNER_USERNAME ? 'owner' : 'photographer', pinned: !!u.pinned, pending: !!u.pending, logo: u.logo || '' });
+const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, role: u.username === OWNER_USERNAME ? 'owner' : 'photographer', pinned: !!u.pinned, pending: !!u.pending, disabled: !!u.disabled, logo: u.logo || '' });
 
 function cleanWa(v) {
   let n = String(v || '').replace(/\D/g, '');
@@ -337,6 +337,32 @@ const qrisUrl = (v, req) => {
   return p.startsWith('/' + QRIS) ? new URL(p, req.url).href : v;
 };
 
+// ---------- Nonaktifkan & hapus akun ----------
+const setDisabled = (env, ctx, req, username, disabled) => mutate(env, ctx, req, USERS, { users: [] }, d => {
+  const x = d.users.find(x => x.username === username && !x.pending);
+  if (!x) throw new Fail('Akun tidak ditemukan', 404);
+  x.disabled = disabled;
+  return x;
+});
+
+async function deleteAccount(env, ctx, req, username) {
+  // Dinonaktifkan dulu agar tidak ada unggahan baru; akun dihapus terakhir agar bisa diulang bila gagal
+  const u = await setDisabled(env, ctx, req, username, true);
+  if ((await backup(env)).left) throw new Fail('Backup foto belum lengkap. Tekan "Backup ke R2 sekarang" sampai selesai, lalu ulangi.', 409);
+  for (const m of await months(env)) {
+    if (!(await read(env, monthFile(m), { items: [] })).items.some(x => x.owner === username)) continue;
+    const { covers, empty } = await mutate(env, ctx, req, monthFile(m), { items: [] }, d => {
+      const covers = d.items.filter(x => x.owner === username).map(x => x.cover);
+      d.items = d.items.filter(x => x.owner !== username);
+      return { covers, empty: !d.items.length };
+    });
+    for (const key of covers) await delCover(env, key);
+    if (empty) await dropMonth(env, ctx, req, m);
+  }
+  if (u.logo) await env.R2_BUCKET.delete(u.logo);
+  await mutate(env, ctx, req, USERS, { users: [] }, d => { d.users = d.users.filter(x => x.username !== username); });
+}
+
 // ---------- Backup & pulihkan ----------
 const bucket = env => { if (!env.BACKUP_BUCKET) throw new Fail('BACKUP_BUCKET belum dipasang di Worker', 500); return env.BACKUP_BUCKET; };
 async function listKeys(b, prefix) {
@@ -437,6 +463,7 @@ async function api(req, env, ctx, path) {
     const u = (await read(env, USERS, { users: [] })).users.find(x => x.username === id || (wa && /^[\d+\s-]+$/.test(id) && x.wa === wa));
     await limit(env, req, 'login:' + (u?.username || id), async () => !!u && matchPw(env, String(b.password), u), 'Akun atau password salah');
     if (u.pending) throw new Fail('Akun menunggu persetujuan developer', 403);
+    if (u.disabled) throw new Fail('Akun dinonaktifkan, hubungi admin', 403);
     if (!u.hash.startsWith('h1.')) { // perbarui penyimpanan password lama tanpa mengganggu pengguna
       const hash = await hashPw(env, String(b.password), u.salt);
       await mutate(env, ctx, req, USERS, { users: [] }, d => { const x = d.users.find(x => x.username === u.username); if (x) x.hash = hash; });
@@ -470,11 +497,22 @@ async function api(req, env, ctx, path) {
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
-      return json({ spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...await listSessions(env, req) });
+      // Jumlah sesi dihitung dari semua bulan, bukan hanya bulan yang sedang ditampilkan
+      const list = await listSessions(env, req), all = list.month === 'all' ? list.items : await allItems(env);
+      const perOwner = {};
+      for (const x of all) perOwner[x.owner] = (perOwner[x.owner] || 0) + 1;
+      return json({ totalSessions: all.length, perOwner, spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...list });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
     const b = await body();
+    if (path === 'admin/backup-delete') {
+      const name = String(b.name), key = `data/${name}.json`;
+      if (!/^[\dT-]{19}$/.test(name)) throw new Fail('Nama backup tidak valid');
+      if (!await bucket(env).head(key)) throw new Fail('Backup tidak ditemukan', 404);
+      await bucket(env).delete(key); // foto di bucket backup dipakai bersama, jadi tidak ikut dihapus
+      return json({ ok: true });
+    }
     if (path === 'admin/restore') return json(await restore(env, ctx, req, String(b.name)));
     if (path === 'admin/config') {
       return json({ ok: true, ...await saveConfig(env, req, b) });
@@ -485,6 +523,12 @@ async function api(req, env, ctx, path) {
         if (!x) throw new Fail('Akun tidak ditemukan', 404);
         x.hash = await hashPw(env, String(b.password), x.salt);
       });
+    }
+    else if (path === 'admin/disable' || path === 'admin/delete-account') {
+      const username = String(b.username);
+      if (username === OWNER_USERNAME) throw new Fail('Akun owner tidak bisa dinonaktifkan atau dihapus');
+      if (path === 'admin/disable') await setDisabled(env, ctx, req, username, !!b.disabled);
+      else await deleteAccount(env, ctx, req, username);
     }
     else if (path === 'admin/pin') {
       const u = await mutate(env, ctx, req, USERS, { users: [] }, d => {
@@ -509,7 +553,7 @@ async function api(req, env, ctx, path) {
 
   const session = await verify(env, req), { username } = session;
   const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === username);
-  if (!account || account.pending) throw new Fail('Akun tidak aktif', 401);
+  if (!account || account.pending || account.disabled) throw new Fail('Akun tidak aktif', 401);
   if (session.v !== await stamp(env, account)) throw new Fail('Sesi habis, silakan login lagi', 401);
   if (path === 'me' && method === 'GET') return json({ user: profile(account) });
   if (path === 'me/logo' && method === 'POST') return saveLogo(env, ctx, req, username);
