@@ -348,6 +348,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 
 <script>
 const API = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di akhir
+const CDN = 'https://cdn.fotocijapati.my.id'; // file publik langsung dari R2, tanpa Worker
 const $ = s => document.querySelector(s);
 // Nama selalu satu baris: huruf diperkecil bila tidak muat
 const fitText = el => {
@@ -388,7 +389,7 @@ function calendar(box, { view, selected, marks, onPick, onNav, all }) {
 }
 const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
-const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
+const img = (k, cls) => `<img src="${esc(CDN + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 const OWNER_USERNAME = 'bearmotoshoot';
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null');
 let mySort = 'new', monthFailed = false, myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, mine = [], editing;
@@ -459,7 +460,7 @@ function open(title, html) {
 /* ---------- Publik ---------- */
 async function loadIndex(fresh) {
   try {
-    const res = await fetch(API + '/cijapati-dir/index.json', fresh ? { cache: 'reload' } : {});
+    const res = await fetch(CDN + '/cijapati-dir/index.json', fresh ? { cache: 'reload' } : {});
     if (!res.ok) throw new Error();
     const { months } = await res.json();
     $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
@@ -474,7 +475,7 @@ async function loadMonth(fresh) {
   monthFailed = false;
   $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; $('#pager').classList.add('hidden');
   try {
-    const m = $('#fMonth').value, r = await fetch(`${API}/cijapati-dir/${m}.json`, fresh ? { cache: 'reload' } : {});
+    const m = $('#fMonth').value, r = await fetch(`${CDN}/cijapati-dir/${m}.json`, fresh ? { cache: 'reload' } : {});
     if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
     items = r.ok ? (await r.json()).items : [];
     date = '';
@@ -486,7 +487,7 @@ async function loadMonth(fresh) {
 }
 async function showCal(view) {
   let list = [];
-  try { const r = await fetch(`${API}/cijapati-dir/${view}.json`); if (r.ok) list = (await r.json()).items; } catch {}
+  try { const r = await fetch(`${CDN}/cijapati-dir/${view}.json`); if (r.ok) list = (await r.json()).items; } catch {}
   calendar($('#cal'), { view, selected: date, marks: new Set(list.map(x => x.date)), all: true, onNav: showCal, onPick: d => pickDate(d, view) });
   $('#cal').classList.remove('hidden');
 }
@@ -619,7 +620,7 @@ async function loadAbout(fresh) {
 }
 async function downloadQris() {
   try {
-    const r = await fetch($('#qImg').src);
+    const r = await fetch($('#qImg').src, { cache: 'reload' });
     if (!r.ok) throw 0;
     const file = await r.blob(), a = document.createElement('a');
     a.href = URL.createObjectURL(file);
@@ -703,7 +704,7 @@ const loadCropper = () => cropperReady ||= Promise.all([
 ]).catch(e => { cropperReady = null; throw e; });
 function showLogo() {
   if (!me?.logo || !$('#preview')) return;
-  $('#preview').src = API + '/' + me.logo;
+  $('#preview').src = CDN + '/' + me.logo;
   $('#preview').classList.remove('hidden');
   $('#logoInfo').textContent = 'Logo ini menjadi sampul sesi Anda.';
 }
@@ -751,7 +752,7 @@ function dashboard(tab = 'sesi') {
     <div data-panel="profil" class="space-y-2">
       <div class="text-sm space-y-2">
         <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
-        <img id="preview" alt="Logo Anda" class="w-40 aspect-square rounded-lg ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(API + '/' + me.logo)}"` : ''}>
+        <img id="preview" alt="Logo Anda" class="w-40 aspect-square rounded-lg ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(CDN + '/' + me.logo)}"` : ''}>
         <label class="block">Ganti logo<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
         <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
       </div>
@@ -989,7 +990,7 @@ async function adminPanel() {
     for (const [i, key] of keys.entries()) {
       say(`Memeriksa gambar ${i + 1} dari ${keys.length}…`);
       try {
-        const r = await fetch(API + '/' + key);
+        const r = await fetch(CDN + '/' + key, { cache: 'reload' });
         if (!r.ok) throw new Error('Gagal mengambil gambar');
         const bmp = await createImageBitmap(await r.blob());
         if (bmp.width <= 216) continue;
