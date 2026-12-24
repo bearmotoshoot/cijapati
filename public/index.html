@@ -457,7 +457,7 @@ function open(title, html) {
 /* ---------- Publik ---------- */
 async function loadIndex(fresh) {
   try {
-    const res = await fetch(CDN + '/cijapati-dir/index.json', fresh ? { cache: 'reload' } : {});
+    const res = await fetch(CDN + '/cijapati-dir/index.json', { cache: fresh ? 'reload' : 'no-cache' });
     if (!res.ok) throw new Error();
     const { months } = await res.json();
     $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
@@ -472,7 +472,7 @@ async function loadMonth(fresh) {
   monthFailed = false;
   $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; queue = [];
   try {
-    const m = $('#fMonth').value, r = await fetch(`${CDN}/cijapati-dir/${m}.json`, fresh ? { cache: 'reload' } : {});
+    const m = $('#fMonth').value, r = await fetch(`${CDN}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
     if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
     items = r.ok ? (await r.json()).items : [];
     date = '';
@@ -484,7 +484,7 @@ async function loadMonth(fresh) {
 }
 async function showCal(view) {
   let list = [];
-  try { const r = await fetch(`${CDN}/cijapati-dir/${view}.json`); if (r.ok) list = (await r.json()).items; } catch {}
+  try { const r = await fetch(`${CDN}/cijapati-dir/${view}.json`, { cache: 'no-cache' }); if (r.ok) list = (await r.json()).items; } catch {}
   calendar($('#cal'), { view, selected: date, marks: new Set(list.map(x => x.date)), all: true, onNav: showCal, onPick: d => pickDate(d, view) });
   $('#cal').classList.remove('hidden');
 }
