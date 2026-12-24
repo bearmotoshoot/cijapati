@@ -1291,6 +1291,9 @@ input.field[type="search"]{max-width:none}
 
 #dlg{background:#0c1626;color:#e9f1f9;border:1px solid rgba(34,211,238,.45);border-radius:1rem;box-shadow:0 0 40px -10px rgba(34,211,238,.6);font-family:var(--font-sans)}
 #dlg::backdrop,#zoom::backdrop{background:rgba(3,7,13,.8);backdrop-filter:blur(6px)}
+.filters .sort-pick{flex:0 0 5.5rem}
+.sort-pick .date-list{left:auto;right:0}
+:is(#dlg,#zoom,#oToast) .filter-fields,:is(#dlg,#zoom,#oToast).filter-fields{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 </style>
 </head>
 <body>
@@ -1458,17 +1461,17 @@ input.field[type="search"]{max-width:none}
         <input id="fQuery" class="field" type="search" placeholder="Cari FG" aria-label="Cari nama fotografer" autocomplete="off" spellcheck="false">
       </div>
 
-      <label class="sort-field" id="sortField" title="Urutkan: Nama A–Z">
-        <svg class="ico" aria-hidden="true"><use href="#i-sort"/></svg>
-        <span id="sortShort">A–Z</span>
-        <select id="fSort" aria-label="Urutkan sesi">
+      <div class="field-wrap date-field sort-pick" id="sortField">
+        <svg class="ico lead" aria-hidden="true"><use href="#i-sort"/></svg>
+        <button type="button" id="sortBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortList">A–Z</button>
+        <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        <div id="sortList" class="date-list" role="listbox" aria-label="Urutkan sesi" hidden></div>
+        <select id="fSort" hidden tabindex="-1" aria-hidden="true">
           <option value="az">Nama A–Z</option>
           <option value="za">Nama Z–A</option>
           <option value="time">Jam paling pagi</option>
-          <option value="new">Terbaru</option>
-          <option value="old">Terlama</option>
         </select>
-      </label>
+      </div>
     </div>
 
     <div class="filter-summary" id="filterSummary" hidden>
@@ -1563,15 +1566,11 @@ input.field[type="search"]{max-width:none}
     { value: 'az', short: 'A–Z', label: 'Nama A–Z' },
     { value: 'za', short: 'Z–A', label: 'Nama Z–A' },
     { value: 'time', short: 'Pagi', label: 'Jam paling pagi' },
-    { value: 'new', short: 'Baru', label: 'Terbaru' },
-    { value: 'old', short: 'Lama', label: 'Terlama' },
   ];
   const SORTERS = {
     az: (a, b) => a.name.localeCompare(b.name, 'id') || b.date.localeCompare(a.date),
     za: (a, b) => b.name.localeCompare(a.name, 'id') || b.date.localeCompare(a.date),
     time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date),
-    new: (a, b) => b.date.localeCompare(a.date) || a.start.localeCompare(b.start),
-    old: (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
   };
 
   /* ---------- Util ---------- */
@@ -1992,8 +1991,10 @@ input.field[type="search"]{max-width:none}
 
     const sort = SORTS.find((option) => option.value === state.sort) || SORTS[0];
     $('#fSort').value = sort.value;
-    $('#sortShort').textContent = sort.short;
-    $('#sortField').title = `Urutkan: ${sort.label}`;
+    $('#sortBtn').textContent = sort.short;
+    $('#sortBtn').setAttribute('aria-label', `Urutkan: ${sort.label}`);
+    $('#sortList').innerHTML = SORTS.map((o) =>
+      `<button type="button" role="option" data-sort-value="${o.value}" aria-selected="${o === sort}">${o.label}${icon('check')}</button>`).join('');
 
     const hasFilters = Boolean(derived.activeDate || derived.activeSpot || state.query.trim());
     $('#filterSummary').hidden = !hasFilters;
@@ -2364,6 +2365,23 @@ input.field[type="search"]{max-width:none}
     wireDates();
     $('#fSpot').addEventListener('change', (event) => { state.spot = event.target.value; renderCatalog(); });
     $('#fQuery').addEventListener('input', (event) => { state.query = event.target.value; renderCatalog(); });
+    const sortField = $('#sortField');
+    const toggleSort = (open) => {
+      $('#sortList').hidden = !open;
+      $('#sortBtn').setAttribute('aria-expanded', String(open));
+    };
+    $('#sortBtn').addEventListener('click', () => toggleSort($('#sortList').hidden));
+    $('#sortList').addEventListener('click', (event) => {
+      const option = event.target.closest('[data-sort-value]');
+      if (!option) return;
+      toggleSort(false);
+      $('#fSort').value = option.dataset.sortValue;
+      $('#fSort').dispatchEvent(new Event('change'));
+      $('#sortBtn').focus({ preventScroll: true });
+    });
+    sortField.addEventListener('keydown', (event) => { if (event.key === 'Escape') { toggleSort(false); $('#sortBtn').focus(); } });
+    document.addEventListener('click', (event) => { if (!sortField.contains(event.target)) toggleSort(false); });
+    sortField.addEventListener('focusout', (event) => { if (event.relatedTarget && !sortField.contains(event.relatedTarget)) toggleSort(false); });
     $('#fSort').addEventListener('change', (event) => {
       const value = event.target.value;
       if (!SORTERS[value]) return;
@@ -2435,7 +2453,7 @@ input.field[type="search"]{max-width:none}
   <div id="filters" class="relative max-w-6xl mx-auto px-3 py-1.5">
     <select id="fMonth" class="hidden" aria-hidden="true" tabindex="-1"></select>
     <div class="flex gap-1 md:gap-1.5">
-      <div class="filter-fields grid grid-cols-[.9fr_1fr_1.2fr] md:grid-cols-3 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
+      <div class="filter-fields grid grid-cols-[.9fr_1fr_1.2fr] md:grid-cols-4 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
         <div class="filter-field fixed-field" aria-label="Lokasi tetap">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
           <span class="sel fixed-location">Cijapati</span>
@@ -2449,14 +2467,12 @@ input.field[type="search"]{max-width:none}
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><circle cx="10" cy="14" r="2"/></svg>
           <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
         </div>
-      </div>
-      <div class="flex gap-1 md:gap-1.5 ml-auto">
-        <label class="sel !w-8 md:!w-auto shrink-0 relative flex items-center justify-center gap-1 !text-cyan-300 focus-within:border-cyan-400" title="Urutkan">
-          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg><span class="hidden md:inline">Urutkan</span>
-          <select id="oFSort" class="absolute inset-0 w-full opacity-0 cursor-pointer bg-slate-950 text-slate-200" aria-label="Urutkan">
-            <option value="az">Nama A–Z</option><option value="za">Nama Z–A</option><option value="time">Jam paling pagi</option><option value="new">Terbaru</option><option value="old">Terlama</option>
+        <div class="filter-field date-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>
+          <select id="oFSort" class="sel" aria-label="Urutkan">
+            <option value="az">Nama A–Z</option><option value="za">Nama Z–A</option><option value="time">Jam paling pagi</option>
           </select>
-        </label>
+        </div>
       </div>
     </div>
     <div id="cal" class="hidden glass absolute left-3 top-full z-30 p-2 w-[min(20rem,calc(100%-1.5rem))] max-h-[calc(100dvh-11rem)] overflow-y-auto shadow-2xl shadow-black"></div>
@@ -2764,8 +2780,6 @@ $('#fQ').placeholder = compact.matches ? 'Cari FG' : 'Cari nama FG';
 
 // Pilihan urutan diingat di perangkat; FG unggulan tetap di atas
 const SORTS = {
-  new: (a, b) => b.date.localeCompare(a.date) || a.start.localeCompare(b.start),
-  old: (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
   az: (a, b) => a.name.localeCompare(b.name, 'id') || b.date.localeCompare(a.date),
   za: (a, b) => b.name.localeCompare(a.name, 'id') || b.date.localeCompare(a.date),
   time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date)
