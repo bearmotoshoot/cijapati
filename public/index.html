@@ -234,6 +234,18 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #dlg.big #lAkun .row>.btn{flex:1 1 0;min-height:1.7rem;padding:.1rem .2rem;font-size:.68rem;white-space:nowrap}
 #dlg.big #lAkun .row::after{content:"";flex-basis:100%;height:0;order:1}
 #dlg.big #lAkun .row>.btn{order:2}
+/* PC saja: daftar akun satu kolom, info di kiri dan tombol sejajar di kanan */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+#dlg.big #lAkun{grid-template-columns:minmax(0,1fr)}
+#dlg.big #lAkun .row{flex-wrap:nowrap;align-items:center;gap:.3rem;padding:.4rem .6rem}
+#dlg.big #lAkun .row::after{display:none}
+#dlg.big #lAkun .row>span{align-self:center;width:4.5rem;text-align:right;margin-right:.3rem}
+#dlg.big #lAkun .row>.btn{flex:0 0 3.6rem}
+#dlg.big #lAkun .row>[data-pin]{flex-basis:4.8rem}
+#dlg.big #lAkun .row>[data-off]{flex-basis:6rem}
+#dlg.big #lAkun .row:not(:has([data-del])){padding-right:10.7rem}
+#dlg.big #dBody{scrollbar-width:thin;scrollbar-color:#334155 transparent}
+}
 </style>
 </head>
 <body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
