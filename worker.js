@@ -24,6 +24,23 @@ const PUB = 'public, max-age=300, s-maxage=300'; // 5 menit: hapus cache hanya b
 // Satu-satunya file R2 yang boleh dibaca publik (selain ini, mis. _private/, ditolak)
 const PUBLIC_KEY = /^cijapati-dir\/(?:index\.json|\d{4}-(?:0[1-9]|1[0-2])\.json|(?:covers|qris)\/[\w-]+(?:\.[\w-]+)*\.(?:webp|jpe?g|png|WEBP|JPE?G|PNG))$/;
 
+const cacheControl = key => key.startsWith(DIR + 'covers/') || key.startsWith(QRIS) ? 'public, max-age=31536000, immutable' : 'public, max-age=60';
+
+// Bila PUBLIC_BUCKET dipasang: semua key cijapati-dir/ ada di bucket publik, sisanya (_private/) tetap privat
+function withPublicBucket(env) {
+  // Baru pindah setelah CDN_URL diisi; sebelumnya bucket publik hanya diisi lewat tombol backup
+  if (!env.PUBLIC_BUCKET || !env.CDN_URL) return env;
+  const pick = key => key.startsWith(DIR) ? env.PUBLIC_BUCKET : env.R2_BUCKET;
+  return { ...env, R2_BUCKET: {
+    get: (key, o) => pick(key).get(key, o),
+    head: key => pick(key).head(key),
+    delete: key => pick(key).delete(key),
+    list: o => pick(o.prefix).list(o),
+    put: (key, value, o = {}) => pick(key).put(key, value, key.startsWith(DIR)
+      ? { ...o, httpMetadata: { ...o.httpMetadata, cacheControl: cacheControl(key) } } : o)
+  } };
+}
+
 class Fail extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
 const json = (d, status = 200) => new Response(JSON.stringify(d), {
   status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
@@ -109,7 +126,9 @@ async function cached(env, ctx, key, fallback) {
   const hit = await caches.default.match(inner(key));
   if (hit) return hit.json();
   const data = await read(env, key, fallback);
-  ctx.waitUntil(caches.default.put(inner(key), new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'public, max-age=300' } })));
+  ctx.waitUntil(caches.default.put(inner(key), new Response(JSON.stringify(data), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' }
+  })));
   return data;
 }
 const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => caches.default.delete(u)));
@@ -181,7 +200,7 @@ async function uploadQris(env, req) {
   if (!type) throw new Fail('Format QRIS harus PNG, JPG, atau WebP');
   const key = `${QRIS}${crypto.randomUUID()}.${type === 'jpeg' ? 'jpg' : type}`;
   await env.R2_BUCKET.put(key, buf, { httpMetadata: { contentType: 'image/' + type } });
-  return json({ url: new URL('/' + key, req.url).href });
+  return json({ url: new URL('/' + key, env.CDN_URL || req.url).href });
 }
 
 async function saveConfig(env, req, b) {
@@ -331,10 +350,10 @@ async function shrinkImage(env, ctx, req) {
 }
 
 // URL QRIS lama (mis. *.workers.dev) diarahkan ke domain yang sedang dipakai
-const qrisUrl = (v, req) => {
+const qrisUrl = (v, base) => {
   if (!v) return '';
   const p = new URL(v).pathname;
-  return p.startsWith('/' + QRIS) ? new URL(p, req.url).href : v;
+  return p.startsWith('/' + QRIS) ? new URL(p, base).href : v;
 };
 
 // ---------- Nonaktifkan & hapus akun ----------
@@ -391,6 +410,27 @@ async function copyImages(from, to) {
   }
   return { copied, left };
 }
+// Masa migrasi: salin file baru/berubah ke bucket publik, sedikit demi sedikit
+async function syncPublic(env, max = 20) {
+  if (!env.PUBLIC_BUCKET || env.CDN_URL) return 0; // setelah pindah, jangan timpa data baru dengan yang lama
+  const list = async b => {
+    const all = [];
+    let cursor;
+    do {
+      const r = await b.list({ prefix: DIR, cursor });
+      all.push(...r.objects);
+      cursor = r.truncated ? r.cursor : undefined;
+    } while (cursor);
+    return all;
+  };
+  const have = new Map((await list(env.PUBLIC_BUCKET)).map(o => [o.key, o.etag]));
+  const todo = (await list(env.R2_BUCKET)).filter(o => have.get(o.key) !== o.etag);
+  for (const { key } of todo.slice(0, max)) {
+    const o = await env.R2_BUCKET.get(key);
+    if (o) await env.PUBLIC_BUCKET.put(key, await o.arrayBuffer(), { httpMetadata: { ...o.httpMetadata, cacheControl: cacheControl(key) } });
+  }
+  return Math.max(0, todo.length - max);
+}
 async function backup(env) {
   const b = bucket(env);
   const data = { created: new Date().toISOString(), users: (await read(env, USERS, { users: [] })).users,
@@ -399,7 +439,8 @@ async function backup(env) {
   await b.put(`data/${name}.json`, JSON.stringify(data));
   const old = (await listKeys(b, 'data/')).sort().slice(0, -KEEP);
   if (old.length) await b.delete(old);
-  return { name, ...await copyImages(env.R2_BUCKET, b) };
+  const r = await copyImages(env.R2_BUCKET, b);
+  return { name, copied: r.copied, left: r.left + await syncPublic(env) };
 }
 // Pulihkan hanya menambahkan yang hilang; data yang ada sekarang tidak ditimpa
 async function restore(env, ctx, req, name) {
@@ -481,7 +522,7 @@ async function api(req, env, ctx, path) {
   // Publik: hanya data support, tanpa data sensitif
   if (path === 'about' && method === 'GET') {
     const c = await cached(env, ctx, CONF, {});
-    const res = json({ qris: qrisUrl(c.qris, req), supports: c.supports || [], lapor: c.lapor || '' });
+    const res = json({ qris: qrisUrl(c.qris, env.CDN_URL || req.url), supports: c.supports || [], lapor: c.lapor || '' });
     res.headers.set('Cache-Control', PUB);
     return res;
   }
@@ -501,7 +542,7 @@ async function api(req, env, ctx, path) {
       const list = await listSessions(env, req), all = list.month === 'all' ? list.items : await allItems(env);
       const perOwner = {};
       for (const x of all) perOwner[x.owner] = (perOwner[x.owner] || 0) + 1;
-      return json({ totalSessions: all.length, perOwner, spots: conf.spots || [], qris: qrisUrl(conf.qris, req), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...list });
+      return json({ totalSessions: all.length, perOwner, spots: conf.spots || [], qris: qrisUrl(conf.qris, env.CDN_URL || req.url), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...list });
     }
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
@@ -597,10 +638,11 @@ async function publicFile(req, env, ctx, key) {
   if (hit) return hit;
   const o = await env.R2_BUCKET.get(key);
   if (!o && key !== DIR + 'index.json') return new Response('Not found', { status: 404, headers: CORS });
+  // Hanya header yang relevan untuk file publik; tidak bergantung pada Origin pemanggil
   const res = new Response(o ? o.body : '{"months":[]}', { headers: {
-    ...CORS,
+    'Access-Control-Allow-Origin': '*',
     'Content-Type': o?.httpMetadata?.contentType || 'application/json',
-    'Cache-Control': key.startsWith(DIR + 'covers/') || key.startsWith(QRIS) ? 'public, max-age=31536000, immutable' : PUB
+    'Cache-Control': cacheControl(key)
   } });
   ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
   return res;
@@ -608,11 +650,18 @@ async function publicFile(req, env, ctx, key) {
 
 // Mengembalikan null bila path bukan milik Cijapati (mudah digabung ke Worker lama)
 export async function handleCijapati(req, env, ctx) {
-  const res = await route(req, env, ctx);
+  const res = await route(req, withPublicBucket(env), ctx);
   if (!res) return res;
-  const origin = req.headers.get('Origin');
   const out = new Response(res.body, res);
-  // Selalu dipasang (juga preflight dan tanpa Origin) agar cache tidak tertukar antar-domain
+  // File publik (JSON, logo, QRIS): sama untuk semua Origin, jadi tanpa Vary.
+  // Berlaku juga untuk hit cache lama yang masih menyimpan header CORS sebelumnya.
+  if (req.method !== 'OPTIONS' && new URL(req.url).pathname.slice(1).startsWith(DIR)) {
+    out.headers.set('Access-Control-Allow-Origin', '*');
+    out.headers.delete('Vary');
+    return out;
+  }
+  // API dan preflight: Vary selalu dipasang (juga tanpa Origin) agar cache tidak tertukar antar-domain
+  const origin = req.headers.get('Origin');
   out.headers.append('Vary', 'Origin');
   if (ORIGINS.includes(origin)) out.headers.set('Access-Control-Allow-Origin', origin);
   return out;
@@ -636,7 +685,7 @@ async function route(req, env, ctx) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(backup(env).then(r => console.log('backup', JSON.stringify(r))));
+    ctx.waitUntil(backup(withPublicBucket(env)).then(r => console.log('backup', JSON.stringify(r))));
   },
   async fetch(req, env, ctx) {
     return (await handleCijapati(req, env, ctx)) || new Response('Not found', { status: 404 });
