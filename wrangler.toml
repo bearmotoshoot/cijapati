@@ -14,26 +14,26 @@ routes = [
   { pattern = "www.fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
 ]
 
-[vars]
-CDN_URL = "https://cdn.fotocijapati.my.id"
+# CDN_URL dan WORKER_SECRET disimpan sebagai Secret di dashboard, jadi tidak ditulis di sini
 
 # Bucket publik (custom domain cdn.fotocijapati.my.id): hanya berisi cijapati-dir/
 [[r2_buckets]]
 binding = "PUBLIC_BUCKET"
 bucket_name = "cijapati-cdn"
 
+# Bucket privat: akun dan pengaturan (_private/)
 [[r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "cijapati"
 
-# Log error bisa dilihat di dashboard Worker
-[observability]
-enabled = true
-
-# Bucket backup (buat dulu di dashboard R2, jangan diberi akses publik)
+# Bucket backup (jangan diberi akses publik)
 [[r2_buckets]]
 binding = "BACKUP_BUCKET"
 bucket_name = "cijapati-backup"
+
+# Log error bisa dilihat di dashboard Worker
+[observability]
+enabled = true
 
 # Backup otomatis: Minggu 19.00 UTC = Senin 02.00 WIB
 [triggers]
