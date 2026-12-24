@@ -14,7 +14,9 @@ routes = [
   { pattern = "www.fotocijapati.my.id/cijapati-dir/*", zone_name = "fotocijapati.my.id" }
 ]
 
-# CDN_URL dan WORKER_SECRET disimpan sebagai Secret di dashboard, jadi tidak ditulis di sini
+# Jangan hapus: tanpa CDN_URL, Worker kembali menulis ke bucket lama. WORKER_SECRET tetap Secret di dashboard.
+[vars]
+CDN_URL = "https://cdn.fotocijapati.my.id"
 
 # Bucket publik (custom domain cdn.fotocijapati.my.id): hanya berisi cijapati-dir/
 [[r2_buckets]]
