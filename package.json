@@ -1,0 +1,11 @@
+{
+  "name": "foto-cijapati",
+  "private": true,
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./src-css/input.css -o ./public/styles.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.1.13",
+    "tailwindcss": "4.1.13"
+  }
+}
