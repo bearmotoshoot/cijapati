@@ -26,7 +26,12 @@
 }
 html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
 body{margin:0;min-height:100dvh;background-color:var(--bg);color:var(--fg);font-family:var(--font-sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  background-image:radial-gradient(64rem 30rem at 50% -18rem,rgba(34,211,238,.14),transparent 70%),radial-gradient(40rem 24rem at 110% 16%,rgba(34,211,238,.06),transparent 70%);
+  background-image:
+    linear-gradient(90deg,transparent 0%,rgba(34,211,238,.035) 48%,transparent 68%),
+    repeating-linear-gradient(115deg,rgba(34,211,238,.018) 0 1px,transparent 1px 8px),
+    linear-gradient(100deg,transparent 0 17%,rgba(34,211,238,.075) 17.2%,transparent 18.1% 76%,rgba(34,211,238,.045) 76.2%,transparent 77%),
+    radial-gradient(64rem 30rem at 50% -18rem,rgba(34,211,238,.14),transparent 70%),
+    radial-gradient(40rem 24rem at 110% 16%,rgba(34,211,238,.06),transparent 70%);
   background-attachment:fixed;background-repeat:no-repeat}
 ::selection{background:var(--primary);color:var(--primary-fg)}
 img{display:block;max-width:100%}
@@ -252,7 +257,7 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
 .session-grid{display:grid;grid-template-columns:1fr;gap:.625rem}
 @media(min-width:768px){.session-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1024px){.session-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.session-card{position:relative;display:flex;align-items:stretch;gap:.625rem;overflow:hidden;border-radius:1rem;border:1px solid var(--border);padding:.625rem;background:linear-gradient(148deg,#0e1b2d 0%,#0a1422 58%,#070f1a 100%);box-shadow:0 14px 30px -24px rgba(0,0,0,.95);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.session-card{position:relative;display:flex;align-items:stretch;gap:.625rem;overflow:hidden;border-radius:1rem;border:1px solid rgba(34,211,238,.22);padding:.625rem;background:linear-gradient(148deg,#0e1b2d 0%,#0a1422 58%,#070f1a 100%);box-shadow:0 0 14px rgba(34,211,238,.055),0 14px 30px -24px rgba(0,0,0,.95);transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
 @media(min-width:640px){.session-card{gap:.75rem;padding:.75rem}}
 .card-cover{position:relative;flex:none;align-self:center;overflow:hidden;border-radius:.75rem;border:1px solid rgba(233,241,249,.1);background:var(--surface-2)}
 .card-cover img{width:4.1rem;height:4.1rem;object-fit:cover}
@@ -286,7 +291,14 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
 .session-card::before,.session-card::after{content:'';position:absolute;bottom:0;height:5px;pointer-events:none}
 .session-card::before{left:0;right:4.6rem;background:linear-gradient(90deg,var(--s1),var(--s2) 45%,transparent);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 100%,0 100%)}
 .session-card::after{right:.9rem;width:3.6rem;background:repeating-linear-gradient(90deg,var(--s2) 0 9px,transparent 9px 14px);transform:skewX(35deg);filter:drop-shadow(0 0 4px var(--s1))}
-@media(hover:hover){.session-card:hover{border-color:rgba(34,211,238,.45);transform:translateY(-2px);box-shadow:0 20px 36px -24px rgba(0,0,0,.95)}}
+@media(hover:hover){
+  .session-card{transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+  .session-card:hover{
+    border-color:rgba(34,211,238,.78);
+    transform:translateY(-2px);
+    box-shadow:0 0 0 1px rgba(34,211,238,.16),0 0 24px rgba(34,211,238,.17),0 20px 36px -24px rgba(0,0,0,.95);
+  }
+}
 
 .site-footer{max-width:42rem;margin:2rem auto 0;border-top:1px solid var(--border);padding:1.25rem 0 .5rem;text-align:center;font-size:.72rem;line-height:1.625;color:var(--muted)}
 
@@ -1351,7 +1363,16 @@ input.field[type="search"]{max-width:none}
 .fg-list b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--font-display);font-size:.95rem;line-height:1.15;font-style:italic;text-transform:uppercase}
 .fg-list small{display:block;margin-top:.2rem;font-size:.68rem;color:rgba(233,241,249,.75)}
 .fg-list a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-@media(hover:hover){.fg-list a:hover{border-color:var(--primary);transform:translateY(-3px)}}
+@media(hover:hover){
+  .fg-list a{transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+  .fg-list img{transition:transform .35s ease}
+  .fg-list a:hover{
+    border-color:var(--primary-bright);
+    transform:translateY(-4px);
+    box-shadow:0 0 0 1px rgba(34,211,238,.22),0 0 22px rgba(34,211,238,.16),0 16px 28px -20px rgba(34,211,238,.45);
+  }
+  .fg-list a:hover img{transform:scale(1.055)}
+}
 
 /* ===== Sesi FG HP: kartu penuh, dua baris, logo besar ===== */
 @media(max-width:639px){
