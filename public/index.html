@@ -1304,17 +1304,21 @@ input.field[type="search"]{max-width:none}
   .home:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 3.5rem - 1px);overflow:hidden auto}
   .home .hero-plate{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-top:1.2vh;padding-bottom:1.2vh}
   .home .hero-title{margin-top:.6vh}
-  .home .hero-title img{max-height:11vh}
+  .home .hero-title img{max-height:14vh}
   .home .hero-lead{margin-top:.8vh;font-size:clamp(1.25rem,4vh,2.2rem);line-height:1.1}
-  .home .hero-desc{display:none}
-  .home .hero-actions{margin-top:1.2vh;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:.5rem;width:100%;max-width:46rem;margin-left:auto;margin-right:auto}
-  .home .hero-actions>*{flex:1 1 0;width:auto;margin:0;min-width:0}
+  .home .hero-actions{margin-top:1.4vh}
   .home .hero-actions>.hero-free{display:none}
-  .home .hero-actions .hero-cta,.home .hero-actions .fg-link,.home .hero-actions .date-btn{height:2.6rem;min-height:0}
   .home .hero-stats{margin-top:1.2vh;padding-top:.3rem;padding-bottom:.3rem}
   .home .albums{flex:none;margin-top:1vh}
   .home .section-title{font-size:clamp(1rem,3vh,1.6rem);margin:0}
   .home .album-cell>*{min-height:0;height:auto;padding-top:1.2vh;padding-bottom:1.2vh}
+}
+@media(min-width:1024px) and (min-height:720px){.home .hero-desc{display:block;margin-top:1vh}.home .hero-title img{max-height:12vh}.home .hero-lead{font-size:clamp(1.5rem,3.6vh,2.2rem)}.home .hero-desc{font-size:.85rem;line-height:1.3}.home .hero-actions .hero-cta{height:2.75rem;min-height:0}.home .hero-actions .fg-link,.home .hero-actions .date-btn{height:2.5rem}}
+@media(min-width:1024px) and (max-height:719px){
+  .home .hero-desc{display:none}
+  .home .hero-title img{max-height:10vh}
+  .home .hero-actions .hero-cta,.home .hero-actions .fg-link,.home .hero-actions .date-btn{height:2.3rem;min-height:0}
+  .home .hero-actions{row-gap:.35rem}
 }
 @media(min-width:1024px) and (max-height:720px){.home .section-kicker,.home .album-cell .cover-stack{display:none}}
 </style>
