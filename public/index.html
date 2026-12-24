@@ -224,6 +224,16 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #dlg.big .row{padding:.35rem .5rem;gap:.3rem}
 #dlg.big .btn,#dlg.big .row .btn{min-height:1.9rem;padding:.2rem .5rem;font-size:.72rem}
 #dlg.big .sel{height:2rem;font-size:.75rem}
+/* Daftar akun FG: info di atas, tombol sebaris */
+#dlg.big #lAkun .row{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:.25rem;padding:.35rem .5rem;line-height:1.2}
+#dlg.big #lAkun .row>.flex-1{flex:1 1 0}
+#dlg.big #lAkun .row>.flex-1 p{margin:0}
+#dlg.big #lAkun .row>.flex-1 p+p{font-size:.68rem}
+#dlg.big #lAkun .row>span{align-self:flex-start;font-size:.68rem}
+#dlg.big #lAkun .row>span+.btn{margin-left:0}
+#dlg.big #lAkun .row>.btn{flex:1 1 0;min-height:1.7rem;padding:.1rem .2rem;font-size:.68rem;white-space:nowrap}
+#dlg.big #lAkun .row::after{content:"";flex-basis:100%;height:0;order:1}
+#dlg.big #lAkun .row>.btn{order:2}
 </style>
 </head>
 <body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
@@ -295,7 +305,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
       <ol class="list-decimal marker:text-cyan-300">
         <li>Pilih tanggal dan lokasi.</li>
         <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
-        <li>Jangan hapus watermark, wajib tag FG saat unggah.</li>
+        <li>Jangan hapus watermark, Tebus versi HD tanpa watermark untuk kualitas foto terbaik.</li>
       </ol>
       <button id="btnCopyLink" type="button" class="btn w-full !text-cyan-300">Salin link web</button>
     </section>
@@ -880,7 +890,7 @@ async function adminPanel() {
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="break-words">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset password</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus akun</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="break-words underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
       <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
