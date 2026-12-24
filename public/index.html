@@ -97,6 +97,7 @@
 
     <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih album, lalu buka galeri fotografernya.</p>
 
+    <div class="hero-side">
     <div class="hero-actions">
       <a href="#semua-album" id="latestCta" class="btn btn-primary hero-cta">
         <svg class="ico cam" aria-hidden="true"><use href="#i-gallery"/></svg>
@@ -116,6 +117,7 @@
     </div>
 
     <dl class="hero-stats" id="heroStats" hidden></dl>
+    </div>
   </section>
 
   <section id="albums" class="albums" aria-labelledby="albums-title">
@@ -362,14 +364,6 @@
   }
   const DAY_START = 5 * 60, DAY_END = 18 * 60, DAY_SPAN = DAY_END - DAY_START;
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-  function timeBar(start, end) {
-    const parse = (t) => { const [h, m] = String(t || '').split(':').map(Number); return Number.isFinite(h) ? h * 60 + (Number.isFinite(m) ? m : 0) : NaN; };
-    const s = parse(start), e = parse(end);
-    if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
-    const from = clamp(s, DAY_START, DAY_END);
-    const to = clamp(Math.max(e, s), DAY_START, DAY_END);
-    return { left: ((from - DAY_START) / DAY_SPAN) * 100, width: Math.max(((to - from) / DAY_SPAN) * 100, 3) };
-  }
 
   function normalizeItem(raw) {
     if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null;
@@ -665,7 +659,6 @@
     const galleryUrl = safeUrl(item.link);
     const igUrl = item.ig ? instagramHref(item.ig) : '';
     const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} di ${item.spot} dari Foto Cijapati.`);
-    const bar = timeBar(item.start, item.end);
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
     return `<article class="session-card"${item.pinned ? ' data-featured="true"' : ''}>
@@ -690,7 +683,6 @@
           ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
         </div>
       </div>
-      ${bar ? `<span class="time-bar" aria-hidden="true"><span style="left:${bar.left}%;width:${bar.width}%"></span></span>` : ''}
     </article>`;
   }
 
