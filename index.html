@@ -71,13 +71,17 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 .card:hover{border-color:#22d3ee}
 .card img{width:4.5rem;height:4.5rem}
 .card h2{font-family:'Chakra Petch',sans-serif;font-size:1rem}
-#tentang{width:min(22rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1rem);overflow-y:auto;margin:auto;padding:.75rem .9rem;border:1px solid #334155;border-radius:16px;background:#0f1828;color:#cbd5e1;font-size:.8125rem;line-height:1.4}
+#tentang{width:min(24rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:0 .9rem .9rem;border:1px solid #334155;border-radius:16px;background:#0f1828;color:#cbd5e1;font-size:.8125rem;line-height:1.5}
 #tentang::backdrop{background:rgba(2,6,14,.72)}
-.about-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.about-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:0 -.9rem .75rem;padding:.6rem .9rem;background:#0f1828;border-bottom:1px solid #1e293b}
 .about-head h2{font:700 1.05rem 'Chakra Petch',sans-serif;color:#fff}
-.about-body{display:grid;gap:.6rem}
-.about-body ol{margin:0 0 .5rem}
-.about-body p{margin-bottom:.5rem}
+.about-body{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+.about-body section{min-width:0}
+.about-body section+section{border-top:1px solid #1e293b;padding-top:.9rem}
+.about-body h3{font-size:.875rem;font-weight:700;color:#22d3ee;margin-bottom:.3rem}
+.about-body p{margin-bottom:.6rem}
+.about-body ol{margin:0 0 .9rem;padding-left:1.15rem}
+.about-body li+li{margin-top:.2rem}
 #support p{margin:0}
 .about-body h3{font-weight:700;color:#22d3ee;margin-bottom:.2rem}
 #support{display:grid;gap:.5rem}
@@ -90,8 +94,10 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 #support .flex-1 p.text-base{font-size:.9375rem}
 #support>.flex{padding:.4rem .6rem}
 @media(min-width:700px){
-#tentang{width:36rem}
-.about-body{grid-template-columns:1fr 1fr;gap:1.25rem}
+#tentang{width:42rem;padding:0 1.25rem 1.25rem}
+.about-head{margin:0 -1.25rem 1rem;padding:.7rem 1.25rem}
+.about-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem}
+.about-body section+section{border-top:0;padding-top:0;border-left:1px solid #1e293b;padding-left:1.5rem}
 }
 #dlg{overscroll-behavior:contain;box-sizing:border-box;width:min(46rem,calc(100vw - 1rem));max-width:calc(100vw - 1rem);padding:0 .75rem .65rem;position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);margin:0;flex-direction:column;overflow:hidden;height:auto;max-height:min(86dvh,48rem)}
 #msg:empty{display:none}
@@ -262,23 +268,22 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 <dialog id="tentang" aria-labelledby="aboutTitle">
   <div class="about-head"><h2 id="aboutTitle">Tentang</h2><button id="aboutClose" type="button" class="btn !py-1">Tutup</button></div>
   <div class="about-body">
-    <div>
-      <h3>Tentang web</h3>
-      <p>Web ini dikembangkan oleh <b class="text-cyan-300">Bear Motoshoot</b> untuk membantu rider menemukan foto terbaiknya dengan cepat dari para fotografer terbaik.</p>
-      <h3>Panduan cepat</h3>
-      <ol class="list-decimal pl-5 marker:text-cyan-300">
+    <section>
+      <h3>Tentang Web</h3>
+      <p>Dikembangkan oleh <b class="text-cyan-300">Bear Motoshoot</b> agar rider bisa menemukan foto terbaiknya dengan cepat dari para fotografer Cijapati.</p>
+      <h3>Panduan Cepat</h3>
+      <ol class="list-decimal marker:text-cyan-300">
         <li>Pilih tanggal dan lokasi.</li>
         <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
-        <li>Jangan hapus watermark, tag FG saat unggah.</li>
+        <li>Jangan hapus watermark, wajib tag FG saat unggah.</li>
       </ol>
-      <h3>Bagikan web ini</h3>
       <button id="btnCopyLink" type="button" class="btn w-full !text-cyan-300">Salin link web</button>
-    </div>
-    <div>
+    </section>
+    <section>
       <h3>Dukung Pengembangan Web</h3>
-      <p>Layanan ini gratis dipakai kapan saja. Jika merasa terbantu, Anda bisa memberikan dukungan sukarela lewat QRIS atau nomor rekening di bawah ini.</p>
+      <p>Layanan ini gratis dipakai kapan saja. Jika merasa terbantu, dukungan sukarela Anda sangat berarti untuk operasional web lewat QRIS atau rekening di bawah ini.</p>
       <div id="support">Memuat…</div>
-    </div>
+    </section>
   </div>
 </dialog>
 
