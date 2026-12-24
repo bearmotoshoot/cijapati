@@ -1360,5 +1360,5 @@ input.field[type="search"]{max-width:none}
   .session-card .card-actions .btn.card-go{order:3;flex:none;height:2.1rem;padding:0 .55rem;font-size:.68rem;letter-spacing:0}
   .session-card .card-go .ico{display:none}
   .session-card .card-go .ico:first-child{display:block;width:.9rem;height:.9rem}
-  .session-card }
+}
 @media(max-width:639px){.session-card .card-go .lihat{display:none}.session-card .card-actions .btn.card-go{gap:.3rem}}
