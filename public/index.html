@@ -610,12 +610,17 @@ const field = (name, label, type = 'text', value = '', extra = 'required') =>
   `<label class="block text-sm">${label}<input class="inp mt-1" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 function auth(reg) {
   open(reg ? 'Daftar Akun Fotografer' : 'Login Fotografer', `<form id="fa" class="space-y-3">
-    ${reg ? field('username', 'Username') + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
+    ${reg ? field('username', 'Username (tanpa spasi)', 'text', '', 'required autocapitalize="none" autocomplete="username" spellcheck="false"') + '<p id="uWarn" role="alert" class="hidden text-xs text-rose-300">Username tidak boleh pakai spasi.</p>' + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
       : field('id', 'Username atau nomor WA')}
-    ${field('password', 'Password', 'password', '', reg ? 'required minlength="8"' : 'required')}
+    ${field('password', 'Password', 'password', '', reg ? 'required minlength="6"' : 'required')}
     <button class="btn cta w-full">${reg ? 'Daftar' : 'Masuk'}</button></form>
     <button id="swap" class="text-sm text-cyan-300 underline">${reg ? 'Sudah punya akun? Masuk' : 'Daftar Akun Fotografer'}</button>`);
   $('#swap').onclick = () => auth(!reg);
+  if (reg) $('#fa [name=username]').oninput = e => {
+    const bad = /\s/.test(e.target.value.trim()) || e.target.value.startsWith(' ');
+    e.target.setCustomValidity(bad ? 'Username tidak boleh pakai spasi' : '');
+    $('#uWarn').classList.toggle('hidden', !bad);
+  };
   $('#fa').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     const d = await call(reg ? 'register' : 'login', 'POST', data(e.target), null);
     if (d.pending) { auth(); return say('Pendaftaran terkirim. Akun bisa dipakai setelah disetujui developer.'); }
@@ -684,7 +689,7 @@ function dashboard(tab = 'sesi') {
         <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
       </div>
       <form id="fp" class="space-y-2">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}${save('Simpan profil')}</form></div>
-    <form id="fs2" data-panel="sandi" class="space-y-2">${field('oldPassword', 'Password lama', 'password')}${field('password', 'Password baru (min. 8 karakter)', 'password', '', 'required minlength="8"')}${save('Ganti password')}</form>`);
+    <form id="fs2" data-panel="sandi" class="space-y-2">${field('oldPassword', 'Password lama', 'password')}${field('password', 'Password baru (min. 6 karakter)', 'password', '', 'required minlength="6"')}${save('Ganti password')}</form>`);
   panes(tab);
   if ($('#openAdmin')) $('#openAdmin').onclick = () => run($('#openAdmin'), adminPanel);
   loadSpots();
@@ -961,7 +966,7 @@ async function adminPanel() {
       return $('#rows').insertAdjacentHTML('beforeend', supportRow());
     }
     if (reset) {
-      const password = prompt(`Password baru untuk ${users[reset].username} (min. 8 karakter)`);
+      const password = prompt(`Password baru untuk ${users[reset].username} (min. 6 karakter)`);
       if (password) act(e.target, 'admin/reset', { username: users[reset].username, password });
     }
     if (pin) act(e.target, 'admin/pin', { username: users[pin].username, pinned: !users[pin].pinned });
