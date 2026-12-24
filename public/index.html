@@ -1340,7 +1340,7 @@ input.field[type="search"]{max-width:none}
       </button>
       <a href="#" id="loginLink" class="btn btn-signal header-btn">
         <svg class="ico" aria-hidden="true"><use href="#i-login"/></svg>
-        <span>Login<span class="sr-only"> Fotografer</span></span>
+        <span>LOGIN FG</span>
       </a>
     </nav>
   </div>
@@ -1507,9 +1507,9 @@ input.field[type="search"]{max-width:none}
 
           <h3 class="kicker about-mt">Panduan cepat</h3>
           <ol class="about-steps">
-            <li>Pilih bulan, tanggal, dan lokasi.</li>
-            <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
-            <li>Watermark melindungi karya fotografer. Untuk file HD tanpa watermark, hubungi fotografer lewat kontak yang tersedia.</li>
+            <li>Pilih Bulan dan tanggal sesi.</li>
+            <li>Cari nama FG, lalu buka <b>Galerinya</b>.</li>
+            <li>Hargai karya Fotografer. Dilarang menghapus watermark! Hubungi kontak tersedia untuk file HD terbaik.</li>
           </ol>
 
           <button type="button" class="btn btn-quiet copy-btn" id="copyLinkBtn">
@@ -2428,7 +2428,7 @@ input.field[type="search"]{max-width:none}
     <h1><a href="#beranda" aria-label="FOTO CIJAPATI, kembali ke beranda"><img src="/hero.webp" alt="FOTO CIJAPATI" width="1400" height="327"></a></h1>
     <div class="hbtns">
       <button id="btnAbout" type="button" class="btn !px-2 !py-1.5 !text-xs" aria-haspopup="dialog">Tentang</button>
-      <button id="btnLogin" class="btn !px-2 !py-1.5 !text-xs !text-cyan-300">Login Fotografer</button>
+      <button id="btnLogin" class="btn !px-2 !py-1.5 !text-xs !text-cyan-300">LOGIN FG</button>
     </div>
   </div>
 </header>
@@ -2465,7 +2465,7 @@ input.field[type="search"]{max-width:none}
 
 <main class="max-w-6xl mx-auto px-3 pt-1.5">
   <div id="home">
-    <nav class="home-nav"><button id="hAbout" type="button" class="btn !text-xs">Tentang</button><button id="hLogin" type="button" class="btn !text-xs !text-cyan-300">Login Fotografer</button></nav>
+    <nav class="home-nav"><button id="hAbout" type="button" class="btn !text-xs">Tentang</button><button id="hLogin" type="button" class="btn !text-xs !text-cyan-300">LOGIN FG</button></nav>
     <section class="hero">
       <p class="hero-kicker"><span aria-hidden="true"></span> GALERI FOTO RIDING · CIJAPATI</p>
       <h1><img src="/hero.webp" alt="FOTO CIJAPATI" width="1400" height="327" fetchpriority="high"></h1>
@@ -2512,9 +2512,9 @@ input.field[type="search"]{max-width:none}
       <p>Dikembangkan oleh <b class="text-cyan-300">Bear Motoshoot</b> agar rider bisa menemukan foto terbaiknya dengan cepat dari para fotografer Cijapati.</p>
       <h3>Panduan Cepat</h3>
       <ol class="list-decimal marker:text-cyan-300">
-        <li>Pilih tanggal dan lokasi.</li>
-        <li>Cari nama FG, lalu buka <b>Galeri</b>.</li>
-        <li>Watermark melindungi karya fotografer. Untuk file HD tanpa watermark, hubungi fotografer melalui kontak yang tersedia.</li>
+        <li>Pilih Bulan dan tanggal sesi.</li>
+        <li>Cari nama FG, lalu buka <b>Galerinya</b>.</li>
+        <li>Hargai karya Fotografer. Dilarang menghapus watermark! Hubungi kontak tersedia untuk file HD terbaik.</li>
       </ol>
       <button id="btnCopyLink" type="button" class="btn w-full !text-cyan-300">Salin link web</button>
     </section>
@@ -2605,7 +2605,7 @@ function scheduleSessionTimers() {
   if (!claims || claims.sv !== 2 || !Number.isFinite(claims.iat) || claims.exp - claims.iat !== 6 * 60 * 60 * 1000) {
     token = me = null;
     localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'Login Fotografer';
+    $('#btnLogin').textContent = 'LOGIN FG';
     return;
   }
   if (!Number.isFinite(exp)) return;
@@ -2613,7 +2613,7 @@ function scheduleSessionTimers() {
   if (remaining <= 0) {
     token = me = null;
     localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'Login Fotografer';
+    $('#btnLogin').textContent = 'LOGIN FG';
     return;
   }
   if (remaining > 10 * 60 * 1000) sessionWarnTimer = setTimeout(() => {
@@ -2622,7 +2622,7 @@ function scheduleSessionTimers() {
   sessionEndTimer = setTimeout(() => {
     token = me = null;
     localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'Login Fotografer';
+    $('#btnLogin').textContent = 'LOGIN FG';
     if ($('#dlg').open) $('#dlg').close();
     toast('Sesi telah berakhir setelah 6 jam. Silakan login kembali.');
   }, remaining);
@@ -2861,7 +2861,7 @@ function panes(active, onShow) {
 const field = (name, label, type = 'text', value = '', extra = 'required') =>
   `<label class="block text-sm">${label}<input class="inp mt-1" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 function auth(reg) {
-  open(reg ? 'Daftar Akun Fotografer' : 'Login Fotografer', `<form id="fa" class="space-y-3">
+  open(reg ? 'Daftar Akun Fotografer' : 'LOGIN FG', `<form id="fa" class="space-y-3">
     ${reg ? field('username', 'Username (tanpa spasi)', 'text', '', 'required autocapitalize="none" autocomplete="username" spellcheck="false"') + '<p id="uWarn" role="alert" class="hidden text-xs text-rose-300">Username tidak boleh pakai spasi.</p>' + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
       : field('id', 'Username atau nomor WA')}
     ${field('password', 'Password', 'password', '', reg ? 'required minlength="6"' : 'required')}
@@ -2883,7 +2883,7 @@ function auth(reg) {
 }
 function saveToken(t) { token = t; localStorage.setItem('cjToken', t); scheduleSessionTimers(); }
 function saveMe(u) { me = u; localStorage.setItem('cjUser', JSON.stringify(u)); $('#btnLogin').textContent = 'Dashboard'; }
-function logout() { clearTimeout(sessionWarnTimer); clearTimeout(sessionEndTimer); token = me = null; localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser'); $('#btnLogin').textContent = 'Login Fotografer'; auth(); }
+function logout() { clearTimeout(sessionWarnTimer); clearTimeout(sessionEndTimer); token = me = null; localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser'); $('#btnLogin').textContent = 'LOGIN FG'; auth(); }
 
 const monthOptions = r => '<option value="all">Semua bulan</option>' + r.months.map(m => `<option value="${esc(m)}" ${m === r.month ? 'selected' : ''}>${esc(fmtMonth(m))}</option>`).join('');
 
