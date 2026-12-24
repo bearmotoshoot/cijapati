@@ -76,6 +76,8 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 .card:hover{border-color:#22d3ee}
 .card img{width:4.5rem;height:4.5rem}
 .card h2{font-family:'Chakra Petch',sans-serif;font-size:1rem}
+.brand{height:1.9rem;width:auto}
+@media(min-width:768px){.brand{height:2.75rem}}
 #tentang{width:min(24rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:0 .9rem .9rem;border:1px solid #334155;border-radius:16px;background:#0f1828;color:#cbd5e1;font-size:.8125rem;line-height:1.5}
 #tentang::backdrop{background:rgba(2,6,14,.72)}
 .about-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:0 -.9rem .75rem;padding:.6rem .9rem;background:#0f1828;border-bottom:1px solid #1e293b}
@@ -216,7 +218,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 <header class="weave border-b border-cyan-400/30 pt-[env(safe-area-inset-top)]">
   <div class="max-w-6xl mx-auto px-3 py-2 flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1.5">
     <div class="flex items-center gap-2 min-w-0 flex-1">
-      <img src="/logo.webp" alt="Logo FOTO CIJAPATI" width="44" height="44" fetchpriority="high" class="w-9 h-9 md:w-11 md:h-11 shrink-0 drop-shadow-[0_0_10px_rgba(34,211,238,.8)]">
+      <img src="/logo.webp?v=2" alt="Logo FOTO CIJAPATI" width="240" height="130" fetchpriority="high" class="brand shrink-0 drop-shadow-[0_0_10px_rgba(34,211,238,.8)]">
       <div class="min-w-0"><h1 class="text-[15px] md:text-xl font-bold leading-tight text-white">FOTO CIJAPATI</h1>
       <p class="tagline text-slate-400">Cari foto terbaikmu dari para FG !</p></div>
     </div>
