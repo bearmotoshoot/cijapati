@@ -863,9 +863,9 @@ async function adminPanel() {
   const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="break-words">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
-  open('Panel Admin · Bear Motoshoot', `<div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs text-slate-400 min-w-0">Mode owner · satu sesi dengan dashboard fotografer</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `
+  open('Panel Admin · Bear Motoshoot', `<div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs text-slate-400 min-w-0">Mode owner · satu sesi dengan dashboard fotografer</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div><div class="flex gap-1.5 mb-2">${[['Akun fotografer', users.length], ['Total sesi', d.totalSessions ?? '–']].map(([label, n]) => `<div class="glass p-2 flex-1 min-w-0"><p class="text-xs text-slate-400">${label}</p><p class="text-cyan-300" style="font-size:1.5rem;font-weight:700;line-height:1.2">${n}</p></div>`).join('')}</div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row">${who(u)}<button class="btn sm" data-reset="${i}">Reset password</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button></div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset password</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus akun</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="break-words underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
       <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
@@ -877,7 +877,7 @@ async function adminPanel() {
         <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
         <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
       <button class="btn cta w-full">Simpan konfigurasi</button></form>
-    <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button></div></div>`);
+    <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button><button type="button" id="bDel" class="btn shrink-0 text-rose-300">Hapus</button></div></div>`);
   $('#dlg').classList.add('big');
   $('#dOut').classList.remove('hidden'); $('#dOut').onclick = logout;
   $('#backFG').onclick = () => dashboard();
@@ -945,13 +945,26 @@ async function adminPanel() {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     say('Backup diunduh');
   });
+  // Nama backup memakai UTC, ditampilkan dalam WIB
+  const wib = n => new Date(`${n.slice(0, 10)}T${n.slice(11).replace(/-/g, ':')}Z`).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
   const loadBackups = async () => {
     try {
       const { backups } = await call('admin/backups', 'GET', null, auth);
-      $('#bList').innerHTML = backups.map(n => `<option value="${esc(n)}">${esc(n.replace('T', ' '))} UTC</option>`).join('') || '<option value="">Belum ada backup</option>';
+      $('#bList').innerHTML = backups.map(n => `<option value="${esc(n)}">${esc(wib(n))}</option>`).join('') || '<option value="">Belum ada backup</option>';
     } catch (e) { $('#bList').innerHTML = `<option value="">${esc(e.message)}</option>`; }
   };
   loadBackups();
+  $('#bDel').onclick = e => {
+    const name = $('#bList').value;
+    if (!name) return say('Tidak ada backup yang bisa dihapus.');
+    if (!confirm(`Hapus backup ${wib(name)} secara permanen? Tindakan ini tidak bisa dibatalkan.`)) return;
+    run(e.target, async () => {
+      try {
+        await call('admin/backup-delete', 'POST', { name }, auth);
+        await loadBackups(); say('Backup dihapus.'); toast('Backup dihapus');
+      } catch (err) { toast(err.message); throw err; }
+    });
+  };
   const rest = r => r.left ? ` Masih ${r.left} foto, tekan lagi.` : '';
   $('#bNow').onclick = e => run(e.target, async () => {
     const r = await call('admin/backup-now', 'POST', {}, auth);
@@ -967,7 +980,17 @@ async function adminPanel() {
   };
   $('#dBody').onclick = e => {
     if (e.target.closest('[data-back-fg]')) return dashboard();
-    const { pin, rm, reset, ok, no, copy } = e.target.dataset;
+    const { pin, rm, reset, ok, no, copy, off, del } = e.target.dataset;
+    if (off) {
+      const u = users[off];
+      if (u.disabled || confirm(`Nonaktifkan akun ${u.username}? Ia tidak bisa login, tetapi sesinya tetap tampil.`)) act(e.target, 'admin/disable', { username: u.username, disabled: !u.disabled });
+    }
+    if (del) {
+      const { username } = users[del];
+      const typed = prompt(`Hapus akun ${username} beserta SEMUA sesinya (${d.perOwner?.[username] || 0} sesi)? Backup dibuat otomatis sebelumnya.\n\nKetik username untuk konfirmasi:`);
+      if (typed?.trim().toLowerCase() === username) act(e.target, 'admin/delete-account', { username });
+      else if (typed !== null) say('Username tidak cocok, akun tidak dihapus.');
+    }
     if (copy) return copyText(copy);
     if (ok) act(e.target, 'admin/approve', { username: ok });
     if (no && confirm(`Tolak pendaftaran ${no}?`)) act(e.target, 'admin/reject', { username: no });
