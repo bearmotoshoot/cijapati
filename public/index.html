@@ -542,10 +542,17 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
 .home .home-date{margin:0;min-width:0}
 .home .home-date[hidden]{display:none}
 .home .home-date[hidden]+.fg-link{grid-column:1/-1}
-.home .home-date select,.home .fg-link{width:100%;max-width:none;height:2.75rem;margin:0;padding:0 .6rem;justify-content:center;border:1px solid rgba(34,211,238,.3);border-radius:.8rem;background-color:rgba(6,11,20,.75);font-size:.8rem;font-weight:600;color:#e9f1f9}
-.home .fg-link:hover,.home .home-date select:hover{border-color:var(--primary)}
+.home .home-date .date-btn,.home .fg-link{width:100%;max-width:none;height:2.75rem;margin:0;padding:0 .6rem;justify-content:center;border:1px solid rgba(34,211,238,.3);border-radius:.8rem;background-color:rgba(6,11,20,.75);font-size:.8rem;font-weight:600;color:#e9f1f9}
+.home .fg-link:hover,.home .home-date .date-btn:hover{border-color:var(--primary)}
 .home .hero-free{margin-top:.15rem}
 .home .hero-stats{margin-inline:auto;margin-top:.875rem}
+.home .home-date{position:relative;display:block}
+.home .home-date[hidden]{display:none}
+.home .home-date .date-btn{display:block;padding:0 1.8rem 0 2.1rem;text-align:left}
+.home .home-date .date-list{text-align:left}
+.home .hero-plate{overflow:visible;z-index:5}
+.home .hero-plate::after{border-radius:inherit}
+.home .hero-plate>.hero-actions{z-index:5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <style>
@@ -1350,9 +1357,11 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
         Jelajahi album terbaru
         <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
       </a>
-      <div class="home-date" id="homeDateBox" hidden>
-        <label for="homeDate" class="vh">Cari tanggal sesi</label>
-        <select id="homeDate" class="field"></select>
+      <div class="field-wrap home-date" id="homeDateBox" hidden>
+        <svg class="ico lead" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList">Cari tanggal sesi</button>
+        <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        <div id="homeDateList" class="date-list" role="listbox" aria-label="Pilih tanggal sesi" hidden></div>
       </div>
       <a href="#fotografer" class="btn btn-quiet fg-link">List fotografer</a>
       <span class="hero-free">
@@ -1810,8 +1819,8 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
       people.set(key, fg);
     }
     $('#homeDateBox').hidden = !counts.size;
-    $('#homeDate').innerHTML = '<option value="">Cari tanggal sesi</option>' + Array.from(counts.keys()).sort().reverse()
-      .map((d) => `<option value="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)} sesi)</option>`).join('');
+    $('#homeDateList').innerHTML = Array.from(counts.keys()).sort().reverse()
+      .map((d) => `<button type="button" role="option" aria-selected="false" data-date="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)})${icon('check')}</button>`).join('');
     $('#fgState').hidden = people.size > 0;
     $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
     $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
@@ -2324,11 +2333,21 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
 
   function wireEvents() {
     addEventListener('hashchange', route);
-    $('#homeDate').addEventListener('change', (event) => {
-      const date = event.target.value;
-      event.target.value = '';
-      if (date) location.hash = `album=${date}`;
+    const homeBox = $('#homeDateBox');
+    const toggleHome = (open) => {
+      $('#homeDateList').hidden = !open;
+      $('#homeDateBtn').setAttribute('aria-expanded', String(open));
+    };
+    $('#homeDateBtn').addEventListener('click', () => toggleHome($('#homeDateList').hidden));
+    $('#homeDateList').addEventListener('click', (event) => {
+      const option = event.target.closest('[data-date]');
+      if (!option) return;
+      toggleHome(false);
+      location.hash = `album=${option.dataset.date}`;
     });
+    homeBox.addEventListener('keydown', (event) => { if (event.key === 'Escape') { toggleHome(false); $('#homeDateBtn').focus(); } });
+    document.addEventListener('click', (event) => { if (!homeBox.contains(event.target)) toggleHome(false); });
+    homeBox.addEventListener('focusout', (event) => { if (event.relatedTarget && !homeBox.contains(event.relatedTarget)) toggleHome(false); });
     $('#fgList').addEventListener('click', (event) => {
       const link = event.target.closest('[data-fg]');
       if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) pendingQuery = link.dataset.fg;
