@@ -474,6 +474,18 @@ async function throttle(limiter, req) {
     throw new Fail('Terlalu banyak permintaan, tunggu 1 menit', 429);
 }
 
+// Yang disimpan di cache hanya angkanya, bukan data akun
+async function countPhotographers(env, ctx) {
+  const hit = await caches.default.match(inner('stats'));
+  if (hit) return hit.json();
+  const users = (await read(env, USERS, { users: [] })).users;
+  const data = { photographers: users.filter(u => !u.pending && !u.disabled).length };
+  ctx.waitUntil(caches.default.put(inner('stats'), new Response(JSON.stringify(data), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' }
+  })));
+  return data;
+}
+
 async function api(req, env, ctx, path) {
   const method = req.method;
   const body = async () => { try { return await req.json(); } catch { throw new Fail('Data tidak valid'); } };
@@ -523,6 +535,14 @@ async function api(req, env, ctx, path) {
   if (path === 'about' && method === 'GET') {
     const c = await cached(env, ctx, CONF, {});
     const res = json({ qris: qrisUrl(c.qris, env.CDN_URL || req.url), supports: c.supports || [], lapor: c.lapor || '' });
+    res.headers.set('Cache-Control', PUB);
+    return res;
+  }
+
+  // Publik: hanya jumlah FG terdaftar (disetujui dan aktif), tanpa data akun
+  if (path === 'stats' && method === 'GET') {
+    const { photographers } = await countPhotographers(env, ctx);
+    const res = json({ photographers });
     res.headers.set('Cache-Control', PUB);
     return res;
   }
