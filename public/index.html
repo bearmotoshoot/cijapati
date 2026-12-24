@@ -279,10 +279,29 @@ body:not(.landing) #home{display:none}
 #fDate{text-overflow:ellipsis}
 #top .hbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.4rem;padding-bottom:.4rem}
 .hbar h1{flex:1;min-width:0;margin:0}
-.hbar h1 a{display:block;max-width:20rem}
+.hbar h1 a{display:block;max-width:12.5rem}
 .hbar h1 img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 7px rgba(34,211,238,.55))}
 .hbtns{display:flex;flex-direction:column;gap:.3rem;flex-shrink:0}
-@media (min-width:768px){.hbar h1 a{max-width:22rem}.hbtns{flex-direction:row}}
+@media (min-width:768px){.hbar h1 a{max-width:14.5rem}.hbtns{flex-direction:row}}
+/* Beranda pas satu layar; album digeser ke samping bila banyak */
+body.landing{padding-bottom:0}
+body.landing main{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:30rem;padding-top:0}
+body.landing footer{display:none}
+#home{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(.75rem + env(safe-area-inset-bottom))}
+#home>*{min-width:0}
+.home-nav{padding:.5rem 0 0}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;padding:.25rem 0}
+.hero h1 img{width:auto;max-width:min(100%,46rem);max-height:24vh;max-height:24dvh}
+.hero .lead{font-size:clamp(1.05rem,min(4.6vw,3.6vh),1.9rem);margin:clamp(.4rem,2dvh,1.25rem) auto .4rem}
+.hero .desc{font-size:clamp(.8rem,1.9dvh,1rem);line-height:1.45;margin-bottom:0}
+#albums>h2{font-size:1.05rem;margin-bottom:.6rem;padding-bottom:.35rem}
+#albumGrid{display:flex;gap:.65rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.25rem 2px;scrollbar-width:thin;scrollbar-color:#334155 transparent}
+.album{flex:0 0 clamp(7.5rem,25vh,13rem);flex-basis:clamp(7.5rem,25dvh,13rem);scroll-snap-align:start}
+.album:first-child{margin-left:auto}
+.album:last-child{margin-right:auto}
+.album span{padding:.4rem .55rem .5rem}
+.album b{font-size:.85rem;white-space:nowrap}
+.album small{font-size:.68rem}
 </style>
 </head>
 <body class="landing min-h-screen pb-[env(safe-area-inset-bottom)]">
@@ -333,8 +352,7 @@ body:not(.landing) #home{display:none}
       <h1><img src="/hero.webp" alt="FOTO CIJAPATI" width="1400" height="327" fetchpriority="high"></h1>
       <p class="lead">Cari foto terbaikmu dari para FG!</p>
       <p class="desc">Rekap link galeri fotografer di jalur Cijapati (Bandung–Garut). Pilih album bulan kamu riding, saring tanggalnya, lalu buka galeri fotografernya. Gratis untuk rider.</p>
-      <button id="toAlbums" type="button" class="btn cta">Pilih album</button>
-    </section>
+          </section>
     <section id="albums"><h2>Album fotografer Cijapati</h2><p id="homeStatus" class="text-slate-400 py-6 text-center">Memuat album…</p><div id="albumGrid"></div></section>
   </div>
   <div id="katalog">
@@ -1141,7 +1159,6 @@ $('#hLogin').onclick = () => $('#btnLogin').click();
 const syncLogin = () => { $('#hLogin').textContent = $('#btnLogin').textContent; };
 new MutationObserver(syncLogin).observe($('#btnLogin'), { childList: true });
 syncLogin();
-$('#toAlbums').onclick = () => $('#albums').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 async function route() {
   if (location.hash === '#tentang') return showAbout();
   const m = location.hash.match(/^#album=(\d{4}-\d{2})$/)?.[1];
