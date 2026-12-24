@@ -250,6 +250,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #dlg .sortbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;background:#0f172a;color:#e2e8f0}
 .fit{display:block;flex:1 1 0;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
 .row .fit{flex:none;width:100%}
+#dlg .list>.row.hidden{display:none!important}
 .fgname{text-transform:uppercase}
 </style>
 </head>
@@ -300,11 +301,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
   <div id="katalog">
   <p id="status" class="text-center text-slate-400 py-8">Memuat…</p>
   <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2"></div>
-  <nav id="pager" class="hidden flex items-center justify-center gap-2" style="padding-top:.75rem" aria-label="Halaman daftar">
-    <button id="pPrev" type="button" class="btn">Sebelumnya</button>
-    <span id="pInfo" class="text-sm text-slate-400" role="status"></span>
-    <button id="pNext" type="button" class="btn">Berikutnya</button>
-  </nav>
+  <div id="more" style="height:1px" aria-hidden="true"></div>
   </div>
   
   <footer class="max-w-2xl mx-auto text-center text-xs leading-relaxed text-slate-400 py-6 space-y-2">
@@ -473,7 +470,7 @@ async function loadIndex(fresh) {
 }
 async function loadMonth(fresh) {
   monthFailed = false;
-  $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; $('#pager').classList.add('hidden');
+  $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; queue = [];
   try {
     const m = $('#fMonth').value, r = await fetch(`${CDN}/cijapati-dir/${m}.json`, fresh ? { cache: 'reload' } : {});
     if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
@@ -498,7 +495,7 @@ async function pickDate(d, view) {
     if (![...sel.options].some(o => o.value === m)) sel.add(new Option(fmtMonth(m), m));
     sel.value = m; await loadMonth();
   }
-  date = d; page = 1; render();
+  date = d; shown = STEP; render();
 }
 function render() {
   const mon = $('#fMonth').value;
@@ -507,7 +504,7 @@ function render() {
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
     .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
   $('#status').textContent = monthFailed ? 'Data bulan ini gagal dimuat.' : list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
-  queue = list; showPage();
+  queue = list; showList();
 }
 function card(x) {
     const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} di ${x.spot} dari Foto Cijapati.`;
@@ -533,28 +530,26 @@ function card(x) {
         </div>
       </div></article>`;
 }
-$('#fMonth').onchange = () => { page = 1; loadMonth(); };
+$('#fMonth').onchange = () => { shown = STEP; loadMonth(); };
 let timer;
-$('#fSpot').onchange = () => { page = 1; render(); };
-$('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { page = 1; render(); }, 200); };
+$('#fSpot').onchange = () => { shown = STEP; render(); };
+$('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { shown = STEP; render(); }, 200); };
 
-// Daftar dibagi per halaman
-const PER_PAGE = 20;
-let page = 1;
-function showPage() {
-  const total = Math.max(1, Math.ceil(queue.length / PER_PAGE));
-  page = Math.min(Math.max(page, 1), total);
-  $('#grid').innerHTML = queue.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card).join('');
-  $('#pager').classList.toggle('hidden', total < 2);
-  $('#pInfo').textContent = `Halaman ${page} dari ${total}`;
-  $('#pPrev').disabled = page === 1;
-  $('#pNext').disabled = page === total;
-  $('#pPrev').style.opacity = page === 1 ? .4 : 1;
-  $('#pNext').style.opacity = page === total ? .4 : 1;
+// Daftar dimuat bertahap: 20 sesi berikutnya muncul saat digulir mendekati bawah
+const STEP = 20;
+let shown = STEP;
+function showList() {
+  $('#grid').innerHTML = queue.slice(0, shown).map(card).join('');
+  watchMore();
 }
-function turnPage(step) { page += step; showPage(); scrollTo({ top: 0 }); }
-$('#pPrev').onclick = () => turnPage(-1);
-$('#pNext').onclick = () => turnPage(1);
+const moreObserver = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting || shown >= queue.length) return;
+  $('#grid').insertAdjacentHTML('beforeend', queue.slice(shown, shown + STEP).map(card).join(''));
+  shown += STEP;
+  watchMore();
+}, { rootMargin: '400px' });
+// Diamati ulang agar tetap memuat bila penanda masih terlihat (layar tinggi)
+function watchMore() { moreObserver.unobserve($('#more')); moreObserver.observe($('#more')); }
 
 const wide = matchMedia('(min-width:768px)'), compact = matchMedia('(max-width:420px)');
 wide.onchange = () => { if ($('#fMonth').value) render(); };
@@ -570,7 +565,7 @@ const SORTS = {
   time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date)
 };
 $('#fSort').value = SORTS[localStorage.getItem('cjSort')] ? localStorage.getItem('cjSort') : 'az';
-$('#fSort').onchange = () => { localStorage.setItem('cjSort', $('#fSort').value); page = 1; render(); toast('Urutan: ' + $('#fSort').selectedOptions[0].text); };
+$('#fSort').onchange = () => { localStorage.setItem('cjSort', $('#fSort').value); shown = STEP; render(); toast('Urutan: ' + $('#fSort').selectedOptions[0].text); };
 async function loadSpots(fresh) {
   try {
     const r = await fetch(API + '/api/spots', fresh ? { cache: 'reload' } : {});
@@ -912,7 +907,8 @@ const supportRow = (s = {}) => `<div class="srow glass p-2 space-y-1.5">
   <input class="inp" data-f="holder" maxlength="60" value="${esc(s.holder)}" placeholder="Nama penerima" aria-label="Nama penerima">
   <button type="button" class="btn !py-1 text-rose-300" data-delrow>Hapus metode</button></div>`;
 const adminSort = { lAkun: '', lSesi: '' }; // pilihan urutan tetap diingat setelah panel dimuat ulang
-const sortSelect = (id, first) => `<span class="btn sortbtn${adminSort[id] ? ' on' : ''}" title="Urutkan"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select data-sort="${id}" aria-label="Urutkan">${[['', first], ['az', 'Nama A–Z'], ['za', 'Nama Z–A']].map(([v, t]) => `<option value="${v}"${adminSort[id] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></span>`;
+const sortLabel = id => adminSort[id] === 'za' ? 'Z–A' : 'A–Z';
+const sortButton = id => `<button type="button" class="btn sortbtn${adminSort[id] ? ' on' : ''}" data-sort="${id}" title="Urutkan nama" aria-label="Urutkan nama, sekarang ${adminSort[id] ? sortLabel(id) : 'bawaan'}">${sortLabel(id)}</button>`;
 async function adminPanel() {
   if (!token || !isOwner()) throw new Error('Panel admin hanya tersedia untuk akun owner bearmotoshoot.');
   const auth = 'Bearer ' + token, d = await call('admin?month=' + adminMonth, 'GET', null, auth);
@@ -924,8 +920,8 @@ async function adminPanel() {
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortSelect('lAkun', 'Urutan daftar')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
-    <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortSelect('lSesi', 'Terbaru')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
+    <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="lokasi support" class="space-y-2">
       <div data-panel="lokasi" class="grid md:grid-cols-2 gap-2 items-start">
         <label class="block text-sm">Daftar lokasi (satu per baris)<textarea class="inp mt-1" name="spots" rows="6">${esc(d.spots.join('\n'))}</textarea></label></div>
@@ -945,19 +941,23 @@ async function adminPanel() {
   const filter = inp => {
     const q = inp.value.trim().toLowerCase(), id = inp.dataset.find;
     document.querySelectorAll(`#${id} > .row`).forEach(r => r.classList.toggle('hidden',
-      !r.textContent.toLowerCase().includes(q) || (id === 'lSesi' && !!day() && r.dataset.date !== day())));
+      !r.querySelector('.flex-1').textContent.toLowerCase().includes(q) || (id === 'lSesi' && !!day() && r.dataset.date !== day())));
   };
   document.querySelectorAll('[data-find]').forEach(inp => inp.oninput = () => filter(inp));
   $('#aMonth').onchange = e => { adminMonth = e.target.value; run(null, async () => { await adminPanel(); say(''); }); };
   // Hanya posisi baris yang dipindah, sehingga nomor data pada tombol tetap cocok
-  document.querySelectorAll('[data-sort]').forEach(sel => {
-    const id = sel.dataset.sort, list = document.getElementById(id), rows = [...list.querySelectorAll(':scope > .row')];
+  document.querySelectorAll('[data-sort]').forEach(btn => {
+    const id = btn.dataset.sort, list = document.getElementById(id), rows = [...list.querySelectorAll(':scope > .row')];
     const name = r => r.querySelector('.flex-1 p').textContent.trim();
     const apply = () => {
       const dir = adminSort[id] === 'za' ? -1 : 1;
       list.append(...(adminSort[id] ? [...rows].sort((a, b) => dir * name(a).localeCompare(name(b), 'id', { sensitivity: 'base' })) : rows));
     };
-    sel.onchange = () => { adminSort[id] = sel.value; sel.parentElement.classList.toggle('on', !!sel.value); apply(); };
+    btn.onclick = () => {
+      adminSort[id] = adminSort[id] === 'az' ? 'za' : 'az';
+      btn.textContent = sortLabel(id); btn.classList.add('on'); btn.setAttribute('aria-label', 'Urutkan nama, sekarang ' + sortLabel(id));
+      apply();
+    };
     if (rows.length) apply();
   });
   day = dateFilter(d.items.map(x => x.date), () => filter($('[data-find="lSesi"]')));
