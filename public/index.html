@@ -142,11 +142,11 @@ body{background:radial-gradient(90rem 30rem at 50% -8rem,#12314a 0,transparent 7
 .dd-list button[aria-selected=true]{background:#22d3ee;color:#020617;font-weight:700}
 #dlg .linkcol button,#dlg .linkcol a{flex:none;display:flex;align-items:center}
 html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
-#top header>div{min-width:0}
-#top header>div>div:first-child{min-width:0;flex:1 1 auto}
-#top h1{font-family:'Chakra Petch',sans-serif;white-space:normal;overflow-wrap:anywhere;font-size:clamp(.82rem,3.8vw,1.5rem);line-height:1.12}
+
+
+
 .tagline{font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
-#top header button{max-width:100%;white-space:nowrap}
+
 #filters>div:first-of-type,#filters .grid{min-width:0}
 #filters .sel,#filters input{min-width:0;max-width:100%}
 #fDate{overflow:hidden;text-overflow:ellipsis}
@@ -173,10 +173,10 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #dlg.big .tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media(max-width:420px){
-#top header>div{flex-wrap:wrap;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.35rem;padding:.45rem .6rem}
-#top header>div>div:first-child{flex:initial;gap:.35rem}
-#top header img{width:2.1rem;height:2.1rem}
-#top h1{font-size:clamp(.76rem,3.6vw,.95rem)}
+
+
+
+
 .tagline{font-size:10px;line-height:1.2}
 #btnAbout,#btnLogin{padding:.4rem .45rem!important;font-size:10px!important;line-height:1.1;max-width:100%}
 #filters{padding-left:.55rem;padding-right:.55rem}
@@ -189,8 +189,8 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #dlg .row{gap:.4rem}
 }
 @media(max-width:360px){
-#top header img{width:1.9rem;height:1.9rem}
-#top h1{font-size:.74rem}
+
+
 .tagline{font-size:9px}
 #btnAbout,#btnLogin{font-size:9px!important;padding:.38rem .35rem!important}
 #dlg>div:first-child .btn{padding:.3rem .4rem!important;font-size:.7rem}
@@ -252,19 +252,48 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 .row .fit{flex:none;width:100%}
 #dlg .list>.row.hidden{display:none!important}
 .fgname{text-transform:uppercase}
+/* ---------- Beranda (landing) ---------- */
+body.landing #top,body.landing #katalog{display:none}
+body:not(.landing) #home{display:none}
+#home{padding-top:env(safe-area-inset-top)}
+.home-nav{display:flex;justify-content:flex-end;gap:.5rem;padding:.6rem 0}
+.hero{text-align:center;padding:clamp(1rem,5vw,3rem) 0 clamp(1.75rem,5vw,3.5rem);background:radial-gradient(60% 55% at 50% 38%,rgba(34,211,238,.17),transparent 70%)}
+.hero h1{margin:0}
+.hero h1 img{width:min(100%,46rem);height:auto;margin:0 auto;filter:drop-shadow(0 0 18px rgba(34,211,238,.45))}
+.hero .lead{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:clamp(1.15rem,4.4vw,1.9rem);line-height:1.25;color:#fff;margin:1.25rem auto .6rem}
+.hero .desc{max-width:36rem;margin:0 auto 1.25rem;color:#cbd5e1;line-height:1.6}
+.hero .cta{display:inline-flex;justify-content:center;min-width:14rem;min-height:2.75rem;align-items:center}
+#albums{scroll-margin-top:1rem}
+#albums>h2{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.35rem;color:#fff;border-bottom:2px solid rgba(34,211,238,.4);padding-bottom:.5rem;margin-bottom:.9rem}
+#albumGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,100%),1fr));gap:.75rem}
+.album{display:block;overflow:hidden;border-radius:.75rem;border:1px solid rgba(148,163,184,.22);background:#0a121b;text-align:left}
+.album img{display:block;width:100%;height:auto;aspect-ratio:1}
+.album span{display:block;padding:.55rem .7rem .7rem}
+.album b{display:block;color:#fff;font-family:'Chakra Petch',sans-serif;text-transform:capitalize}
+.album small{display:block;min-height:2.4em;color:#94a3b8;font-size:.75rem;line-height:1.2}
+.album:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+@media (hover:hover){.album{transition:border-color .15s,transform .15s}.album:hover{border-color:#22d3ee;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.album{transition:none}}
+#homeStatus:empty{display:none}
+.backhome{display:inline-block;color:#67e8f9;font-size:.8rem;padding:.25rem 0 .4rem}
+#fDate{text-overflow:ellipsis}
+#top .hbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.4rem;padding-bottom:.4rem}
+.hbar h1{flex:1;min-width:0;margin:0}
+.hbar h1 a{display:block;max-width:20rem}
+.hbar h1 img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 7px rgba(34,211,238,.55))}
+.hbtns{display:flex;flex-direction:column;gap:.3rem;flex-shrink:0}
+@media (min-width:768px){.hbar h1 a{max-width:22rem}.hbtns{flex-direction:row}}
 </style>
 </head>
-<body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
+<body class="landing min-h-screen pb-[env(safe-area-inset-bottom)]">
 <div id="top" class="sticky top-0 z-20 bg-[#090d16]">
 <header class="weave border-b border-cyan-400/30 pt-[env(safe-area-inset-top)]">
-  <div class="max-w-6xl mx-auto px-3 py-2 flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1.5">
-    <div class="flex items-center gap-2 min-w-0 flex-1">
-      <img src="/logo.webp?v=2" alt="Logo FOTO CIJAPATI" width="240" height="130" fetchpriority="high" class="brand shrink-0 drop-shadow-[0_0_10px_rgba(34,211,238,.8)]">
-      <div class="min-w-0"><h1 class="text-[15px] md:text-xl font-bold leading-tight text-white">FOTO CIJAPATI</h1>
-      <p class="tagline text-slate-400">Cari foto terbaikmu dari para FG !</p></div>
+  <div class="hbar max-w-6xl mx-auto px-3">
+    <h1><a href="#beranda" aria-label="FOTO CIJAPATI, kembali ke beranda"><img src="/hero.webp" alt="FOTO CIJAPATI" width="1400" height="327"></a></h1>
+    <div class="hbtns">
+      <button id="btnAbout" type="button" class="btn !px-2 !py-1.5 !text-xs" aria-haspopup="dialog">Tentang</button>
+      <button id="btnLogin" class="btn !px-2 !py-1.5 !text-xs !text-cyan-300">Login Fotografer</button>
     </div>
-    <button id="btnAbout" type="button" class="btn shrink-0 !px-2 !py-1.5 !text-xs" aria-haspopup="dialog">Tentang</button>
-    <button id="btnLogin" class="btn shrink-0 !px-2 !py-1.5 !text-xs !text-cyan-300">Login Fotografer</button>
   </div>
 </header>
   <div id="filters" class="relative max-w-6xl mx-auto px-3 py-1.5">
@@ -277,7 +306,7 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
         </div>
         <div class="filter-field">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-          <button id="fDate" type="button" class="sel" aria-label="Pilih tanggal">Pilih tanggal</button>
+          <select id="fDate" class="sel" aria-label="Pilih tanggal"><option value="">Semua tanggal</option></select>
         </div>
         <div class="filter-field">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><circle cx="10" cy="14" r="2"/></svg>
@@ -298,7 +327,18 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 </div>
 
 <main class="max-w-6xl mx-auto px-3 pt-1.5">
+  <div id="home">
+    <nav class="home-nav"><button id="hAbout" type="button" class="btn !text-xs">Tentang</button><button id="hLogin" type="button" class="btn !text-xs !text-cyan-300">Login Fotografer</button></nav>
+    <section class="hero">
+      <h1><img src="/hero.webp" alt="FOTO CIJAPATI" width="1400" height="327" fetchpriority="high"></h1>
+      <p class="lead">Cari foto terbaikmu dari para FG!</p>
+      <p class="desc">Rekap link galeri fotografer di jalur Cijapati (Bandung–Garut). Pilih album bulan kamu riding, saring tanggalnya, lalu buka galeri fotografernya. Gratis untuk rider.</p>
+      <button id="toAlbums" type="button" class="btn cta">Pilih album</button>
+    </section>
+    <section id="albums"><h2>Album fotografer Cijapati</h2><p id="homeStatus" class="text-slate-400 py-6 text-center">Memuat album…</p><div id="albumGrid"></div></section>
+  </div>
   <div id="katalog">
+  <a class="backhome" href="#beranda">‹ Semua album</a>
   <p id="status" class="text-center text-slate-400 py-8">Memuat…</p>
   <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2"></div>
   <div id="more" style="height:1px" aria-hidden="true"></div>
@@ -455,18 +495,31 @@ function open(title, html) {
 }
 
 /* ---------- Publik ---------- */
+let MONTHS = [];
 async function loadIndex(fresh) {
   try {
     const res = await fetch(CDN + '/cijapati-dir/index.json', { cache: fresh ? 'reload' : 'no-cache' });
     if (!res.ok) throw new Error();
-    const { months } = await res.json();
+    const { months } = await res.json(), keep = $('#fMonth').value;
+    MONTHS = months;
     $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
-    // Buka di bulan sekarang; bila belum ada sesinya, pakai bulan terbaru
-    const now = today().slice(0, 7);
-    if (months.includes(now)) $('#fMonth').value = now;
-    if (months.length) return loadMonth(fresh);
-    $('#status').textContent = 'Belum ada sesi. Fotografer bisa login untuk menambahkan.';
-  } catch { $('#status').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
+    renderAlbums(fresh);
+    if (!months.length) { $('#status').textContent = 'Belum ada sesi. Fotografer bisa login untuk menambahkan.'; return; }
+    if (months.includes(keep)) $('#fMonth').value = keep;
+    if (!document.body.classList.contains('landing')) return loadMonth(fresh);
+  } catch { $('#status').textContent = $('#homeStatus').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
+}
+function renderAlbums(fresh) {
+  $('#homeStatus').textContent = MONTHS.length ? '' : 'Belum ada album. Fotografer bisa login untuk menambahkan sesi.';
+  $('#albumGrid').innerHTML = MONTHS.map(m => `<a class="album" href="#album=${esc(m)}"><img src="/fc.webp" alt="" width="520" height="520" loading="lazy"><span><b>${esc(fmtMonth(m))}</b><small data-m="${esc(m)}">Buka album</small></span></a>`).join('');
+  MONTHS.forEach(async m => {
+    try {
+      const r = await fetch(`${CDN}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
+      if (!r.ok) return;
+      const list = (await r.json()).items, el = document.querySelector(`[data-m="${m}"]`);
+      if (el) el.textContent = `${new Set(list.map(x => x.name)).size} fotografer, ${new Set(list.map(x => x.date)).size} tanggal`;
+    } catch {}
+  });
 }
 async function loadMonth(fresh) {
   monthFailed = false;
@@ -482,24 +535,17 @@ async function loadMonth(fresh) {
     render();
   } catch { monthFailed = true; items = []; queue = []; $('#status').textContent = 'Data bulan ini gagal dimuat.'; }
 }
-async function showCal(view) {
-  let list = [];
-  try { const r = await fetch(`${CDN}/cijapati-dir/${view}.json`, { cache: 'no-cache' }); if (r.ok) list = (await r.json()).items; } catch {}
-  calendar($('#cal'), { view, selected: date, marks: new Set(list.map(x => x.date)), all: true, onNav: showCal, onPick: d => pickDate(d, view) });
-  $('#cal').classList.remove('hidden');
-}
-async function pickDate(d, view) {
-  $('#cal').classList.add('hidden');
-  const m = d ? d.slice(0, 7) : view, sel = $('#fMonth');
-  if (m && m !== sel.value) {
-    if (![...sel.options].some(o => o.value === m)) sel.add(new Option(fmtMonth(m), m));
-    sel.value = m; await loadMonth();
-  }
-  date = d; shown = STEP; render();
+// Dropdown tanggal hanya berisi tanggal yang ada datanya (mengikuti lokasi terpilih)
+function fillDates() {
+  const spot = $('#fSpot').value, count = {};
+  items.forEach(x => { if (!spot || x.spot === spot) count[x.date] = (count[x.date] || 0) + 1; });
+  if (date && !count[date]) date = '';
+  $('#fDate').innerHTML = `<option value="">Semua tanggal</option>` + Object.keys(count).sort().reverse()
+    .map(d => `<option value="${esc(d)}">${esc(fmtDate(d))} (${count[d]})</option>`).join('');
+  $('#fDate').value = date;
 }
 function render() {
-  const mon = $('#fMonth').value;
-  $('#fDate').textContent = date ? dmy(date) : !mon || mon === today().slice(0, 7) ? (compact.matches ? 'Tanggal' : 'Pilih tanggal') : wide.matches ? fmtMonth(mon) : new Date(mon + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+  fillDates();
   const q = $('#fQ').value.trim().toLowerCase(), spot = $('#fSpot').value;
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
     .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
@@ -572,11 +618,7 @@ async function loadSpots(fresh) {
     if (r.ok) SPOTS = (await r.json()).spots;
   } catch {}
 }
-$('#fDate').onclick = () => $('#cal').classList.contains('hidden') ? showCal(date ? date.slice(0, 7) : $('#fMonth').value || today().slice(0, 7)) : $('#cal').classList.add('hidden');
-
-// Kalender filter tertutup lewat ketuk area luar atau tombol Esc
-document.addEventListener('click', e => { if (!$('#cal').contains(e.target) && e.target !== $('#fDate')) $('#cal').classList.add('hidden'); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#cal').classList.add('hidden'); });
+$('#fDate').onchange = () => { date = $('#fDate').value; shown = STEP; render(); };
 
 /* ---------- Tentang ---------- */
 let toastTimer;
@@ -594,7 +636,7 @@ about.onclick = e => {
   const r = about.getBoundingClientRect();
   if (e.target === about && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) about.close();
 }; // ketuk area luar untuk menutup
-about.onclose = () => { document.body.append($('#toast')); history.replaceState(null, '', location.pathname + location.search); };
+about.onclose = () => { document.body.append($('#toast')); if (location.hash === '#tentang') history.replaceState(null, '', location.pathname + location.search); };
 
 let supports = [];
 async function loadAbout(fresh) {
@@ -1093,10 +1135,33 @@ if (/^\/admin\/?$/.test(location.pathname)) {
     else { dashboard(); say('Panel admin hanya dapat diakses owner bearmotoshoot.'); }
   } else auth(); // login yang sama dengan akun fotografer
 }
+/* ---------- Beranda & album (alamat #album=YYYY-MM, tombol Kembali tetap jalan) ---------- */
+$('#hAbout').onclick = showAbout;
+$('#hLogin').onclick = () => $('#btnLogin').click();
+const syncLogin = () => { $('#hLogin').textContent = $('#btnLogin').textContent; };
+new MutationObserver(syncLogin).observe($('#btnLogin'), { childList: true });
+syncLogin();
+$('#toAlbums').onclick = () => $('#albums').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+async function route() {
+  if (location.hash === '#tentang') return showAbout();
+  const m = location.hash.match(/^#album=(\d{4}-\d{2})$/)?.[1];
+  document.body.classList.toggle('landing', !m);
+  scrollTo(0, 0);
+  if (!m) return;
+  const sel = $('#fMonth');
+  if (![...sel.options].some(o => o.value === m)) sel.add(new Option(fmtMonth(m), m));
+  sel.value = m; shown = STEP; $('#fQ').value = ''; $('#fSpot').value = '';
+  await loadMonth();
+}
+addEventListener('hashchange', route);
 (async () => {
   const p = new URLSearchParams(location.search), tgl = p.get('tgl'), spot = p.get('spot');
   await loadIndex();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(tgl)) await pickDate(tgl);
+  // Tautan lama ?tgl=... langsung membuka albumnya
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(tgl);
+  if (valid && !location.hash) history.replaceState(null, '', location.search + '#album=' + tgl.slice(0, 7));
+  await route();
+  if (valid) { date = tgl; render(); }
   if (spot && [...$('#fSpot').options].some(o => o.value === spot)) { $('#fSpot').value = spot; render(); }
 })();
 </script>
