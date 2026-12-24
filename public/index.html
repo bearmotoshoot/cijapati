@@ -516,6 +516,37 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
 .date-list button[aria-selected="true"]{background:var(--primary);color:var(--primary-fg);font-weight:700}
 .date-list .ico{width:.875rem;height:.875rem;visibility:hidden}
 .date-list [aria-selected="true"] .ico{visibility:visible}
+/* Landing: halaman bisa digulir, filter tanggal, daftar fotografer */
+.home,.home:not([hidden]){display:flex;flex-direction:column;height:auto;min-height:0;overflow:visible}
+.home .hero-plate{flex:none}
+.home .hero-actions{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6rem}
+.home .hero-free{display:inline-flex;justify-content:center}
+.home-date{display:flex;width:100%;flex-direction:column;align-items:center;gap:.35rem;font-size:.8rem;color:var(--muted)}
+.home-date[hidden]{display:none}
+.fg-link{height:2.5rem;padding:0 1.25rem;border-radius:999px;font-size:.8rem}
+.home-date select{width:100%;max-width:22rem;height:2.75rem;text-align:center;text-align-last:center;cursor:pointer}
+.home-date option{background:#0c1626;color:#e9f1f9}
+.fg-list{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:0;padding:0;list-style:none}
+@media(min-width:640px){.fg-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.fg-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fg-list a{display:flex;align-items:center;gap:.75rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.75rem;background:rgba(6,11,20,.55)}
+.fg-list a:hover,.fg-list a:focus-visible{border-color:var(--primary)}
+.fg-list img{width:2.75rem;height:2.75rem;flex:none;border-radius:.5rem;object-fit:cover}
+.fg-list span{min-width:0}
+.fg-list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.fg-list small{font-size:.72rem;color:var(--muted)}
+/* Susunan aksi beranda: satu lebar, dua baris */
+.home .hero-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:27rem;margin-inline:auto;gap:.5rem}
+.home .hero-actions>.hero-cta,.home .hero-actions>.hero-free{grid-column:1/-1}
+.home .hero-actions>.hero-cta{width:100%;height:3rem;justify-content:center;font-size:.9rem}
+.home .home-date{margin:0;min-width:0}
+.home .home-date[hidden]{display:none}
+.home .home-date[hidden]+.fg-link{grid-column:1/-1}
+.home .home-date select,.home .fg-link{width:100%;max-width:none;height:2.75rem;margin:0;padding:0 .6rem;justify-content:center;border:1px solid rgba(34,211,238,.3);border-radius:.8rem;background-color:rgba(6,11,20,.75);font-size:.8rem;font-weight:600;color:#e9f1f9}
+.home .fg-link:hover,.home .home-date select:hover{border-color:var(--primary)}
+.home .hero-free{margin-top:.15rem}
+.home .hero-stats{margin-inline:auto;margin-top:.875rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <style>
 :is(#dlg,#zoom,#oToast) *,:is(#dlg,#zoom,#oToast) :after,:is(#dlg,#zoom,#oToast) :before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
@@ -1311,7 +1342,7 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
 
     <p class="hero-lead">Momen riding-mu, <b>tersimpan di sini.</b></p>
 
-    <p class="hero-desc">Temukan Foto terbaikmu di Cijapati, Pilih album, lalu buka Galeri Fotografernya.</p>
+    <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih album, lalu buka galeri fotografernya.</p>
 
     <div class="hero-actions">
       <a href="#semua-album" id="latestCta" class="btn btn-primary hero-cta">
@@ -1319,6 +1350,11 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
         Jelajahi album terbaru
         <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
       </a>
+      <div class="home-date" id="homeDateBox" hidden>
+        <label for="homeDate" class="vh">Cari tanggal sesi</label>
+        <select id="homeDate" class="field"></select>
+      </div>
+      <a href="#fotografer" class="btn btn-quiet fg-link">List fotografer</a>
       <span class="hero-free">
         <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
         Gratis untuk semua rider
@@ -1339,6 +1375,13 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
     <div id="albumsBody"><div class="state-box">Memuat album…</div></div>
     <noscript><div class="state-box" style="margin-top:.5rem">Aktifkan JavaScript untuk memuat album terbaru.</div></noscript>
   </section>
+</main>
+
+<main id="view-fg" class="shell page" hidden>
+  <div class="top-row"><a class="back-chip" href="#/"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg> Beranda</a></div>
+  <div class="page-head"><div class="page-title"><h1>List fotografer</h1></div></div>
+  <div class="state-box" id="fgState">Memuat fotografer…</div>
+  <ul class="fg-list" id="fgList"></ul>
 </main>
 
 <main id="view-albums" class="shell page" hidden>
@@ -1617,6 +1660,8 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
   let albumToken = 0;
   let pendingDate = '';
   let pendingSpot = '';
+  let pendingQuery = '';
+  let allItems = [];
 
   /* ---------- Data ---------- */
   async function fetchJson(url) {
@@ -1680,6 +1725,7 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
         summaries = months.map((m) => Object.assign(
           summarize(m, ((SNAP.items && SNAP.items[m]) || []).map(normalizeItem).filter(Boolean)),
           SNAP.summaries && SNAP.summaries[m]));
+        allItems = months.flatMap((m) => ((SNAP.items && SNAP.items[m]) || []).map(normalizeItem).filter(Boolean));
         homeStatus = 'ready';
       } else {
         months = null;
@@ -1688,7 +1734,9 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
       }
     } else {
       months = live;
-      summaries = await Promise.all(months.map(async (m) => summarize(m, (await getMonthItems(m)) || [])));
+      const lists = await Promise.all(months.map(async (m) => (await getMonthItems(m)) || []));
+      summaries = months.map((m, i) => summarize(m, lists[i]));
+      allItems = lists.flat();
       homeStatus = 'ready';
     }
     renderHome();
@@ -1749,8 +1797,30 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
     </div>`;
   }
 
+  function renderHomeExtras() {
+    const items = homeStatus === 'ready' ? allItems : [];
+    const counts = new Map();
+    const people = new Map();
+    for (const item of items) {
+      counts.set(item.date, (counts.get(item.date) || 0) + 1);
+      const key = item.name.toLowerCase();
+      const fg = people.get(key) || { name: item.name, sessions: 0, latest: '', cover: '' };
+      fg.sessions += 1;
+      if (item.date > fg.latest) { fg.latest = item.date; fg.cover = item.cover; }
+      people.set(key, fg);
+    }
+    $('#homeDateBox').hidden = !counts.size;
+    $('#homeDate').innerHTML = '<option value="">Cari tanggal sesi</option>' + Array.from(counts.keys()).sort().reverse()
+      .map((d) => `<option value="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)} sesi)</option>`).join('');
+    $('#fgState').hidden = people.size > 0;
+    $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
+    $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
+      .map((fg) => `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(coverUrl(fg.cover))}" alt="" loading="lazy" width="44" height="44"><span><b>${esc(fg.name)}</b><small>${fg.sessions} sesi, terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`).join('');
+  }
+
   function renderHome() {
     renderStats();
+    renderHomeExtras();
     const latest = homeStatus === 'ready' ? latestSummary() : null;
     $('#latestCta').setAttribute('href', latest ? `#album=${latest.latest}` : '#semua-album');
     $('#moreAlbums').hidden = true;
@@ -1806,7 +1876,6 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
   function fitScreens() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      shrinkToFit($('#view-home'), [$('#view-home .hero-plate'), $('#albums')]);
       if ($('#aboutDialog').open) shrinkToFit($('.about-body'), [$('.about-grid')]);
     });
   }
@@ -1942,7 +2011,7 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
   }
 
   /* ---------- Routing ---------- */
-  const VIEWS = { home: $('#view-home'), albums: $('#view-albums'), album: $('#view-album') };
+  const VIEWS = { fg: $('#view-fg'), home: $('#view-home'), albums: $('#view-albums'), album: $('#view-album') };
   function showMain(view) {
     Object.keys(VIEWS).forEach((key) => { VIEWS[key].hidden = key !== view; });
     document.documentElement.classList.toggle('is-home', view === 'home');
@@ -1982,12 +2051,13 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
     state.items = [];
     state.date = '';
     state.spot = '';
-    state.query = '';
+    state.query = pendingQuery;
+    pendingQuery = '';
     showMain('album');
     document.title = `Album ${formatMonth(month)} | FOTO CIJAPATI`;
     $('#albumTitle').textContent = formatMonth(month);
     $('#albumMeta').innerHTML = '';
-    $('#fQuery').value = '';
+    $('#fQuery').value = state.query;
     renderMonthNav();
     renderCatalog();
     scrollTo(0, 0);
@@ -2017,6 +2087,14 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
     if (match && isValidMonth(match[1])) {
       if (match[2]) pendingDate = match[1] + match[2];
       openAlbum(match[1]);
+      return;
+    }
+    if (hash === '#fotografer') {
+      albumToken++;
+      state.view = 'fg';
+      showMain('fg');
+      document.title = 'List fotografer | FOTO CIJAPATI';
+      scrollTo(0, 0);
       return;
     }
     if (hash === '#semua-album') { openAllAlbums(); return; }
@@ -2246,6 +2324,15 @@ html.is-home,html.is-home body{overflow:hidden;overscroll-behavior:none;height:1
 
   function wireEvents() {
     addEventListener('hashchange', route);
+    $('#homeDate').addEventListener('change', (event) => {
+      const date = event.target.value;
+      event.target.value = '';
+      if (date) location.hash = `album=${date}`;
+    });
+    $('#fgList').addEventListener('click', (event) => {
+      const link = event.target.closest('[data-fg]');
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) pendingQuery = link.dataset.fg;
+    });
     wireDates();
     $('#fSpot').addEventListener('change', (event) => { state.spot = event.target.value; renderCatalog(); });
     $('#fQuery').addEventListener('input', (event) => { state.query = event.target.value; renderCatalog(); });
