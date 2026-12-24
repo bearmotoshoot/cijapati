@@ -17,7 +17,7 @@ const CORS = {
 const ORIGINS = ['https://fotocijapati.my.id', 'https://www.fotocijapati.my.id', 'https://fotocijapati.pages.dev'];
 const SESSION = 6 * 36e5; // semua sesi, termasuk owner/admin, maksimal 6 jam sejak login
 const OWNER_USERNAME = 'bearmotoshoot'; // satu-satunya akun yang boleh mengakses panel admin
-const MINPW = 8; // hanya berlaku untuk password baru; akun lama tetap bisa login
+const MINPW = 6; // hanya berlaku untuk password baru; akun lama tetap bisa login
 const CACHE_HOST = 'https://fotocijapati.my.id'; // satu kunci cache untuk domain dengan dan tanpa www
 const KEEP = 12, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
 const PUB = 'public, max-age=300, s-maxage=300'; // 5 menit: hapus cache hanya berlaku di data center setempat
@@ -417,8 +417,9 @@ async function api(req, env, ctx, path) {
   if (path === 'register' && method === 'POST') {
     const b = await body();
     const username = String(b.username || '').trim().toLowerCase();
+    if (/\s/.test(username)) throw new Fail('Username tidak boleh pakai spasi');
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
-    if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 8 karakter');
+    if (String(b.password || '').length < MINPW) throw new Fail(`Password minimal ${MINPW} karakter`);
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(env, String(b.password), salt), pending: true, created: Date.now() };
     await mutate(env, ctx, req, USERS, { users: [] }, d => {
@@ -478,7 +479,7 @@ async function api(req, env, ctx, path) {
     if (path === 'admin/config') {
       return json({ ok: true, ...await saveConfig(env, req, b) });
     } else if (path === 'admin/reset') {
-      if (String(b.password || '').length < MINPW) throw new Fail('Password minimal 8 karakter');
+      if (String(b.password || '').length < MINPW) throw new Fail(`Password minimal ${MINPW} karakter`);
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
         const x = d.users.find(x => x.username === b.username);
         if (!x) throw new Fail('Akun tidak ditemukan', 404);
@@ -514,7 +515,7 @@ async function api(req, env, ctx, path) {
   if (path === 'me/logo' && method === 'POST') return saveLogo(env, ctx, req, username);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
-    if (b.password && String(b.password).length < MINPW) throw new Fail('Password minimal 8 karakter');
+    if (b.password && String(b.password).length < MINPW) throw new Fail(`Password minimal ${MINPW} karakter`);
     const u = await mutate(env, ctx, req, USERS, { users: [] }, async d => {
       const x = d.users.find(x => x.username === username);
       if (!x) throw new Fail('Akun tidak ditemukan', 401);
