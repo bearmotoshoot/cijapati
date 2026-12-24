@@ -238,8 +238,10 @@ async function dropMonth(env, ctx, req, month) {
 }
 
 async function saveSession(env, ctx, req, username, id) {
-  if (+req.headers.get('Content-Length') > 300000) throw new Fail('Unggahan terlalu besar', 413);
-  const f = await req.formData();
+  // Ukur isi sebenarnya: Content-Length bisa tidak ada (chunked)
+  const raw = await req.arrayBuffer();
+  if (raw.byteLength > 300000) throw new Fail('Unggahan terlalu besar', 413);
+  const f = await new Response(raw, { headers: { 'Content-Type': req.headers.get('Content-Type') || '' } }).formData();
   const date = String(f.get('date'));
   if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) || new Date(date + 'T00:00Z').toISOString().slice(0, 10) !== date) throw new Fail('Tanggal tidak valid');
   const start = String(f.get('start')), end = String(f.get('end'));
@@ -259,6 +261,7 @@ async function saveSession(env, ctx, req, username, id) {
   const month = date.slice(0, 7), oldMonth = String(f.get('month') || '');
   let old = null;
   if (id) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(oldMonth)) throw new Fail('Bulan tidak valid');
     old = (await read(env, monthFile(oldMonth), { items: [] })).items.find(x => x.id === id && x.owner === username);
     if (!old) throw new Fail('Sesi tidak ditemukan', 404);
   }

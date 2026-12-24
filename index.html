@@ -325,7 +325,7 @@ const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www
 const img = (k, cls) => `<img src="${esc(API + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 const OWNER_USERNAME = 'bearmotoshoot';
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null');
-let myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, mine = [], editing;
+let mySort = 'new', monthFailed = false, myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, mine = [], editing;
 let sessionWarnTimer, sessionEndTimer;
 const isOwner = () => String(me?.username || '').toLowerCase() === OWNER_USERNAME;
 function tokenClaims(value = token) {
@@ -393,7 +393,9 @@ function open(title, html) {
 /* ---------- Publik ---------- */
 async function loadIndex(fresh) {
   try {
-    const { months } = await (await fetch(API + '/cijapati-dir/index.json', fresh ? { cache: 'reload' } : {})).json();
+    const res = await fetch(API + '/cijapati-dir/index.json', fresh ? { cache: 'reload' } : {});
+    if (!res.ok) throw new Error();
+    const { months } = await res.json();
     $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
     // Buka di bulan sekarang; bila belum ada sesinya, pakai bulan terbaru
     const now = today().slice(0, 7);
@@ -403,16 +405,18 @@ async function loadIndex(fresh) {
   } catch { $('#status').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
 }
 async function loadMonth(fresh) {
+  monthFailed = false;
   $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; $('#pager').classList.add('hidden');
   try {
     const m = $('#fMonth').value, r = await fetch(`${API}/cijapati-dir/${m}.json`, fresh ? { cache: 'reload' } : {});
+    if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
     items = r.ok ? (await r.json()).items : [];
     date = '';
     const spot = $('#fSpot').value, spots = [...new Set(items.map(x => x.spot))].sort();
     $('#fSpot').innerHTML = `<option value="">Cijapati</option>` + spots.map(s => `<option>${esc(s)}</option>`).join('');
     if (spots.includes(spot)) $('#fSpot').value = spot;
     render();
-  } catch { $('#status').textContent = 'Data bulan ini gagal dimuat.'; }
+  } catch { monthFailed = true; items = []; queue = []; $('#status').textContent = 'Data bulan ini gagal dimuat.'; }
 }
 async function showCal(view) {
   let list = [];
@@ -435,7 +439,7 @@ function render() {
   const q = $('#fQ').value.trim().toLowerCase(), spot = $('#fSpot').value;
   const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
     .sort((a, b) => b.pinned - a.pinned || SORTS[$('#fSort').value](a, b));
-  $('#status').textContent = list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
+  $('#status').textContent = monthFailed ? 'Data bulan ini gagal dimuat.' : list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
   queue = list; showPage();
 }
 function card(x) {
@@ -699,11 +703,12 @@ function dashboard(tab = 'sesi') {
     if (!$('#mine')) return;
     $('#mMonth').innerHTML = monthOptions(res);
     dropdown($('#mMonth'));
+    $('#mSort').value = mySort;
     dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
     day = dateFilter(mine.map(x => x.date), () => { if (day()) $('#pickDay').textContent = dmy(day()); else $('#pickDay').textContent = 'Cari tanggal'; list(); });
     $('#pickDay').textContent = 'Cari tanggal';
     $('#mMonth').onchange = () => { myMonth = $('#mMonth').value; dashboard(); };
-    $('#mSort').onchange = list; list();
+    $('#mSort').onchange = () => { mySort = $('#mSort').value; list(); }; list();
     $('#mine').onclick = e => {
       const { edit, del, copy } = e.target.dataset;
       if (copy) copyText(copy);
