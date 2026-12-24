@@ -209,6 +209,21 @@ html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 #fa>.cta{max-width:76%;min-width:7.5rem}
 #fp>.cta,#fs2>.cta{max-width:82%}
 }
+/* Header panel menempel saat digulir */
+#dBody .phead{position:sticky;top:0;z-index:8;background:#0f172a;margin-top:0;padding:.4rem 0 .25rem}
+#dBody .phead .tabs{margin-bottom:0}
+/* Panel admin ringkas (HP & PC) */
+#dlg.big{width:min(36rem,calc(100vw - 1.25rem));font-size:.8125rem}
+#dlg.big:not(:has(#fa)){height:min(74dvh,34rem)}
+#dlg.big>div:first-child{flex-basis:2.75rem;height:2.75rem;min-height:2.75rem;margin-bottom:0}
+#dlg.big #dTitle{font-size:.9rem}
+#dlg.big .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:.2rem}
+#dlg.big .tabs .tab{min-height:1.9rem;padding:.2rem .1rem;font-size:.68rem}
+#dlg.big .text-sm{font-size:.8125rem}
+#dlg.big .list{gap:.3rem}
+#dlg.big .row{padding:.35rem .5rem;gap:.3rem}
+#dlg.big .btn,#dlg.big .row .btn{min-height:1.9rem;padding:.2rem .5rem;font-size:.72rem}
+#dlg.big .sel{height:2rem;font-size:.75rem}
 </style>
 </head>
 <body class="min-h-screen pb-[env(safe-area-inset-bottom)]">
@@ -687,7 +702,7 @@ function logoForm() {
 const FG_TABS = [['sesi', 'Sesi saya'], ['tambah', 'Tambah sesi'], ['profil', 'Profil'], ['sandi', 'Password']];
 function dashboard(tab = 'sesi') {
   const save = label => `<button class="btn cta w-full">${label}</button>`;
-  open('Halo, ' + me.name, `${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `
+  open('Halo, ' + me.name, `<div class="phead">${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `</div>
     <div data-panel="sesi" class="space-y-2">
       <div class="fgbar"><select id="mMonth" aria-label="Bulan"></select>${dateBar}<select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="pickCal" class="hidden glass p-2"></div>
@@ -863,7 +878,7 @@ async function adminPanel() {
   const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="break-words">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
-  open('Panel Admin · Bear Motoshoot', `<div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs text-slate-400 min-w-0">Mode owner · satu sesi dengan dashboard fotografer</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div><div class="flex gap-1.5 mb-2">${[['Akun fotografer', users.length], ['Total sesi', d.totalSessions ?? '–']].map(([label, n]) => `<div class="glass p-2 flex-1 min-w-0"><p class="text-xs text-slate-400">${label}</p><p class="text-cyan-300" style="font-size:1.5rem;font-weight:700;line-height:1.2">${n}</p></div>`).join('')}</div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `
+  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['lokasi', 'Lokasi'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2">${find('lAkun', 'Cari akun')}<div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset password</button><button class="btn sm" data-pin="${i}">${u.pinned ? 'Lepas pin' : 'Pin'}</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus akun</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="break-words underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
