@@ -175,6 +175,7 @@
   </div>
 
   <div class="filter-bar" role="search" aria-label="Filter sesi">
+    <div id="dateTabs" class="date-tabs" role="group" aria-label="Pilih tanggal sesi"></div>
     <div class="filters">
       <label class="field-wrap spot-field" id="spotField" hidden>
         <span class="sr-only">Filter lokasi</span>
@@ -647,7 +648,7 @@
       counts.set(item.date, (counts.get(item.date) || 0) + 1);
     }
     const dateOptions = Array.from(counts.keys()).sort().reverse();
-    const activeDate = counts.has(date) ? date : '';
+    const activeDate = date === '' ? '' : counts.has(date) ? date : (dateOptions[0] || '');
     const term = query.trim().toLowerCase();
     const filtered = items
       .filter((item) => (!activeDate || item.date === activeDate) && (!activeSpot || item.spot === activeSpot) && (!term || item.name.toLowerCase().includes(term)))
@@ -658,7 +659,7 @@
   function sessionCardHtml(item) {
     const galleryUrl = safeUrl(item.link);
     const igUrl = item.ig ? instagramHref(item.ig) : '';
-    const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} di ${item.spot} dari Foto Cijapati.`);
+    const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} dari Foto Cijapati.`);
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
     return `<article class="session-card"${item.pinned ? ' data-featured="true"' : ''}>
@@ -674,11 +675,11 @@
           <div class="card-meta">
             <span class="chip-date">${icon('calendar')}${esc(dayLabel(item.date))}</span>
             ${timeLabel ? `<span class="card-time">${icon('clock')}${esc(timeLabel)}</span>` : ''}
-            <span class="card-spot">${icon('pin')}${esc(item.spot)}</span>
+            ${new Set(state.items.map((i) => i.spot)).size > 1 ? `<span class="card-spot">${icon('pin')}${esc(item.spot)}</span>` : ''}
           </div>
         </div>
         <div class="card-actions">
-          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}" target="_blank" rel="noopener noreferrer">${icon('gallery')}Lihat galeri${icon('arrow-right')}</a>
+          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}" target="_blank" rel="noopener noreferrer">${icon('gallery')}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
           ${waUrl ? `<a class="icon-btn card-icon wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
           ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
         </div>
@@ -697,7 +698,11 @@
       dateSelect.dataset.sig = dateSig;
     }
     dateSelect.value = derived.activeDate;
-    $('#dateField').hidden = !derived.dateOptions.length;
+    $('#dateField').hidden = true;
+    const tab = (value, label, count, isNew) => `<button type="button" data-tab="${esc(value)}" aria-pressed="${value === derived.activeDate}">${esc(label)}<small>${count}</small>${isNew ? '<em>Baru</em>' : ''}</button>`;
+    $('#dateTabs').innerHTML = derived.dateOptions.length
+      ? derived.dateOptions.map((d, i) => tab(d, dayLabel(d), derived.counts.get(d), i === 0)).join('') + tab('', 'Semua', Array.from(derived.counts.values()).reduce((a, b) => a + b, 0))
+      : '';
     $('#dateBtn').textContent = dateSelect.options[dateSelect.selectedIndex].text;
     $('#dateBtn').setAttribute('aria-label', `Pilih tanggal: ${$('#dateBtn').textContent}`);
     $('#dateList').innerHTML = Array.from(dateSelect.options, (o) =>
@@ -721,7 +726,7 @@
     $('#sortList').innerHTML = SORTS.map((o) =>
       `<button type="button" role="option" data-sort-value="${o.value}" aria-selected="${o === sort}">${o.label}${icon('check')}</button>`).join('');
 
-    const hasFilters = Boolean(derived.activeDate || derived.activeSpot || state.query.trim());
+    const hasFilters = Boolean(derived.activeDate !== (derived.dateOptions[0] || '') || derived.activeSpot || state.query.trim());
     $('#filterSummary').hidden = !hasFilters;
     $('#resultCount').innerHTML = `Menampilkan <b>${derived.filtered.length}</b> dari ${state.items.length} sesi`;
 
@@ -751,7 +756,7 @@
       area.innerHTML = `<div class="state-box dashed"><p class="state-title">Tidak ada sesi yang cocok</p><p class="state-sub">Coba ubah tanggal, lokasi, atau nama fotografer yang kamu cari.</p><button type="button" class="btn btn-quiet" data-reset>${icon('rotate')}Reset filter</button></div>`;
       return;
     }
-    area.innerHTML = `<div class="session-grid">${derived.filtered.map(sessionCardHtml).join('')}</div>`;
+    area.innerHTML = `<div class="session-grid${derived.activeDate ? ' one-date' : ''}">${derived.filtered.map(sessionCardHtml).join('')}</div>`;
   }
 
   /* ---------- Routing ---------- */
@@ -793,7 +798,7 @@
     state.month = month;
     state.status = 'loading';
     state.items = [];
-    state.date = '';
+    state.date = null;
     state.spot = '';
     state.query = pendingQuery;
     pendingQuery = '';
@@ -1029,7 +1034,7 @@
 
   /* ---------- Events ---------- */
   function resetFilters() {
-    state.date = '';
+    state.date = null;
     state.spot = '';
     state.query = '';
     $('#fQuery').value = '';
@@ -1044,6 +1049,13 @@
 
   function wireDates() {
     const field = $('#dateField');
+    $('#dateTabs').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-tab]');
+      if (!button) return;
+      state.date = button.dataset.tab;
+      renderCatalog();
+      $(`#dateTabs [data-tab="${state.date}"]`)?.focus({ preventScroll: true });
+    });
     $('#dateBtn').addEventListener('click', () => toggleDates($('#dateList').hidden));
     $('#dateList').addEventListener('click', (event) => {
       const option = event.target.closest('[data-date]');
@@ -1453,7 +1465,7 @@ function render() {
   queue = list; showList();
 }
 function card(x) {
-    const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} di ${x.spot} dari Foto Cijapati.`;
+    const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} dari Foto Cijapati.`;
     const chat = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg>';
     const cam = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
     const day = new Date(x.date + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1466,7 +1478,6 @@ function card(x) {
           <h2 class="fit fgname font-semibold text-white">${esc(x.name)}</h2>
           <div class="card-meta">
             <span class="date"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(day)}</span>
-            <span class="card-location"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(x.spot)}</span>
           </div>
           <p class="card-time"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Jam sesi</span><b>${esc(x.start)}–${esc(x.end)}</b></p>
         </div>
@@ -1712,7 +1723,7 @@ function dashboard(tab = 'sesi') {
     const dir = $('#mSort').value === 'old' ? -1 : 1;
     mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
     $('#mine').innerHTML = mine.map((x, i) => (day() && x.date !== day()) ? '' : `<div class="row">${img(x.cover, 'w-9 h-9 rounded')}
-      <div class="flex-1 min-w-0 leading-tight"><p class="text-xs font-semibold">${esc(fmtDate(x.date))}</p><p class="truncate text-xs text-slate-400">${esc(x.spot)}</p><p class="text-xs text-slate-400">${esc(x.start)}–${esc(x.end)}</p></div>
+      <div class="flex-1 min-w-0 leading-tight"><p class="text-xs font-semibold">${esc(fmtDate(x.date))}</p><p class="text-xs text-slate-400">${esc(x.start)}–${esc(x.end)}</p></div>
       <button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('')
       || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi di bulan ini. Pilih bulan lain atau tekan "Tambah sesi".'}</p>`;
   };
@@ -1734,7 +1745,7 @@ function dashboard(tab = 'sesi') {
       const { edit, del, copy } = e.target.dataset;
       if (copy) copyText(copy);
       if (edit) sessionForm(mine[edit]);
-      if (del && confirm(`Hapus sesi ${fmtDate(mine[del].date)} di ${mine[del].spot}?`)) run(e.target, async () => {
+      if (del && confirm(`Hapus sesi ${fmtDate(mine[del].date)}?`)) run(e.target, async () => {
         await call(`sessions/${mine[del].id}?month=${mine[del].month}`, 'DELETE'); dashboard(); loadIndex(true);
       });
     };
@@ -1781,7 +1792,7 @@ async function sessionForm(x) {
     run(button, async () => {
       const norm = u => String(u || '').trim().replace(/\/+$/, '');
       const twin = (await call('sessions')).items.find(y => y.id !== editing?.id && norm(y.link) === norm(fd.get('link')));
-      if (twin && !confirm(`Link ini sudah dipakai di sesi ${fmtDate(twin.date)} (${twin.spot}). Tetap simpan?`)) return say('');
+      if (twin && !confirm(`Link ini sudah dipakai di sesi ${fmtDate(twin.date)}. Tetap simpan?`)) return say('');
       await call(editing ? 'sessions/' + editing.id : 'sessions', editing ? 'PUT' : 'POST', fd);
       try { localStorage.setItem('cjLast:' + me.username, JSON.stringify({ spot: fd.get('spot'), start: fd.get('start'), end: fd.get('end') })); } catch {}
       myMonth = fd.get('date').slice(0, 7); dashboard(); loadIndex(true);
@@ -2015,7 +2026,7 @@ async function adminPanel() {
       if (password) act(e.target, 'admin/reset', { username: users[reset].username, password });
     }
     if (pin) act(e.target, 'admin/pin', { username: users[pin].username, pinned: !users[pin].pinned });
-    if (rm && confirm(`Hapus sesi ${d.items[rm].name}, ${fmtDate(d.items[rm].date)} di ${d.items[rm].spot}?`)) act(e.target, 'admin/delete', d.items[rm]);
+    if (rm && confirm(`Hapus sesi ${d.items[rm].name}, ${fmtDate(d.items[rm].date)}?`)) act(e.target, 'admin/delete', d.items[rm]);
   };
 }
 
