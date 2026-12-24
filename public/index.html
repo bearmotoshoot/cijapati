@@ -28,7 +28,62 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css"></head>
+<link rel="stylesheet" href="/styles.css">
+<style id="cijapati-racing-header">
+/* Foto Cijapati — Racing Speed cyan header only.
+   Header geometry, logo, navigation, labels and behavior stay unchanged. */
+.site-header{
+  position:sticky;
+  isolation:isolate;
+  overflow:hidden;
+  border-bottom:1px solid rgba(34,211,238,.48);
+  background-color:#050d18;
+  background-image:
+    radial-gradient(ellipse 24rem 8rem at 72% 50%,rgba(0,174,255,.20),transparent 72%),
+    linear-gradient(112deg,transparent 0 37%,rgba(0,174,255,.13) 39%,transparent 43% 74%,rgba(34,211,238,.10) 76%,transparent 80%),
+    repeating-linear-gradient(122deg,rgba(95,190,225,.045) 0 2px,transparent 2px 7px),
+    linear-gradient(105deg,#07101d 0%,#0a1a2b 48%,#06111f 100%);
+}
+.site-header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.88;
+  background:
+    radial-gradient(circle at 77% 50%,transparent 0 1.15rem,rgba(34,211,238,.26) 1.2rem,transparent 1.28rem,transparent 1.55rem,rgba(34,211,238,.13) 1.62rem,transparent 1.7rem,transparent 2.1rem,rgba(34,211,238,.09) 2.18rem,transparent 2.28rem),
+    linear-gradient(105deg,transparent 0 52%,rgba(0,174,255,.18) 58%,transparent 63%),
+    repeating-linear-gradient(18deg,transparent 0 19px,rgba(34,211,238,.055) 20px,transparent 22px 39px);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 100%);
+}
+.site-header::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.9) 22%,rgba(34,211,238,.22) 72%,transparent);
+  box-shadow:0 0 12px rgba(34,211,238,.32);
+}
+.site-header .header-in{position:relative;z-index:1}
+.site-header .header-btn{
+  border-color:rgba(34,211,238,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+@media(hover:hover){
+  .site-header .header-btn:hover{
+    border-color:rgba(34,211,238,.72);
+    box-shadow:0 0 14px rgba(34,211,238,.16),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .header-btn{transition:none}
+}
+</style>
+
+</head>
 <body>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
