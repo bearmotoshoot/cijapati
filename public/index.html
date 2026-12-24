@@ -558,7 +558,7 @@
     $('#fgState').hidden = people.size > 0;
     $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
     $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
-      .map((fg) => `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(coverUrl(fg.cover))}" alt="" loading="lazy" width="44" height="44"><span><b>${esc(fg.name)}</b><small>${fg.sessions} sesi, terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`).join('');
+      .map((fg) => { const cover = coverUrl(fg.cover); return `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} sesi</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`; }).join('');
   }
 
   function renderHome() {
