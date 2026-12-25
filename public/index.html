@@ -112,19 +112,49 @@
 }
 
 
-/* Layout khusus tab Profil fotografer */
+/* Layout khusus tab Profil fotografer: logo span dua baris, tombol sejajar Instagram */
 .fg-profile-form{display:grid;gap:1rem}
-.fg-profile-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:1.1rem;align-items:start}
-.fg-profile-logo,.fg-profile-fields{min-width:0}
-.fg-profile-fields{display:grid;gap:.8rem;align-content:start}
-.fg-profile-preview{display:block;width:100%;max-width:250px;aspect-ratio:1/1;object-fit:contain;border:1px solid rgba(125,211,252,.35);border-radius:.75rem;background:rgba(2,12,24,.45)}
-.fg-profile-logo>label{display:block;max-width:250px}
+.fg-profile-grid{
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);
+  grid-template-rows:auto auto auto;
+  grid-template-areas:"logo name" "logo wa" "change ig";
+  gap:.85rem 1.1rem;
+  align-items:stretch;
+}
+.fg-profile-logo{grid-area:logo;min-width:0;display:flex;flex-direction:column;gap:.55rem}
+.fg-profile-name{grid-area:name;min-width:0}
+.fg-profile-wa{grid-area:wa;min-width:0}
+.fg-profile-ig{grid-area:ig;min-width:0}
+.fg-profile-preview{
+  display:block;width:100%;max-width:250px;flex:1;min-height:0;aspect-ratio:1/1;
+  object-fit:contain;border:1px solid rgba(125,211,252,.35);border-radius:.75rem;
+  background:rgba(2,12,24,.45)
+}
+.fg-logo-change{
+  grid-area:change;position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:.55rem;
+  min-width:0;min-height:46px;padding:.65rem .9rem;border:1px solid rgba(34,211,238,.75);
+  border-radius:.8rem;background:linear-gradient(135deg,#22d3ee,#0891b2);
+  color:#04212b;font-weight:700;text-align:center;cursor:pointer;
+  box-shadow:0 5px 18px rgba(6,182,212,.2);
+  transition:filter .15s,transform .15s,box-shadow .15s
+}
+.fg-logo-change span{font-size:1.2rem;line-height:1}
+.fg-logo-change:hover{filter:brightness(1.08);box-shadow:0 7px 22px rgba(6,182,212,.3)}
+.fg-logo-change:active{transform:scale(.985)}
+.fg-logo-change input{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2
+}
 .fg-profile-form>.btn{width:100%}
 @media(max-width:560px){
-  .fg-profile-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:.7rem}
-  .fg-profile-fields{gap:.65rem}
-  .fg-profile-logo>label{font-size:.85rem}
+  .fg-profile-grid{
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    gap:.7rem .65rem;
+  }
+  .fg-profile-logo{gap:.4rem}
   .fg-profile-preview{max-width:100%}
+  .fg-logo-change{min-height:42px;padding:.55rem .35rem;font-size:.82rem;gap:.3rem}
 }
 
 </style>
@@ -2573,17 +2603,15 @@ function dashboard(tab = 'sesi') {
     <div data-panel="profil" class="space-y-3">
       <form id="fp" class="fg-profile-form">
         <div class="fg-profile-grid">
-          <div class="fg-profile-logo text-sm space-y-2">
+          <div class="fg-profile-logo text-sm">
             <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
             <img id="preview" alt="Logo Anda" class="fg-profile-preview ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(CDN + '/' + me.logo)}"` : ''}>
-            <label class="block">Ganti logo<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
             <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
           </div>
-          <div class="fg-profile-fields">
-            ${field('name', 'Nama brand/fotografer', 'text', me.name)}
-            ${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}
-            ${field('ig', 'Username Instagram', 'text', me.ig, '')}
-          </div>
+          <div class="fg-profile-name">${field('name', 'Nama brand/fotografer', 'text', me.name)}</div>
+          <div class="fg-profile-wa">${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}</div>
+          <label class="fg-logo-change" for="file"><span aria-hidden="true">↥</span> Ganti logo<input id="file" type="file" accept="image/*"></label>
+          <div class="fg-profile-ig">${field('ig', 'Username Instagram', 'text', me.ig, '')}</div>
         </div>
         ${save('Simpan profil')}
       </form>
