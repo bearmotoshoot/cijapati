@@ -1245,18 +1245,15 @@
       : `<img class="tile-cover" src="${FC}" alt="" width="36" height="36" loading="lazy">`;
     return `<div class="album-cell${extraClass ? ' ' + extraClass : ''}">
       <a class="album-tile" href="#album=${esc(summary.month)}" aria-label="Buka album ${esc(formatMonth(summary.month))}">
-        <div class="tile-head">
-          <div class="tile-title">
-            <p class="kicker">${/\blatest\b/.test(extraClass || '') ? `<span class="tile-new"><span class="kicker-dot" aria-hidden="true"></span>Terbaru</span>${esc(year)}` : `<span class="kicker-dot" aria-hidden="true"></span>Album · ${esc(year)}`}</p>
+        <div class="al-top">
+          <div class="al-title">
+            <p class="al-label"><span class="kicker-dot" aria-hidden="true"></span>${/\blatest\b/.test(extraClass || '') ? 'Terbaru' : 'Album'} ${esc(year)}</p>
             <h3>${esc(monthName(summary.month))}</h3>
           </div>
-          <div class="tile-covers" aria-hidden="true">${coversHtml}</div>
+          <span class="al-count"><span><b>${summary.photographers}</b> FG</span><span><b>${summary.dates}</b> tanggal</span></span>
         </div>
-        <div class="tile-foot">
-          <p>
-            <span class="short"><b>${summary.photographers}</b> FG<i>·</i><b>${summary.dates}</b> tgl</span>
-            <span class="long"><b>${summary.photographers}</b> fotografer<i>·</i><b>${summary.dates}</b> tanggal</span>
-          </p>
+        <div class="al-fg">
+          <span class="al-logos" aria-hidden="true">${coversHtml}</span>
           <span class="tile-arrow" aria-hidden="true">${icon('arrow-up-right')}</span>
         </div>
       </a>
@@ -3248,7 +3245,7 @@ html.jd-book #jdPage{display:block}
     const cta = n ? `<a class="jd-open" href="#booking=${x.date}">Booking →</a>` : '<span class="jd-empty-cta">Segera dibuka</span>';
     const st = statusInfo(x);
     return `<article class="jd">
-      <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'short' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small></div>
+      <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'long' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small></div>
       <div class="jd-main">
         <div class="jd-title-row"><strong>${esc(fmt(x.date, { weekday: 'long' }))}</strong>${st.badge ? `<span class="jd-badge ${st.cls}">${st.badge}</span>` : ''}</div>
         <p>${esc(time)}</p>
@@ -3766,6 +3763,25 @@ html.jd-book #jdPage{display:block}
     font-size: .72rem !important;
     padding: .35rem .4rem !important;
   }
+}
+</style>
+<style id="album-jadwal-baru">
+.album-grid .album-tile{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:space-between!important;gap:.45rem!important}
+.album-tile .al-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem}
+.album-tile .al-title{min-width:0}
+.album-tile .al-label{display:flex;align-items:center;gap:.3rem;margin:0;font-size:.68rem;font-weight:700;text-transform:uppercase;color:#67e8f9;white-space:nowrap}
+.album-tile h3{margin:.1rem 0 0;line-height:1.15}
+.album-tile .al-count{display:flex;flex-direction:column;align-items:flex-end;flex:none;font-size:.7rem;line-height:1.35;white-space:nowrap;color:#cbd5e1}
+.album-tile .al-fg{display:flex;align-items:center;gap:.4rem;font-size:.75rem;white-space:nowrap}
+.album-tile .al-logos{display:flex}
+.album-grid .album-tile .al-logos img{display:block!important;width:24px!important;height:24px!important;border-radius:50%;object-fit:cover;border:1px solid #0b1628}
+.album-tile .al-logos img+img{margin-left:-8px}
+.album-tile .al-fg .tile-arrow{margin-left:auto}
+@media (max-width:640px){
+  #view-home .jd-title-row strong{display:none}
+  #view-home .jd-title-row:not(:has(.jd-badge)){display:none}
+  .album-grid .album-tile{gap:.3rem!important}
+  .album-grid .album-tile .al-logos img{width:20px!important;height:20px!important}
 }
 </style>
 </body>
