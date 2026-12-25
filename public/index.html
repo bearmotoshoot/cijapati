@@ -3529,5 +3529,105 @@ html.jd-book #jdPage{display:block}
   window.loadSponsors();
 })();
 </script>
+<style id="cijapati-mobile-booking-fix">
+@media(max-width:640px){
+  /* Booking / Jadwal di Beranda */
+  #view-home .jd-wrap { margin: .65rem 0 .5rem !important; }
+  #view-home .jd-head { margin-bottom: .45rem; gap: .5rem; }
+  #view-home .jd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  #view-home .jd-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  #view-home .jd-open {
+    width: 100%;
+    min-height: 36px;
+    padding: .4rem .6rem;
+    font-size: .74rem;
+    border-radius: 999px;
+    justify-content: center;
+  }
+
+  /* Halaman List Booking / FG yang akan hadir */
+  #jdPage {
+    padding: .85rem .75rem 2rem !important;
+  }
+  #jdPage .jd-page-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: .6rem !important;
+    margin-bottom: .75rem !important;
+  }
+  #jdPage .jd-page-head h2 {
+    font-size: 1.18rem !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  #jdPage .jd-actions-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: .4rem !important;
+    padding-bottom: .15rem !important;
+    scrollbar-width: none;
+  }
+  #jdPage .jd-actions-bar::-webkit-scrollbar { display: none; }
+  #jdPage .jd-pill-btn {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    padding: 0 .7rem !important;
+    font-size: .74rem !important;
+    white-space: nowrap !important;
+  }
+  #jdPage .jd-tools {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: .45rem !important;
+    margin-bottom: .6rem !important;
+  }
+  #jdPage .jd-search {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-height: 40px !important;
+  }
+  #jdPage .jd-filter {
+    display: flex !important;
+    gap: .3rem !important;
+  }
+  #jdPage .jd-filter button {
+    flex: 1 !important;
+    min-height: 36px !important;
+    padding: 0 .65rem !important;
+    font-size: .75rem !important;
+  }
+  #jdList {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .55rem !important;
+  }
+  #jdList li {
+    padding: .8rem .55rem .7rem !important;
+    gap: .45rem !important;
+    min-height: 0 !important;
+    border-radius: 1rem !important;
+  }
+  #jdList img, #jdList i {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  #jdList b {
+    font-size: .82rem !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+  #jdList .go, #jdList a {
+    min-height: 36px !important;
+    font-size: .75rem !important;
+    padding: .35rem .5rem !important;
+  }
+  #jdList .opt { gap: .35rem !important; }
+  #jdList .opt button {
+    min-height: 36px !important;
+    font-size: .72rem !important;
+    padding: .35rem .4rem !important;
+  }
+}
+</style>
 </body>
 </html>
