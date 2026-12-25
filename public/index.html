@@ -83,6 +83,34 @@
 @media(prefers-reduced-motion:reduce){
   .site-header .header-btn{transition:none}
 }
+
+/* Perbaikan khusus layout form sesi fotografer: tanggal + dua dropdown jam sejajar */
+.fg-session-form {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .75fr) minmax(0, .75fr) !important;
+  gap: .45rem !important;
+  align-items: end !important;
+}
+.fg-session-form > .fg-date-field,
+.fg-session-form > .fg-time-field {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.fg-session-form > .linkrow,
+.fg-session-form > .fg-save,
+.fg-session-form > .fg-cancel {
+  grid-column: 1 / -1 !important;
+}
+.fg-session-form > .fg-date-field .inp,
+.fg-session-form > .fg-time-field .inp,
+.fg-session-form > .fg-time-field select {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
 </style>
 <style id="cijapati-ui-upgrade">
 /* ===== Foto Cijapati: Unified Design Tokens ===== */
