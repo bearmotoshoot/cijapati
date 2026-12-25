@@ -24,6 +24,7 @@
 ./public/site.webmanifest
 ./public/sitemap.xml
 ./public/styles.css
+./public/sw.js
 ./src-css
 ./src-css/input.css
 ./tree.txt
