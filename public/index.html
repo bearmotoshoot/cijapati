@@ -2668,6 +2668,10 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-empty-box a{min-height:40px;display:inline-flex;align-items:center;padding:.4rem .9rem;border-radius:999px;background:#22d3ee;color:#06141b;font-weight:700;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){
 .jd-open,.jd-back,#jdList .go,#jdList a,.jd-filter button,.jd-pill-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+#jdList{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+#jdList li{padding:.85rem .55rem;min-height:10.5rem}
+#jdList img,#jdList i{width:56px;height:56px}
+#jdList b{font-size:.85rem}
 .to-top{width:44px;height:44px}
 }
 :is(.jd-open,.jd-pill-btn,.jd-filter button,.jd-search,.jd-note-box input,.to-top,#jdList button,#jdList a):focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
@@ -2697,8 +2701,12 @@ html.jd-book #jdPage{display:block}
 #jdList .go,#jdList a{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;padding:.45rem .65rem;border-radius:999px;font-weight:700;font-size:.84rem;text-decoration:none}
 #jdList .go{background:#22d3ee;color:#06141b;margin-top:auto}
 #jdList .step{width:100%;margin-top:auto}
-#jdList .opt{display:flex;gap:.35rem;width:100%}
+#jdList .opt{display:flex;gap:.45rem;width:100%;align-items:center}
 #jdList .opt[hidden]{display:none}
+#jdList .opt button{flex:1;min-height:40px;padding:.45rem .6rem;border-radius:999px;border:1px solid rgba(34,211,238,.55);background:rgba(34,211,238,.14);color:#e2e8f0;font-weight:700;font-size:.84rem;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+#jdList .opt button:hover{background:#22d3ee;color:#06141b;border-color:#22d3ee}
+#jdList .back{display:block;width:100%;margin-top:.35rem;padding:.35rem;background:transparent;border:0;color:#67e8f9;font-size:.78rem;font-weight:600;cursor:pointer;text-align:center}
+#jdList .back:hover{color:#fff}
 #jdList a{border:1px solid rgba(34,211,238,.5)}
 @media (max-width:900px){
 .jd-grid{grid-template-columns:minmax(0,1fr)}
