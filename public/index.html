@@ -487,7 +487,15 @@
   }
 }
 
-/* Tombol halus Pasang Aplikasi (PWA) */
+/* Tombol halus Pasang Aplikasi (PWA) di bawah halaman (tidak mengganggu header) */
+.pwa-install-wrap {
+  display: flex;
+  justify-content: center;
+  padding: .75rem 0 1.25rem;
+}
+.pwa-install-wrap:has(.pwa-install-btn[hidden]) {
+  display: none;
+}
 .pwa-install-btn {
   display: inline-flex;
   align-items: center;
@@ -578,10 +586,6 @@
       </span>
     </a>
     <nav class="header-nav" aria-label="Menu utama">
-      <button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-        <span aria-hidden="true">⬇</span>
-        <span>Pasang</span>
-      </button>
       <button type="button" class="btn btn-signal header-btn" id="aboutBtn" aria-haspopup="dialog">
         <svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>
         Tentang
@@ -693,6 +697,12 @@
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
+  <div class="pwa-install-wrap">
+    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+      <span aria-hidden="true">⬇</span>
+      <span>Pasang Aplikasi</span>
+    </button>
+  </div>
 </main>
 
 <main id="view-fg" class="shell page" hidden>
@@ -707,6 +717,12 @@
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
+  <div class="pwa-install-wrap">
+    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+      <span aria-hidden="true">⬇</span>
+      <span>Pasang Aplikasi</span>
+    </button>
+  </div>
 </main>
 
 <main id="view-albums" class="shell page" hidden>
@@ -731,6 +747,12 @@
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
+  <div class="pwa-install-wrap">
+    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+      <span aria-hidden="true">⬇</span>
+      <span>Pasang Aplikasi</span>
+    </button>
+  </div>
 </main>
 
 <main id="view-album" class="shell page" hidden>
@@ -807,6 +829,12 @@
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
+  <div class="pwa-install-wrap">
+    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+      <span aria-hidden="true">⬇</span>
+      <span>Pasang Aplikasi</span>
+    </button>
+  </div>
 </main>
 
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
@@ -1878,6 +1906,12 @@
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
+  <div class="pwa-install-wrap">
+    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+      <span aria-hidden="true">⬇</span>
+      <span>Pasang Aplikasi</span>
+    </button>
+  </div>
 </main>
 
 <dialog id="tentang" aria-labelledby="oAboutTitle">
@@ -3337,24 +3371,25 @@ html.jd-book #jdPage{display:block}
 
   // Prompt install PWA halus (tanpa popup mengganggu)
   let deferredInstall = null;
-  const installBtn = q('pwaInstallBtn');
+  const installBtns = [...document.querySelectorAll('.pwa-install-btn')];
+  const toggleInstall = show => installBtns.forEach(b => { b.hidden = !show; });
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredInstall = e;
-    if (installBtn) installBtn.hidden = false;
+    toggleInstall(true);
   });
-  if (installBtn) {
-    installBtn.addEventListener('click', async () => {
+  installBtns.forEach(btn => {
+    btn.addEventListener('click', async () => {
       if (!deferredInstall) return;
       deferredInstall.prompt();
       try { await deferredInstall.userChoice; } catch {}
       deferredInstall = null;
-      installBtn.hidden = true;
+      toggleInstall(false);
     });
-  }
+  });
   window.addEventListener('appinstalled', () => {
     deferredInstall = null;
-    if (installBtn) installBtn.hidden = true;
+    toggleInstall(false);
   });
 
   // Shortcut keyboard PC: tekan '/' untuk fokus kolom pencarian
