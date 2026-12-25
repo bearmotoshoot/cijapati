@@ -537,6 +537,7 @@
   </label>
   <p id="jdNote" role="status"></p>
   <ul id="jdList"></ul>
+  <div id="jdSponsor" class="sp-book" hidden></div>
 </div>
 <button type="button" id="toTop" class="to-top" aria-label="Kembali ke atas" hidden>↑</button>
 <div id="jdToast" class="jd-toast" role="status" aria-live="polite" hidden></div>
@@ -600,6 +601,13 @@
     <div id="albumsBody"><div class="state-box">Memuat album…</div></div>
     <noscript><div class="state-box" style="margin-top:.5rem">Aktifkan JavaScript untuk memuat album terbaru.</div></noscript>
   </section>
+  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
+    <div class="sp-head">
+      <h2 id="sp-title">Partner &amp; Sponsor</h2>
+      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+    </div>
+    <div id="spCards" class="sp-grid"></div>
+  </section>
 </main>
 
 <main id="view-fg" class="shell page" hidden>
@@ -607,6 +615,13 @@
   <div class="page-head"><div class="page-title"><h1>List fotografer</h1></div></div>
   <div class="state-box" id="fgState">Memuat fotografer…</div>
   <ul class="fg-list" id="fgList"></ul>
+  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
+    <div class="sp-head">
+      <h2 id="sp-title">Partner &amp; Sponsor</h2>
+      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+    </div>
+    <div id="spCards" class="sp-grid"></div>
+  </section>
 </main>
 
 <main id="view-albums" class="shell page" hidden>
@@ -624,6 +639,13 @@
   <footer class="site-footer">
     Cari foto riding di jalur Cijapati (Bandung–Garut). Pilih bulan untuk melihat daftar fotografer dan sesinya. Gratis untuk rider!
   </footer>
+  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
+    <div class="sp-head">
+      <h2 id="sp-title">Partner &amp; Sponsor</h2>
+      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+    </div>
+    <div id="spCards" class="sp-grid"></div>
+  </section>
 </main>
 
 <main id="view-album" class="shell page" hidden>
@@ -693,6 +715,13 @@
   <footer class="site-footer">
     Cari foto riding di jalur Cijapati (Bandung–Garut). Filter galeri berdasarkan tanggal dan nama fotografer. Gratis untuk rider!
   </footer>
+  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
+    <div class="sp-head">
+      <h2 id="sp-title">Partner &amp; Sponsor</h2>
+      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+    </div>
+    <div id="spCards" class="sp-grid"></div>
+  </section>
 </main>
 
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
@@ -1730,6 +1759,13 @@
   <footer class="max-w-2xl mx-auto text-center text-xs leading-relaxed text-slate-400 py-6 space-y-2">
     <p>Cari foto Riding di jalur Cijapati (Bandung–Garut). Filter galeri berdasarkan tanggal dan nama fotografer. Gratis untuk rider!</p>
   </footer>
+  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
+    <div class="sp-head">
+      <h2 id="sp-title">Partner &amp; Sponsor</h2>
+      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+    </div>
+    <div id="spCards" class="sp-grid"></div>
+  </section>
 </main>
 
 <dialog id="tentang" aria-labelledby="oAboutTitle">
@@ -2418,7 +2454,8 @@ async function adminPanel() {
   const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
-  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
+  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['sponsor', 'Sponsor'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
+    <div data-panel="sponsor" class="space-y-2"><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
     <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
     <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><div id="jdCal" class="glass p-2"></div><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
@@ -2448,11 +2485,34 @@ async function adminPanel() {
         const rows = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
         return `<div class="glass p-2 space-y-1"><p class="text-xs font-bold text-cyan-300">${title}</p>${rows.length ? rows.map(([k, v]) => `<div class="flex justify-between gap-2 text-xs"><span class="truncate">${esc(k)}</span><b class="text-cyan-200">${v} klik</b></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada data klik.</p>'}</div>`;
       };
-      box.innerHTML = sec('Booking Fotografer', st.booking) + sec('Klik Album Bulanan', st.album) + sec('Klik Galeri', st.gallery);
+      box.innerHTML = sec('Booking Fotografer', st.booking) + sec('Klik Album Bulanan', st.album) + sec('Klik Galeri', st.gallery) + sec('Klik Sponsor', st.sponsor);
     } catch {
       box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat statistik.</p>';
     }
   })();
+  async function loadAdminSponsors() {
+    const box = $('#spAdmin');
+    if (!box) return;
+    try {
+      const list = (await call('admin/sponsors')).items || [];
+      box.innerHTML = list.length ? list.map(x => `<div class="row"><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${esc(x.name)} ${x.hidden ? '<span class="text-slate-400">(sembunyi)</span>' : ''}</p><p class="text-xs text-slate-400 truncate">${esc(x.promo || x.url)}</p></div><button type="button" class="btn sm" data-sptoggle="${esc(x.id)}">${x.hidden ? 'Tampil' : 'Sembunyi'}</button><button type="button" class="btn sm text-rose-300" data-spdel="${esc(x.id)}">Hapus</button></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada sponsor.</p>';
+      box.onclick = e => {
+        const tg = e.target.closest('[data-sptoggle]'), dl = e.target.closest('[data-spdel]');
+        if (tg) run(tg, async () => { await call('admin/sponsors', 'POST', { id: tg.dataset.sptoggle, toggle: true }); loadAdminSponsors(); window.loadSponsors?.(); });
+        if (dl && confirm('Hapus sponsor ini?')) run(dl, async () => { await call('admin/sponsors', 'POST', { id: dl.dataset.spdel, remove: true }); loadAdminSponsors(); window.loadSponsors?.(); });
+      };
+    } catch { box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat sponsor.</p>'; }
+  }
+  const spForm = $('#spForm');
+  if (spForm) spForm.onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(spForm);
+    run(spForm.querySelector('button'), async () => {
+      await call('admin/sponsors', 'POST', Object.fromEntries(f));
+      spForm.reset(); say('Sponsor tersimpan'); loadAdminSponsors(); window.loadSponsors?.();
+    });
+  };
+  loadAdminSponsors();
   let day = () => '';
   const filter = inp => {
     const q = inp.value.trim().toLowerCase(), id = inp.dataset.find;
@@ -2675,6 +2735,26 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .to-top{width:44px;height:44px}
 }
 :is(.jd-open,.jd-pill-btn,.jd-filter button,.jd-search,.jd-note-box input,.to-top,#jdList button,#jdList a):focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.sp-wrap{margin:.9rem 0 0}
+.sp-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.45rem}
+.sp-head h2{font:italic 700 .95rem/1.2 'Chakra Petch',sans-serif;text-transform:uppercase;color:#e2e8f0;letter-spacing:.03em;margin:0}
+.sp-pitch{font-size:.76rem;font-weight:700;color:#67e8f9;text-decoration:none;padding:.3rem .7rem;border-radius:999px;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.08);white-space:nowrap}
+.sp-pitch:hover{background:#22d3ee;color:#06141b}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem}
+.sp-card{display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;border-radius:14px;border:1px solid rgba(34,211,238,.28);background:rgba(15,30,50,.75);text-decoration:none;color:#e2e8f0;transition:border-color .15s ease,transform .15s ease}
+.sp-card:hover{border-color:#67e8f9;transform:translateY(-1px)}
+.sp-card img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:#0f172a}
+.sp-card strong{display:block;font-size:.88rem;color:#fff}
+.sp-card span{display:block;font-size:.75rem;color:#94a3b8}
+.sp-empty{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .95rem;border-radius:14px;border:1px dashed rgba(34,211,238,.38);background:rgba(15,30,50,.45);color:#cbd5e1;font-size:.82rem}
+.sp-empty a{font-weight:700;color:#67e8f9;text-decoration:none;white-space:nowrap}
+.sp-book{margin-top:1rem}
+@media (max-width:640px){
+.sp-wrap{margin:.55rem 0 0}
+.sp-grid{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.15rem}
+.sp-card{flex:0 0 82%;padding:.55rem .7rem}
+.sp-empty{flex-wrap:wrap;padding:.55rem .75rem;font-size:.78rem}
+}
 .jd-main p{color:#94a3b8;font-size:.82rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jd-who{display:flex;align-items:center;gap:.5rem;margin-top:.38rem;font-size:.82rem;color:#cbd5e1}
 .jd-faces{display:flex;padding-left:8px}
@@ -3048,10 +3128,39 @@ html.jd-book #jdPage{display:block}
     const gal = e.target.closest?.('.card-go, .card-cover, .go');
     if (gal && gal.tagName === 'A') track('gallery', gal.getAttribute('href') || 'gallery');
   }, true);
+  // Sponsor di Beranda & Halaman Booking
+  const spCard = x => `<a class="sp-card" href="${esc(x.url)}" data-sp="${esc(x.name)}" target="_blank" rel="noopener">${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy">` : ''}<div><strong>${esc(x.name)}</strong>${x.promo ? `<span>${esc(x.promo)}</span>` : ''}</div></a>`;
+  window.loadSponsors = async () => {
+    try {
+      const r = await fetch(api + '/api/sponsors', { cache: 'no-cache' });
+      if (!r.ok) return;
+      const list = (await r.json()).items || [];
+      const home = list.filter(x => x.place !== 'booking');
+      const book = list.filter(x => x.place !== 'home');
+      const grid = q('spCards'), pitch = q('spPitch');
+      if (home.length) {
+        if (pitch) pitch.hidden = false;
+        grid.innerHTML = home.map(spCard).join('');
+      } else {
+        if (pitch) pitch.hidden = true;
+        grid.innerHTML = `<div class="sp-empty"><span>Tertarik tampil sebagai Partner / Sponsor?</span><a href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a></div>`;
+      }
+      const bBox = q('jdSponsor');
+      if (bBox) {
+        bBox.hidden = !book.length;
+        bBox.innerHTML = book.length ? `<div class="sp-grid">${book.map(spCard).join('')}</div>` : '';
+      }
+    } catch {}
+  };
+  document.addEventListener('click', e => {
+    const sp = e.target.closest?.('.sp-card');
+    if (sp) track('sponsor', sp.dataset.sp || 'sponsor');
+  });
   // Registrasi Service Worker PWA ringan
   if ('serviceWorker' in navigator && own) navigator.serviceWorker.register('/sw.js').catch(() => {});
   fit();
   window.loadJadwal();
+  window.loadSponsors();
 })();
 </script>
 </body>
