@@ -2455,9 +2455,9 @@ async function adminPanel() {
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['sponsor', 'Sponsor'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
-    <div data-panel="sponsor" class="space-y-2"><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
+    <div data-panel="sponsor" class="space-y-2"><form id="spWaForm" class="glass p-2 flex gap-1.5 items-center"><input class="inp flex-1" name="wa" inputmode="numeric" maxlength="20" placeholder="No. WA Ajukan Sponsor (mis. 62812...)" aria-label="Nomor WA Ajukan Sponsor"><button class="btn cta sm shrink-0">Simpan WA</button></form><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
     <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
-    <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><div id="jdCal" class="glass p-2"></div><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
+    <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><details class="jd-mini-cal glass p-2"><summary class="cursor-pointer text-sm font-bold text-cyan-300">📅 Pilih tanggal (mini kalender)</summary><div id="jdCal" class="pt-2"></div></details><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
@@ -2494,7 +2494,10 @@ async function adminPanel() {
     const box = $('#spAdmin');
     if (!box) return;
     try {
-      const list = (await call('admin/sponsors')).items || [];
+      const data = await call('admin/sponsors');
+      const waInp = $('#spWaForm [name=wa]');
+      if (waInp && data.wa) waInp.value = data.wa;
+      const list = data.items || [];
       box.innerHTML = list.length ? list.map(x => `<div class="row"><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${esc(x.name)} ${x.hidden ? '<span class="text-slate-400">(sembunyi)</span>' : ''}</p><p class="text-xs text-slate-400 truncate">${esc(x.promo || x.url)}</p></div><button type="button" class="btn sm" data-sptoggle="${esc(x.id)}">${x.hidden ? 'Tampil' : 'Sembunyi'}</button><button type="button" class="btn sm text-rose-300" data-spdel="${esc(x.id)}">Hapus</button></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada sponsor.</p>';
       box.onclick = e => {
         const tg = e.target.closest('[data-sptoggle]'), dl = e.target.closest('[data-spdel]');
@@ -2503,6 +2506,15 @@ async function adminPanel() {
       };
     } catch { box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat sponsor.</p>'; }
   }
+  const spWaForm = $('#spWaForm');
+  if (spWaForm) spWaForm.onsubmit = e => {
+    e.preventDefault();
+    const wa = new FormData(spWaForm).get('wa');
+    run(spWaForm.querySelector('button'), async () => {
+      await call('admin/sponsors', 'POST', { setWa: true, wa });
+      say('Nomor WA sponsor tersimpan'); window.loadSponsors?.();
+    });
+  };
   const spForm = $('#spForm');
   if (spForm) spForm.onsubmit = e => {
     e.preventDefault();
@@ -2689,9 +2701,11 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 <style>
 #view-home .hero-plate{position:relative;margin-bottom:.75rem}
 @media (min-width:901px){
-#view-home .hero-plate{height:auto!important;min-height:0!important;padding:1.4rem 1.75rem!important;align-items:center}
+#view-home .hero-plate{padding:1.65rem 2rem!important;min-height:auto!important;height:auto!important;overflow:hidden!important;align-items:center}
+#view-home .hero-kicker{margin-top:0!important}
+#view-home .hero-lead{margin:.35rem 0 .25rem!important}
+#view-home .hero-desc{margin:0!important;padding:0!important;position:static!important;transform:none!important}
 #view-home .hero-side{margin:0!important;align-self:center}
-#view-home .hero-desc{margin-bottom:0!important;padding-bottom:0!important}
 #view-home .jd-wrap{margin:1.1rem 0 1rem!important}
 #view-home .albums{margin:.85rem 0 0!important}
 #view-home .section-head{margin-bottom:.5rem!important}
@@ -3150,16 +3164,20 @@ html.jd-book #jdPage{display:block}
     try {
       const r = await fetch(api + '/api/sponsors', { cache: 'no-cache' });
       if (!r.ok) return;
-      const list = (await r.json()).items || [];
+      const data = await r.json();
+      const list = data.items || [];
+      const waNum = (data.wa || '6285156789012').replace(/\D+/g, '');
+      const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent('Halo Admin Foto Cijapati, saya tertarik menjadi Partner/Sponsor di web.')}`;
       const home = list.filter(x => x.place !== 'booking');
       const book = list.filter(x => x.place !== 'home');
       const grid = q('spCards'), pitch = q('spPitch');
+      if (pitch) pitch.href = waUrl;
       if (home.length) {
         if (pitch) pitch.hidden = false;
         grid.innerHTML = home.map(spCard).join('');
       } else {
         if (pitch) pitch.hidden = true;
-        grid.innerHTML = `<div class="sp-empty"><span>Tertarik tampil sebagai Partner / Sponsor?</span><a href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a></div>`;
+        grid.innerHTML = `<div class="sp-empty"><span>Tertarik tampil sebagai Partner / Sponsor?</span><a href="${esc(waUrl)}" target="_blank" rel="noopener">Ajukan Sponsor →</a></div>`;
       }
       const bBox = q('jdSponsor');
       if (bBox) {
