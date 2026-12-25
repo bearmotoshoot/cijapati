@@ -662,17 +662,25 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: catat klik sederhana untuk evaluasi album, galeri FG, dan booking
+  // Publik: catat klik sederhana untuk evaluasi album, galeri FG, booking, dan sponsor
   if (path === 'stat' && method === 'POST') {
     const b = await body().catch(() => ({}));
-    const type = ['album', 'gallery', 'booking'].includes(b.type) ? b.type : '';
+    const type = ['album', 'gallery', 'booking', 'sponsor'].includes(b.type) ? b.type : '';
     const key = String(b.key || '').trim().slice(0, 80);
     if (!type || !key) return json({ ok: false }, 400);
-    await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {} }, d => {
+    await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {} }, d => {
       d[type] ||= {};
       d[type][key] = (d[type][key] || 0) + 1;
     });
     return json({ ok: true });
+  }
+
+  // Publik: daftar sponsor aktif
+  if (path === 'sponsors' && method === 'GET') {
+    const d = await read(env, '_private/sponsors.json', { items: [] });
+    const res = json({ items: (d.items || []).filter(x => !x.hidden) });
+    res.headers.set('Cache-Control', 'public, max-age=60');
+    return res;
   }
 
   // Publik: jadwal tampil yang belum lewat jam selesai (maks 2 jadwal), hanya FG aktif, tanpa username
@@ -695,7 +703,30 @@ async function api(req, env, ctx, path) {
     }
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
-    if (path === 'admin/stats' && method === 'GET') return json(await read(env, '_private/stats.json', { album: {}, gallery: {}, booking: {} }));
+    if (path === 'admin/stats' && method === 'GET') return json(await read(env, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {} }));
+    if (path === 'admin/sponsors' && method === 'GET') return json(await read(env, '_private/sponsors.json', { items: [] }));
+    if (path === 'admin/sponsors' && method === 'POST') {
+      const b = await body();
+      const id = String(b.id || '').trim() || ('sp-' + Date.now().toString(36));
+      await mutate(env, ctx, req, '_private/sponsors.json', { items: [] }, d => {
+        const list = d.items || [];
+        if (b.remove) { d.items = list.filter(x => x.id !== id); return; }
+        if (b.toggle) {
+          d.items = list.map(x => x.id === id ? { ...x, hidden: !x.hidden } : x);
+          return;
+        }
+        const name = String(b.name || '').trim().slice(0, 50);
+        const promo = String(b.promo || '').trim().slice(0, 90);
+        const url = String(b.url || '').trim().slice(0, 240);
+        const logo = String(b.logo || '').trim().slice(0, 240);
+        const place = ['all', 'home', 'booking'].includes(b.place) ? b.place : 'all';
+        if (!name || !url || !/^https?:\/\//.test(url)) throw new Fail('Nama dan URL https:// wajib diisi');
+        const next = { id, name, promo, url, logo, place, hidden: !!b.hidden };
+        const idx = list.findIndex(x => x.id === id);
+        d.items = idx >= 0 ? list.map((x, i) => i === idx ? next : x) : [...list, next];
+      });
+      return json({ ok: true });
+    }
     if (path === 'admin/schedule' && method === 'GET') return json({ items: await schedules(env) });
     if (path === 'admin/schedule' && method === 'POST') {
       const b = await body(), date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
