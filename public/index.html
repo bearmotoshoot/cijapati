@@ -1780,6 +1780,7 @@ function calendar(box, { view, selected, marks, onPick, onNav, all }) {
 }
 const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
+window.BLANK = BLANK; // dipakai atribut onerror pada gambar
 const img = (k, cls) => `<img src="${esc(CDN + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
 const OWNER_USERNAME = 'bearmotoshoot';
 let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null');
@@ -2640,6 +2641,19 @@ html.jd-book #jdPage{display:block}
 #view-home .album-tile{min-height:0;height:100%;padding:.5rem .6rem;gap:.2rem}
 #view-home .album-tile img{width:24px;height:24px}
 }
+@media (max-width:640px) and (orientation:portrait){
+#view-home:not([hidden]){display:flex;flex-direction:column;box-sizing:border-box;min-height:calc(100vh - var(--home-top,64px));min-height:calc(100dvh - var(--home-top,64px));margin-top:0;margin-bottom:0;padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px))}
+#view-home .hero-plate{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+#view-home .hero-plate>*{flex:0 0 auto}
+#view-home #jadwal,#view-home #albums{flex:0 0 auto;width:100%;box-sizing:border-box}
+}
+@media (max-width:640px) and (max-height:700px){
+#view-home .hero-kicker,#view-home .hero-lead,#view-home .album-tile img{display:none}
+#view-home .hero-title img{max-height:8svh}
+#view-home .hero-actions .btn,#view-home .hero-actions .field{height:2.1rem}
+#view-home #jdOpen{padding:.35rem}
+#view-home .jd{margin:.35rem 0;padding:.45rem}
+}
 </style>
 <script>
 (() => {
@@ -2697,6 +2711,15 @@ html.jd-book #jdPage{display:block}
       if (wanted && !items.some(x => x.date === wanted)) { q('jdSub').textContent = 'Jadwal ini sudah tidak tersedia.'; q('jdList').innerHTML = ''; }
     } catch {}
   };
+  // Tinggi area di atas beranda, agar beranda HP pas satu layar
+  const fit = () => {
+    const home = q('view-home');
+    if (home && !home.hidden) document.documentElement.style.setProperty('--home-top', `${Math.ceil(home.getBoundingClientRect().top + scrollY)}px`);
+  };
+  addEventListener('resize', fit);
+  addEventListener('load', fit);
+  addEventListener('hashchange', () => requestAnimationFrame(fit));
+  fit();
   window.loadJadwal();
 })();
 </script>
