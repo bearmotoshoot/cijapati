@@ -1,8 +1,12 @@
-const CACHE = 'fc-static-v3';
+const CACHE = 'fc-static-v4';
 const ASSETS = ['/', '/index.html', '/styles.css', '/site.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
+  // Ambil ulang aset dari jaringan (abaikan HTTP cache) supaya versi baru langsung masuk cache.
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(
+    ASSETS.map(u => fetch(new Request(u, { cache: 'reload' }))
+      .then(r => (r.ok ? c.put(u, r) : null)).catch(() => {}))
+  )).catch(() => {}));
   self.skipWaiting();
 });
 
