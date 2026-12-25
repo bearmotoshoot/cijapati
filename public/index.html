@@ -165,6 +165,23 @@
 #dlg .fg-profile-grid>.fg-profile-logo{grid-area:1/1/4/2;padding-bottom:3rem;justify-content:center}
 #dlg .fg-profile-logo>#preview{width:min(100%,11rem)!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0;aspect-ratio:1/1!important;flex:none}
 .fg-profile-grid .fg-logo-change{align-self:end;box-sizing:border-box;height:2.5rem;min-height:2.5rem;padding-block:0}
+
+/* Panel admin: sponsor, akun, dukungan */
+#dlg .adm-ic{flex:none;width:2.3rem;height:2.3rem;min-height:2.3rem;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.adm-ic svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.adm-sponsor:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;align-items:start}
+.adm-col{display:grid;gap:.5rem}
+#spAdmin .row{display:flex;flex-wrap:nowrap;align-items:center;gap:.35rem}
+.adm-srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;padding:.6rem;align-items:end}
+.adm-f{display:block;grid-column:1;min-width:0;font-size:.72rem;font-weight:600;color:#a8c0d6}
+.adm-f .inp{display:block;width:100%;margin-top:.2rem}
+.adm-srow>.adm-ic{grid-column:2;grid-row:1/4;align-self:center}
+@media(min-width:640px){
+  .adm-sponsor:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-srow{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .adm-f{grid-column:auto}
+  .adm-srow>.adm-ic{grid-column:4;grid-row:1;align-self:end}
+}
 </style>
 <style id="cijapati-ui-upgrade">
 /* ===== Foto Cijapati: Unified Design Tokens ===== */
@@ -2455,25 +2472,32 @@ async function adminSchedule() {
     const draw = () => {
       calendar(cal, { view: month, selected: pick, marks, onNav: m => { month = m; draw(); }, onPick: d => d < today ? say('Tanggal sudah lewat') : choose(d) });
       cal.querySelectorAll('[data-day]').forEach(b => { if (b.dataset.day < today) b.style.opacity = .3; });
-      $('#jdPick').textContent = pick ? fmtDate(pick) : 'Belum ada tanggal dipilih';
+      $('#jdPick').textContent = pick ? fmtDate(pick) : 'Atur tanggal';
     };
     const choose = d => {
       say(''); pick = d; month = d.slice(0, 7);
       const x = list.find(x => x.date === d);
       f.start.value = x?.start || '06:00'; f.end.value = x?.end || '12:00'; f.show.checked = !x?.hidden;
-      draw();
+      draw(); openCal(false);
     };
+    const openCal = on => { cal.classList.toggle('hidden', !on); $('#jdOpen').setAttribute('aria-expanded', on); };
+    $('#jdOpen').onclick = () => openCal(cal.classList.contains('hidden'));
+    openCal(false);
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const act = (attr, label, d, cls = '') => `<button type="button" class="btn jd-ic ${cls}" ${attr} aria-label="${label}" title="${label}">${svg(d)}</button>`;
+    const EYE = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z';
     const send = (btn, body) => run(btn, async () => { await call('admin/schedule', 'POST', body); say('Jadwal diperbarui'); await adminSchedule(); window.loadJadwal(); });
-    box.innerHTML = list.map((x, k) => `<div class="row" style="flex-wrap:wrap"><p class="text-xs" style="flex:1 0 100%">${esc(fmtDate(x.date))}<br>${esc(x.start || '–')}–${esc(x.end || '–')} · ${x.users.length} FG</p><button type="button" class="btn sm" data-t="${k}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button type="button" class="btn sm" data-e="${k}">Edit</button><button type="button" class="btn sm text-rose-300" data-x="${k}">Hapus</button></div>`).join('');
+    box.innerHTML = list.map((x, k) => `<div class="row"><p class="text-xs"><b>${esc(fmtDate(x.date))}</b><br>${esc(x.start || '–')}–${esc(x.end || '–')} · ${x.users.length} FG${x.hidden ? ' · <em>Tersembunyi</em>' : ''}</p>${act(`data-t="${k}"`, x.hidden ? 'Tampilkan' : 'Sembunyikan', x.hidden ? EYE + 'M4 4l16 16' : EYE)}${act(`data-e="${k}"`, 'Edit', 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4')}${act(`data-x="${k}"`, 'Hapus', 'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5', 'text-rose-300')}</div>`).join('') || '<p class="text-xs text-slate-400">Belum ada jadwal.</p>';
     box.onclick = e => {
-      const { t, e: ed, x } = e.target.dataset;
-      if (ed) choose(list[ed].date);
-      if (t) { const s = list[t]; if (!s.start) { choose(s.date); return say('Isi waktu lalu simpan'); } send(e.target, { date: s.date, start: s.start, end: s.end, hidden: !s.hidden }); }
-      if (x && confirm('Hapus jadwal ini beserta data kehadirannya?')) send(e.target, { date: list[x].date, remove: true });
+      const btn = e.target.closest('button'); if (!btn) return;
+      const { t, e: ed, x } = btn.dataset;
+      if (ed) { choose(list[ed].date); f.scrollIntoView({ block: 'nearest' }); }
+      if (t) { const s = list[t]; if (!s.start) { choose(s.date); return say('Isi waktu lalu simpan'); } send(btn, { date: s.date, start: s.start, end: s.end, hidden: !s.hidden }); }
+      if (x && confirm('Hapus jadwal ini beserta data kehadirannya?')) send(btn, { date: list[x].date, remove: true });
     };
     f.onsubmit = e => {
       e.preventDefault();
-      if (!pick) return say('Pilih tanggal di kalender');
+      if (!pick) return say('Atur tanggal dulu');
       if (f.end.value <= f.start.value) return say('Jam selesai harus setelah jam mulai');
       send(e.submitter, { date: pick, start: f.start.value, end: f.end.value, hidden: !f.show.checked });
     };
@@ -2783,11 +2807,11 @@ async function shrink(file) {
   const out = await new Promise(r => c.toBlob(r, 'image/png'));
   return out && out.size < file.size ? out : file;
 }
-const supportRow = (s = {}) => `<div class="srow glass p-2 space-y-1.5">
-  <input class="inp" data-f="label" maxlength="30" value="${esc(s.label)}" placeholder="Bank / e-wallet (BCA, DANA, GoPay)" aria-label="Bank atau e-wallet">
-  <input class="inp" data-f="number" maxlength="40" value="${esc(s.number)}" placeholder="Nomor rekening / HP" aria-label="Nomor rekening atau HP">
-  <input class="inp" data-f="holder" maxlength="60" value="${esc(s.holder)}" placeholder="Nama penerima" aria-label="Nama penerima">
-  <button type="button" class="btn !py-1 text-rose-300" data-delrow>Hapus metode</button></div>`;
+const supportRow = (s = {}) => `<div class="srow glass adm-srow">
+  <label class="adm-f">Bank / e-wallet<input class="inp" data-f="label" maxlength="30" value="${esc(s.label)}" placeholder="BCA, DANA"></label>
+  <label class="adm-f">Nomor rekening / HP<input class="inp" data-f="number" maxlength="40" value="${esc(s.number)}" placeholder="Nomor"></label>
+  <label class="adm-f">Nama penerima<input class="inp" data-f="holder" maxlength="60" value="${esc(s.holder)}" placeholder="Atas nama"></label>
+  <button type="button" class="btn adm-ic text-rose-300" data-delrow title="Hapus metode" aria-label="Hapus metode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`;
 const adminSort = { lAkun: '', lSesi: '' }; // pilihan urutan tetap diingat setelah panel dimuat ulang
 const sortLabel = id => adminSort[id] === 'za' ? '↓ Z–A' : adminSort[id] === 'az' ? '↑ A–Z' : '↕';
 const sortButton = id => `<button type="button" class="btn sortbtn${adminSort[id] ? ' on' : ''}" data-sort="${id}" title="Urutkan nama" aria-label="Urutkan nama, sekarang ${adminSort[id] ? sortLabel(id) : 'bawaan'}">${sortLabel(id)}</button>`;
@@ -2801,19 +2825,19 @@ async function adminPanel() {
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['sponsor', 'Sponsor'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
-    <div data-panel="sponsor" class="space-y-2"><form id="spWaForm" class="glass p-2 flex gap-1.5 items-center"><input class="inp flex-1" name="wa" inputmode="numeric" maxlength="20" placeholder="No. WA Ajukan Sponsor (mis. 62812...)" aria-label="Nomor WA Ajukan Sponsor"><button class="btn cta sm shrink-0">Simpan WA</button></form><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
+    <div data-panel="sponsor" class="adm-sponsor"><div class="adm-col"><form id="spWaForm" class="glass p-2 flex gap-1.5 items-center"><input class="inp flex-1" name="wa" inputmode="numeric" maxlength="20" placeholder="No. WA Ajukan Sponsor (mis. 62812...)" aria-label="Nomor WA Ajukan Sponsor"><button class="btn cta sm shrink-0">Simpan WA</button></form><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form></div><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
     <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
-    <div data-panel="jadwal" class="space-y-2"><form id="jdForm"><div class="jd-box"><div id="jdCal"></div></div><div class="jd-box jd-side"><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="jd-times"><div class="jd-time">Mulai<select class="sel w-full" name="start" aria-label="Jam mulai">${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="jd-time">Selesai<select class="sel w-full" name="end" aria-label="Jam selesai">${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div><label class="jd-show"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></div></form><div id="jdAdmin" class="list"></div></div>
+    <div data-panel="jadwal" class="space-y-2"><form id="jdForm"><div class="jd-box jd-side"><button type="button" id="jdOpen" class="jd-datebtn" aria-expanded="false" aria-controls="jdCal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4m10-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg><span id="jdPick">Atur tanggal</span></button><div id="jdCal" class="hidden"></div><div class="jd-times"><div class="jd-time">Mulai<select class="sel w-full" name="start" aria-label="Jam mulai">${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="jd-time">Selesai<select class="sel w-full" name="end" aria-label="Jam selesai">${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div><label class="jd-show"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></div></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center">${find('lAkun', 'Cari akun')}<select id="aStatus" class="sel" style="width:auto!important;flex:none" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="akun" class="space-y-2"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center">${find('lAkun', 'Cari akun')}<select id="aStatus" class="sel" style="width:auto!important;flex:none" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn adm-ic" data-reset="${i}" title="Reset password" aria-label="Reset password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.2 4"/></svg></button>${u.role === 'owner' ? '' : `<button class="btn adm-ic" data-off="${i}" title="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}" aria-label="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}">${u.disabled ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12"/></svg>'}</button><button class="btn adm-ic text-rose-300" data-del="${i}" title="Hapus akun" aria-label="Hapus akun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="support" class="space-y-2">
       <textarea class="hidden" name="spots">${esc(d.spots.join('\n'))}</textarea>
-      <div data-panel="support" class="space-y-2 max-h-[48dvh] overflow-y-auto">
+      <div data-panel="support" class="space-y-2">
         <div class="grid md:grid-cols-2 gap-2">
           <label class="block text-sm">URL gambar QRIS<input class="inp mt-1" name="qris" type="url" value="${esc(d.qris)}" placeholder="https://"></label>
           <label class="block text-sm">Atau unggah (maks. 1 MB)<input id="qFile" class="inp mt-1" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-        <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
+        <div id="rows" class="space-y-2">${(d.supports || []).map(supportRow).join('')}</div>
         <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
       <button class="btn cta w-full">Simpan konfigurasi</button></form>
     <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><button type="button" id="syncD1" class="btn w-full">Salin ulang data ke D1</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button><button type="button" id="bDel" class="btn shrink-0 text-rose-300">Hapus</button></div></div>`);
@@ -2849,7 +2873,7 @@ async function adminPanel() {
       const waInp = $('#spWaForm [name=wa]');
       if (waInp && data.wa) waInp.value = data.wa;
       const list = data.items || [];
-      box.innerHTML = list.length ? list.map(x => `<div class="row"><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${esc(x.name)} ${x.hidden ? '<span class="text-slate-400">(sembunyi)</span>' : ''}</p><p class="text-xs text-slate-400 truncate">${esc(x.promo || x.url)}</p></div><button type="button" class="btn sm" data-sptoggle="${esc(x.id)}">${x.hidden ? 'Tampil' : 'Sembunyi'}</button><button type="button" class="btn sm text-rose-300" data-spdel="${esc(x.id)}">Hapus</button></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada sponsor.</p>';
+      box.innerHTML = list.length ? list.map(x => `<div class="row"><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${esc(x.name)} ${x.hidden ? '<span class="text-slate-400">(sembunyi)</span>' : ''}</p><p class="text-xs text-slate-400 truncate">${esc(x.promo || x.url)}</p></div><button type="button" class="btn adm-ic" data-sptoggle="${esc(x.id)}" title="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}" aria-label="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg></button><button type="button" class="btn adm-ic text-rose-300" data-spdel="${esc(x.id)}" title="Hapus sponsor" aria-label="Hapus sponsor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada sponsor.</p>';
       box.onclick = e => {
         const tg = e.target.closest('[data-sptoggle]'), dl = e.target.closest('[data-spdel]');
         if (tg) run(tg, async () => { await call('admin/sponsors', 'POST', { id: tg.dataset.sptoggle, toggle: true }); loadAdminSponsors(); window.loadSponsors?.(); });
@@ -3990,18 +4014,19 @@ html.jd-book #jdPage{display:block}
   #view-home #sponsors{margin-bottom:0!important}
 }
 /* Panel admin, tab Jadwal (ringkas) */
-#jdForm{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;align-items:start;justify-content:center}
-#jdForm>*{margin:0!important}
-.jd-box{width:100%;max-width:18rem;justify-self:center;padding:.5rem;border:1px solid rgba(125,211,252,.18);border-radius:.8rem;background:rgba(6,13,24,.6)}
-@media (min-width:768px){#jdForm{grid-template-columns:18rem 18rem}}
-.jd-side{display:flex;flex-direction:column;gap:.5rem}
+#jdForm{max-width:34rem;width:100%;margin-inline:auto}
+.jd-box{padding:.7rem;border:1px solid rgba(125,211,252,.18);border-radius:.8rem;background:rgba(6,13,24,.6)}
+.jd-side{display:flex;flex-direction:column;gap:.55rem}
+.jd-datebtn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.5rem;border:1px solid rgba(34,211,238,.45);border-radius:.7rem;background:rgba(34,211,238,.1);color:#67e8f9;font-weight:700;font-size:.85rem;cursor:pointer}
+.jd-datebtn svg,.jd-ic svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jd-datebtn:focus-visible,.jd-ic:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+#jdCal{width:100%;max-width:18rem;margin-inline:auto}
 #jdCal>div:first-child{margin-bottom:.25rem;font-size:.85rem;text-transform:capitalize}
 #dlg #jdCal>div:first-child .btn{width:2rem;min-height:1.9rem;height:1.9rem;padding:0!important}
 #jdCal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.15rem;align-items:center}
 #jdCal .grid>span:not(:empty){font-size:.65rem;font-weight:700}
 #dlg #jdCal .day{width:100%;height:2rem;font-size:.8rem;font-variant-numeric:tabular-nums}
 #dlg #jdCal .day i{bottom:.15rem}
-#jdPick{padding:.35rem;border-radius:.5rem;background:rgba(34,211,238,.1)}
 .jd-times{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .jd-time{font-size:.75rem;color:#94a3b8}
 .jd-time select{margin-top:.2rem}
@@ -4009,8 +4034,10 @@ html.jd-book #jdPage{display:block}
 .jd-show input{width:1rem;height:1rem;accent-color:#22d3ee}
 /* Daftar jam bisa digulir (sebelumnya terpotong) */
 #dlg .dd-list{overflow-y:auto!important;max-height:12rem}
-#jdAdmin .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
-#jdAdmin .row p{grid-column:1/-1}
+#jdAdmin{max-width:34rem;width:100%;margin-inline:auto}
+#jdAdmin .row{display:flex!important;flex-wrap:nowrap;align-items:center;gap:.35rem}
+#jdAdmin .row p{flex:1;min-width:0}
+#dlg #jdAdmin .jd-ic{flex:none;width:2.3rem;height:2.3rem;min-height:2.3rem;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 
 /* FG dashboard: form sesi menyatu dengan tab Sesi Saya */
 #dlg .fg-add{padding:.8rem;border:1px solid rgba(125,211,252,.18);border-radius:.9rem;background:linear-gradient(145deg,rgba(16,30,50,.7),rgba(8,17,30,.78))}
