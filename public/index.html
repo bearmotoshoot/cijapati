@@ -612,7 +612,7 @@
 
 <main id="view-fg" class="shell page" hidden>
   <div class="top-row"><a class="back-chip" href="#/"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg> Beranda</a></div>
-  <div class="page-head"><div class="page-title"><h1>List fotografer</h1></div></div>
+  <div class="page-head"><div class="page-title" style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap"><h1>List fotografer</h1><span id="fgCount" class="jd-count" hidden></span></div></div>
   <div class="state-box" id="fgState">Memuat fotografer…</div>
   <ul class="fg-list" id="fgList"></ul>
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
@@ -1054,6 +1054,8 @@
     $('#homeDateBox').hidden = !counts.size;
     $('#homeDateList').innerHTML = Array.from(counts.keys()).sort().reverse()
       .map((d) => `<button type="button" role="option" aria-selected="false" data-date="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)})${icon('check')}</button>`).join('');
+    const fgCount = $('#fgCount');
+    if (fgCount) { fgCount.hidden = !people.size; fgCount.textContent = `${people.size} fotografer`; }
     $('#fgState').hidden = people.size > 0;
     $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
     $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
