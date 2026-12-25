@@ -183,8 +183,8 @@ async function mutate(env, ctx, req, key, fallback, fn) {
     if (ok) {
       if (env.DB) {
         const m = key.match(/^cijapati-dir\/(\d{4}-\d{2})\.json$/);
-        if (key === USERS) ctx.waitUntil(d1SyncUsers(env, data.users).catch(e => console.error('D1 sync users:', e?.message)));
-        else if (m) ctx.waitUntil(d1SyncMonth(env, m[1], data.items).catch(e => console.error('D1 sync month:', e?.message)));
+        if (key === USERS) await d1SyncUsers(env, data.users).catch(e => console.error('D1 sync users:', e?.message));
+        else if (m) await d1SyncMonth(env, m[1], data.items).catch(e => console.error('D1 sync month:', e?.message));
       }
       if (key.startsWith(DIR)) ctx.waitUntil(purge(key));
       return result;
