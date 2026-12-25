@@ -379,7 +379,12 @@ async function saveSession(env, ctx, req, username, id) {
     const i = d.items.findIndex(x => x.id === item.id);
     if (i >= 0) d.items[i] = item; else d.items.push(item);
   });
-  if (env.DB) await d1UpsertSession(env, item, month).catch(e => console.error('D1 upsert session:', e?.message));
+  if (!env.DB) throw new Fail('Binding DB belum terhubung ke Worker cijapati-api', 500);
+  try {
+    await d1UpsertSession(env, item, month);
+  } catch (e) {
+    throw new Fail('D1 Error: ' + (e?.message || String(e)), 500);
+  }
   await mutate(env, ctx, req, DIR + 'index.json', { months: [] }, d => {
     d.months = [...new Set([...d.months, month])].sort().reverse();
   });
