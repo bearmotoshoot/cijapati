@@ -1721,17 +1721,19 @@
       <a class="fg-logo flex-shrink-0" href="${esc(galleryUrl)}" tabindex="-1" aria-hidden="true">
         <img class="w-10 h-10 rounded-lg object-cover" src="${esc(cover)}" alt="" width="40" height="40" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>
       </a>
-      <div class="fg-info flex-1 min-w-0">
-        <h2 class="fg-name text-xs sm:text-sm font-bold text-white truncate" title="${esc(item.name)}"><a href="${esc(galleryUrl)}">${esc(item.name)}</a></h2>
-        <p class="fg-meta text-[11px] text-slate-400">
-          ${timeLabel ? `${icon('clock')}<span>${esc(timeLabel)}</span>` : `${icon('calendar')}<span>${esc(dayLabel(item.date))}</span>`}
-          ${showSpot ? `<em aria-hidden="true">·</em><span>${esc(item.spot)}</span>` : ''}
-        </p>
-      </div>
-      <div class="fg-act flex items-center gap-1.5 flex-shrink-0">
+      <div class="fg-content">
+        <div class="fg-info min-w-0">
+          <h2 class="fg-name text-xs sm:text-sm font-bold text-white truncate" title="${esc(item.name)}"><a href="${esc(galleryUrl)}">${esc(item.name)}</a></h2>
+          <p class="fg-meta text-[11px] text-slate-400">
+            ${timeLabel ? `${icon('clock')}<span>${esc(timeLabel)}</span>` : ''}
+            ${showSpot ? `<em aria-hidden="true">·</em><span>${esc(item.spot)}</span>` : ''}
+          </p>
+        </div>
+        <div class="fg-act flex items-center gap-1.5 flex-shrink-0">
         ${waUrl ? `<a class="fg-ico w-7 h-7 rounded-full bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
         ${igUrl ? `<a class="fg-ico w-7 h-7 rounded-full bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
-        <a class="fg-go px-3 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1" href="${esc(galleryUrl)}" aria-label="Buka galeri ${esc(item.name)}">Galeri <span aria-hidden="true">↗</span></a>
+          <a class="fg-go px-3 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1" href="${esc(galleryUrl)}" aria-label="Buka galeri ${esc(item.name)}">Galeri <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </article>`;
   }
