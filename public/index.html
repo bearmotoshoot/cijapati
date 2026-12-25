@@ -511,12 +511,16 @@
 
 <div id="jdPage">
   <a href="#/" class="back-chip jd-back"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Beranda</a>
-  <h2>FG yang akan hadir</h2>
-  <p id="jdSub">Memuat jadwal…</p>
-  <div class="jd-actions-bar">
-    <button type="button" id="jdCalBtn" class="jd-pill-btn">📅 Simpan ke Kalender</button>
-    <button type="button" id="jdIcsBtn" class="jd-pill-btn">⬇ Unduh .ics</button>
-    <button type="button" id="jdShareBtn" class="jd-pill-btn">↗ Bagikan</button>
+  <div class="jd-page-head">
+    <div>
+      <h2>FG yang akan hadir</h2>
+      <p id="jdSub">Memuat jadwal…</p>
+    </div>
+    <div class="jd-actions-bar" style="margin:0">
+      <button type="button" id="jdCalBtn" class="jd-pill-btn">📅 Simpan ke Kalender</button>
+      <button type="button" id="jdIcsBtn" class="jd-pill-btn">⬇ Unduh .ics</button>
+      <button type="button" id="jdShareBtn" class="jd-pill-btn">↗ Bagikan</button>
+    </div>
   </div>
   <div class="jd-tools">
     <input type="search" id="jdSearch" class="jd-search" placeholder="Cari nama fotografer…" aria-label="Cari nama fotografer">
@@ -2676,18 +2680,23 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-open:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .jd-empty-cta{font-size:.75rem;color:#94a3b8;text-align:center;white-space:nowrap}
 #jdList .go{border:0;cursor:pointer}
-#jdPage{display:none;max-width:760px;margin:0 auto;padding:1rem}
+#jdPage{display:none;max-width:960px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
+.jd-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:.5rem 0 .9rem}
+.jd-page-head h2{margin:0!important}
+.jd-page-head #jdSub{margin:.2rem 0 0}
 html.jd-book main,html.jd-book footer{display:none!important}
 html.jd-book #jdPage{display:block}
 #jdPage h2{font:italic 700 1.4rem 'Chakra Petch',sans-serif;text-transform:uppercase;margin-top:.6rem}
 #jdSub,#jdNote{font-size:.85rem;color:#67e8f9;margin-bottom:.6rem}
-#jdList{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
-#jdList li{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.75rem .5rem;border:1px solid rgba(34,211,238,.25);border-radius:14px;background:rgba(15,30,50,.8);text-align:center}
-#jdList img,#jdList i{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#0f172a}
-#jdList b{max-width:100%;overflow-wrap:anywhere;font-size:.9rem;flex:1}
+#jdList{list-style:none;padding:0;margin:0;display:grid;gap:.85rem;grid-template-columns:repeat(auto-fill,minmax(195px,1fr))}
+#jdList li{display:flex;flex-direction:column;align-items:center;gap:.55rem;padding:1.1rem .85rem;border:1px solid rgba(34,211,238,.28);border-radius:16px;background:rgba(15,30,50,.82);text-align:center;min-height:11.5rem;transition:border-color .15s ease,transform .15s ease}
+#jdList li:hover{border-color:rgba(103,232,249,.65);transform:translateY(-2px)}
+#jdList img,#jdList i{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#0f172a;border:2px solid rgba(34,211,238,.35)}
+#jdList b{max-width:100%;overflow-wrap:anywhere;font-size:.95rem;flex:1;display:flex;align-items:center}
 #jdList .go[hidden]{display:none}
-#jdList .go,#jdList a{display:block;width:100%;padding:.45rem;border-radius:999px;font-weight:700;font-size:.85rem}
-#jdList .go{background:#22d3ee;color:#06141b}
+#jdList .go,#jdList a{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;padding:.45rem .65rem;border-radius:999px;font-weight:700;font-size:.84rem;text-decoration:none}
+#jdList .go{background:#22d3ee;color:#06141b;margin-top:auto}
+#jdList .step{width:100%;margin-top:auto}
 #jdList .opt{display:flex;gap:.35rem;width:100%}
 #jdList .opt[hidden]{display:none}
 #jdList a{border:1px solid rgba(34,211,238,.5)}
@@ -2817,7 +2826,7 @@ html.jd-book #jdPage{display:block}
   };
   const visibleItems = () => items.filter(isActive).slice(0, 2);
   const current = () => visibleItems().find(x => x.date === activeDate) || visibleItems()[0];
-  const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" data-pick>‹ Ganti pilihan</button>`;
+  const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" data-wa="${k}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" ${services(f).length > 1 ? 'data-pick>‹ Ganti pilihan' : 'data-cancel>✕ Batal'}</button>`;
   const services = f => ['Foto', 'Video'].filter(t => f[t.toLowerCase()] !== false);
   const pick = f => `<p>Pilih layanan</p><div class="opt">${services(f).map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div><button type="button" class="back" data-cancel>✕ Batal</button>`;
   const message = (f, type) => {
@@ -2891,12 +2900,8 @@ html.jd-book #jdPage{display:block}
     });
     q('jdList').innerHTML = fgShown.length ? fgShown.map(({ f, k }) => {
       const sv = services(f);
-      if (sv.length === 1) {
-        const type = sv[0];
-        return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><div class="step" data-k="${k}"><p>Booking ${type}:</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" data-wa="${k}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div></div></li>`;
-      }
       return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" ${sv.length ? '' : 'disabled'}>${sv.length ? 'Booking ' + sv.join(' / ') : 'Booking ditutup'}</button><div class="step" hidden></div></li>`;
-    }).join('') : '<li style="grid-column:1/-1"><p style="color:#94a3b8;font-size:.85rem">Tidak ada fotografer yang cocok dengan filter.</p></li>';
+    }).join('') : '<li style="grid-column:1/-1;min-height:auto"><p style="color:#94a3b8;font-size:.85rem">Tidak ada fotografer yang cocok dengan filter.</p></li>';
   }
   let toastTimer = null;
   const showToast = msg => {
@@ -2932,7 +2937,9 @@ html.jd-book #jdPage{display:block}
     if (t.dataset.wa !== undefined) { track('booking', f.name); return; }
     if (t === go) {
       closeAllSteps();
-      go.hidden = true; step.hidden = false; step.innerHTML = pick(f);
+      const sv = services(f);
+      go.hidden = true; step.hidden = false;
+      step.innerHTML = sv.length === 1 ? link(f, k, sv[0]) : pick(f);
     } else if (t.hasAttribute('data-cancel')) {
       step.hidden = true;
       if (go) go.hidden = false;
