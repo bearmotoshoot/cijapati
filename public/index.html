@@ -85,6 +85,52 @@
 }
 </style>
 <style id="cijapati-ui-upgrade">
+/* ===== Foto Cijapati: Unified Design Tokens ===== */
+:root {
+  --fc-border: rgba(125,211,252,.16);
+  --fc-border-hover: rgba(34,211,238,.55);
+  --fc-cyan: #22d3ee;
+  --fc-cyan-hi: #67e8f9;
+  --fc-muted: #a8c0d6;
+  --fc-r-card: 1.1rem;
+  --fc-r-ctrl: .75rem;
+  --fc-r-pill: 999px;
+}
+
+/* Seragamkan kontras teks sekunder & border kartu (adil untuk semua fotografer) */
+.hero-plate, .album-tile, .jd-card, .sp-card, .fg-list > li {
+  border-color: var(--fc-border);
+  border-radius: var(--fc-r-card);
+}
+@media(hover:hover){
+  .album-tile:hover, .jd-card:hover, .sp-card:hover, .fg-list > li:hover {
+    border-color: var(--fc-border-hover);
+  }
+}
+.site-footer, .jd-page-head p, #albumMeta, .brand-sub {
+  color: var(--fc-muted);
+}
+
+/* Ikon SVG seragam pada tombol pill & aksi */
+.pwa-install-btn .ico,
+.jd-pill-btn .ico {
+  width: .92em;
+  height: .92em;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jd-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border-radius: var(--fc-r-pill);
+  border-color: var(--fc-border);
+}
+
 /* ===== Foto Cijapati: UI, Responsiveness & Performance Upgrade ===== */
 
 /* Smooth GPU-friendly rendering for below-the-fold lists */
@@ -597,9 +643,9 @@
       <p id="jdSub">Memuat jadwal…</p>
     </div>
     <div class="jd-actions-bar" style="margin:0">
-      <button type="button" id="jdCalBtn" class="jd-pill-btn">📅 Simpan ke Kalender</button>
-      <button type="button" id="jdIcsBtn" class="jd-pill-btn">⬇ Unduh .ics</button>
-      <button type="button" id="jdShareBtn" class="jd-pill-btn">↗ Bagikan</button>
+      <button type="button" id="jdCalBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Simpan ke Kalender</button>
+      <button type="button" id="jdIcsBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Unduh .ics</button>
+      <button type="button" id="jdShareBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>Bagikan</button>
     </div>
   </div>
   <div class="jd-tools">
@@ -686,7 +732,7 @@
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
       <div class="sp-head-actions">
         <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-          <span aria-hidden="true">⬇</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
           <span>Pasang Aplikasi</span>
         </button>
         <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
@@ -706,7 +752,7 @@
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
       <div class="sp-head-actions">
         <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-          <span aria-hidden="true">⬇</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
           <span>Pasang Aplikasi</span>
         </button>
         <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
@@ -736,7 +782,7 @@
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
       <div class="sp-head-actions">
         <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-          <span aria-hidden="true">⬇</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
           <span>Pasang Aplikasi</span>
         </button>
         <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
@@ -818,7 +864,7 @@
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
       <div class="sp-head-actions">
         <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-          <span aria-hidden="true">⬇</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
           <span>Pasang Aplikasi</span>
         </button>
         <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
@@ -1895,7 +1941,7 @@
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
       <div class="sp-head-actions">
         <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-          <span aria-hidden="true">⬇</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
           <span>Pasang Aplikasi</span>
         </button>
         <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
