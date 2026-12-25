@@ -2688,6 +2688,16 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 </script>
 <style>
 #view-home .hero-plate{position:relative;margin-bottom:.75rem}
+@media (min-width:901px){
+#view-home .hero-plate{height:auto!important;min-height:0!important;padding:1.4rem 1.75rem!important;align-items:center}
+#view-home .hero-side{margin:0!important;align-self:center}
+#view-home .hero-desc{margin-bottom:0!important;padding-bottom:0!important}
+#view-home .jd-wrap{margin:1.1rem 0 1rem!important}
+#view-home .albums{margin:.85rem 0 0!important}
+#view-home .section-head{margin-bottom:.5rem!important}
+#view-home .album-grid[data-count="1"] .album-tile{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:0!important;height:auto!important;padding:.9rem 1.35rem!important;gap:1.25rem}
+#view-home .album-grid[data-count="1"] .album-tile>*{margin:0!important}
+}
 .jd-wrap{position:relative;z-index:2;margin:1rem 0 .75rem;clear:both}
 .jd-wrap[hidden]{display:none}
 .jd-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
