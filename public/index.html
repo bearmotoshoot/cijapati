@@ -1722,6 +1722,9 @@
 (() => {
 
 const API = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di akhir
+let changed = false;
+const realFetch = window.fetch;
+const fetch = (url, opt) => { if (opt?.method && opt.method !== 'GET' && !/\/api\/(login|register)$/.test(url)) changed = true; return realFetch(url, opt); };
 const CDN = 'https://cdn.fotocijapati.my.id'; // file publik langsung dari R2, tanpa Worker
 const $ = s => document.querySelector(s);
 // Nama selalu satu baris: huruf diperkecil bila tidak muat
@@ -2306,7 +2309,7 @@ async function adminPanel() {
         <div id="rows" class="grid md:grid-cols-2 gap-2">${(d.supports || []).map(supportRow).join('')}</div>
         <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
       <button class="btn cta w-full">Simpan konfigurasi</button></form>
-    <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button><button type="button" id="bDel" class="btn shrink-0 text-rose-300">Hapus</button></div></div>`);
+    <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><button type="button" id="syncD1" class="btn w-full">Salin ulang data ke D1</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button><button type="button" id="bDel" class="btn shrink-0 text-rose-300">Hapus</button></div></div>`);
   $('#dlg').classList.add('big');
   $('#dOut').classList.remove('hidden'); $('#dOut').onclick = logout;
   $('#backFG').onclick = () => dashboard();
@@ -2414,6 +2417,13 @@ async function adminPanel() {
     const r = await call('admin/backup-now', 'POST', {}, auth);
     await loadBackups(); say('Backup selesai.' + rest(r));
   });
+  $('#syncD1').onclick = e => run(e.target, async () => {
+    try {
+      const r = await call('admin/sync-d1', 'POST', {}, auth);
+      const msg = `D1: ${r.users}/${r.r2Users} akun, ${r.sessions}/${r.r2Sessions} sesi`;
+      say(msg); toast(msg);
+    } catch (err) { toast(err.message); throw err; }
+  });
   $('#bRestore').onclick = e => {
     const name = $('#bList').value;
     if (!name || !confirm('Tambahkan kembali akun, sesi, dan foto yang hilang dari backup ini? Sesi yang sengaja dihapus setelah backup juga akan muncul lagi.')) return;
@@ -2472,9 +2482,6 @@ const syncLogin = () => { $('#hLogin').textContent = $('#btnLogin').textContent;
 new MutationObserver(syncLogin).observe($('#btnLogin'), { childList: true });
 syncLogin();
 
-let changed = false;
-const realFetch = window.fetch;
-const fetch = (url, opt) => { if (opt?.method && opt.method !== 'GET' && !/\/api\/(login|register)$/.test(url)) changed = true; return realFetch(url, opt); };
 document.getElementById('loginLink').addEventListener('click', (e) => { e.preventDefault(); $('#btnLogin').click(); });
 $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) location.reload(); });
 
