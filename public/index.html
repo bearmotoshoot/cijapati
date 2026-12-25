@@ -1054,34 +1054,36 @@
     $('#homeDateBox').hidden = !counts.size;
     $('#homeDateList').innerHTML = Array.from(counts.keys()).sort().reverse()
       .map((d) => `<button type="button" role="option" aria-selected="false" data-date="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)})${icon('check')}</button>`).join('');
-    const fgCount = $('#fgCount');
-    if (fgCount) { fgCount.hidden = !people.size; fgCount.textContent = `${people.size} fotografer`; }
-    $('#fgState').hidden = people.size > 0;
-    $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
-    $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
-      .map((fg) => { const cover = coverUrl(fg.cover); return `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} sesi</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`; }).join('');
-    // Gabungkan FG aktif yang belum pernah unggah sesi agar semua akun aktif tampil
+    if (Array.isArray(window._allFgItems)) {
+      window._allFgItems.forEach((u) => {
+        const k = String(u.name || '').trim().toLowerCase();
+        if (k && !people.has(k)) people.set(k, { name: u.name, cover: u.logo || '', sessions: 0, latest: '' });
+      });
+    }
+    const renderFgList = () => {
+      const fgCount = $('#fgCount');
+      if (fgCount) { fgCount.hidden = !people.size; fgCount.textContent = `${people.size} fotografer`; }
+      $('#fgState').hidden = people.size > 0;
+      $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
+      $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
+        .map((fg) => {
+          const cover = coverUrl(fg.cover);
+          if (!fg.sessions) return `<li><a href="#fotografer"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>0 sesi</em><span><b>${esc(fg.name)}</b><small>Belum ada sesi</small></span></a></li>`;
+          return `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} sesi</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`;
+        }).join('');
+    };
+    renderFgList();
     if (!window._allFgLoaded) {
       window._allFgLoaded = true;
       fetch(`${API}/api/photographers`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((data) => {
-        if (!data || !Array.isArray(data.items)) return;
-        let added = false;
+        if (!data || !Array.isArray(data.items)) { window._allFgLoaded = false; return; }
+        window._allFgItems = data.items;
         data.items.forEach((u) => {
           const k = String(u.name || '').trim().toLowerCase();
-          if (!k || people.has(k)) return;
-          people.set(k, { name: u.name, cover: u.logo || '', sessions: 0, latest: '' });
-          added = true;
+          if (k && !people.has(k)) people.set(k, { name: u.name, cover: u.logo || '', sessions: 0, latest: '' });
         });
-        if (!added) return;
-        if (fgCount) { fgCount.hidden = !people.size; fgCount.textContent = `${people.size} fotografer`; }
-        $('#fgState').hidden = people.size > 0;
-        $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
-          .map((fg) => {
-            const cover = coverUrl(fg.cover);
-            if (!fg.sessions) return `<li><a href="#fotografer"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>0 sesi</em><span><b>${esc(fg.name)}</b><small>Belum ada sesi</small></span></a></li>`;
-            return `<li><a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} sesi</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`;
-          }).join('');
-      }).catch(() => {});
+        renderFgList();
+      }).catch(() => { window._allFgLoaded = false; });
     }
   }
 
@@ -2778,12 +2780,12 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-empty-box a{min-height:40px;display:inline-flex;align-items:center;padding:.4rem .9rem;border-radius:999px;background:#22d3ee;color:#06141b;font-weight:700;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){
 #view-fg .fg-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.55rem!important}
-#view-fg .fg-list li a{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important;overflow:hidden!important}
-#view-fg .fg-list img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important;display:block!important}
+#view-fg .fg-list li a{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important;overflow:hidden!important;height:auto!important;aspect-ratio:auto!important}
+#view-fg .fg-list img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important;display:block!important;flex:none!important}
 #view-fg .fg-list li span{position:static!important;inset:auto!important;background:none!important;padding:.35rem .3rem .4rem!important;text-align:left!important;display:flex!important;flex-direction:column!important;gap:.1rem!important}
 #view-fg .fg-list li b{font-size:.7rem!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #view-fg .fg-list li small{display:none!important}
-#view-fg .fg-list li em{top:.25rem!important;right:.25rem!important;font-size:.58rem!important;padding:.1rem .32rem!important}
+#view-fg .fg-list li em{position:absolute!important;top:.25rem!important;right:.25rem!important;z-index:2!important;font-size:.58rem!important;padding:.1rem .32rem!important}
 #view-album .session-card{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:.45rem .65rem!important;padding:.6rem!important;align-items:center!important}
 #view-album .session-card .card-cover{width:64px!important;height:64px!important;grid-row:1 / span 2!important}
 #view-album .session-card .card-body{display:contents!important}
