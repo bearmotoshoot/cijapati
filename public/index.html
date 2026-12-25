@@ -2515,13 +2515,13 @@ function logoForm() {
 }
 
 /* ---------- Dashboard ---------- */
-const FG_TABS = [['sesi', 'Sesi saya'], ['tambah', 'Tambah sesi'], ['jadwal', 'Jadwal'], ['profil', 'Profil'], ['sandi', 'Password']];
+const FG_TABS = [['sesi', 'Sesi saya'], ['jadwal', 'Jadwal'], ['profil', 'Profil'], ['sandi', 'Password']];
 function dashboard(tab = 'sesi') {
   const save = label => `<button class="btn cta w-full">${label}</button>`;
   open('Halo, ' + me.name.toUpperCase(), `<div class="phead">${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `</div>
-    <div data-panel="sesi" class="space-y-2">
-      <div class="fgbar"><select id="mMonth" aria-label="Bulan"></select>${dateBar}<select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
-      <div id="pickCal" class="hidden glass p-2"></div>
+    <div data-panel="sesi" class="space-y-3">
+      <section class="fg-add"><h3>Tambah sesi</h3><div id="addSessionForm"></div></section>
+      <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
     <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
     <div data-panel="profil" class="space-y-2">
@@ -2539,7 +2539,7 @@ function dashboard(tab = 'sesi') {
   logoForm();
   fgSchedule();
   fgServices();
-  $('[data-pane="tambah"]').onclick = () => sessionForm();
+  sessionForm(null, true);
   $('#dOut').classList.remove('hidden');
   $('#dOut').onclick = logout;
   $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
@@ -2548,14 +2548,14 @@ function dashboard(tab = 'sesi') {
   $('#fs2').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     saveToken((await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) })).token); e.target.reset(); say('Password diganti');
   }); };
-  let day = () => '';
   const list = () => {
     const dir = $('#mSort').value === 'old' ? -1 : 1;
     mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
-    $('#mine').innerHTML = mine.map((x, i) => (day() && x.date !== day()) ? '' : `<div class="row sesi">
-      <div class="s1">${img(x.cover, 'w-8 h-8 rounded')}<b>${esc(fmtDate(x.date))}</b><span>${esc(x.start)}–${esc(x.end)}</span>${x.hidden ? '<em>Tersembunyi</em>' : ''}</div>
-      <div class="s2"><button class="btn sm" data-hide="${i}">${x.hidden ? 'Tampil' : 'Sembunyi'}</button><button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button><button type="button" class="btn sm" data-copy="${esc(x.link)}">Salin</button>${/^https:\/\//.test(x.link) ? `<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">Buka</a>` : ''}</div></div>`).join('')
-      || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi di bulan ini. Pilih bulan lain atau tekan "Tambah sesi".'}</p>`;
+    const ico = { copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>', open:'<svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>', del:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>', eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>', hidden:'<svg viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>', edit:'<svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.5 6 3.5 3.5"/></svg>' };
+    $('#mine').innerHTML = mine.map((x, i) => `<div class="row sesi">
+      <div class="s1">${img(x.cover, 'w-8 h-8 rounded')}<div class="smeta"><b>${esc(fmtDate(x.date))}</b><span>${esc(x.start)}–${esc(x.end)} WIB</span>${x.hidden ? '<em>Tersembunyi</em>' : ''}<a class="slink" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></div></div>
+      <div class="s2"><button type="button" class="btn icon-btn edit-action" data-edit="${i}" aria-label="Edit sesi" title="Edit">${ico.edit}</button><button type="button" class="btn icon-btn" data-hide="${i}" aria-label="${x.hidden ? 'Tampilkan sesi' : 'Sembunyikan sesi'}" title="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}">${x.hidden ? ico.hidden : ico.eye}</button><button type="button" class="btn icon-btn" data-copy="${esc(x.link)}" aria-label="Salin link" title="Salin">${ico.copy}</button>${/^https:\/\//.test(x.link) ? `<a class="btn icon-btn" href="${esc(x.link)}" target="_blank" rel="noopener" aria-label="Buka galeri" title="Buka">${ico.open}</a>` : ''}<button type="button" class="btn icon-btn danger" data-del="${i}" aria-label="Hapus sesi" title="Hapus">${ico.del}</button></div></div>`).join('')
+      || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi pada bulan ini.'}</p>`;
   };
   run(null, async () => {
     const res = await call('sessions?month=' + myMonth);
@@ -2567,42 +2567,48 @@ function dashboard(tab = 'sesi') {
     dropdown($('#mMonth'));
     $('#mSort').value = mySort;
     dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
-    day = dateFilter(mine.map(x => x.date), () => { if (day()) $('#pickDay').textContent = dmy(day()); else $('#pickDay').textContent = 'Cari tanggal'; list(); });
-    $('#pickDay').textContent = 'Cari tanggal';
     $('#mMonth').onchange = () => { myMonth = $('#mMonth').value; dashboard(); };
     $('#mSort').onchange = () => { mySort = $('#mSort').value; list(); }; list();
     $('#mine').onclick = e => {
-      const { edit, del, copy, hide } = e.target.dataset;
-      if (hide) run(e.target, async () => {
+      const action = e.target.closest('[data-edit],[data-del],[data-copy],[data-hide]');
+      if (!action) return;
+      const { edit, del, copy, hide } = action.dataset;
+      if (hide !== undefined) run(action, async () => {
         const x = mine[hide];
         await call(`sessions/${x.id}/visibility`, 'PUT', { month: x.month, hidden: !x.hidden }); dashboard(); loadIndex(true);
       });
-      if (copy) copyText(copy);
-      if (edit) sessionForm(mine[edit]);
-      if (del && confirm(`Hapus sesi ${fmtDate(mine[del].date)}?`)) run(e.target, async () => {
+      if (copy !== undefined) copyText(copy);
+      if (edit !== undefined) sessionForm(mine[edit]);
+      if (del !== undefined && confirm(`Hapus sesi ${fmtDate(mine[del].date)}?`)) run(action, async () => {
         await call(`sessions/${mine[del].id}?month=${mine[del].month}`, 'DELETE'); dashboard(); loadIndex(true);
       });
     };
   });
 }
-async function sessionForm(x) {
+async function sessionForm(x, inline = false) {
   if (!SPOTS.length) await loadSpots();
   if (!x && !me.logo) {
     try { await refreshMe(); } catch (e) { return say(e.message); }
-    if (!me.logo) return dashboard('profil');
+    if (!me.logo) {
+      if (inline) {
+        $('#addSessionForm').innerHTML = '<p class="text-xs text-slate-400">Unggah logo fotografer terlebih dahulu sebelum menambahkan sesi.</p><button type="button" id="goProfile" class="btn sm mt-2">Buka Profil</button>';
+        $('#goProfile').onclick = () => dashboard('profil');
+        return;
+      }
+      return dashboard('profil');
+    }
   }
   editing = x;
   let last = {};
   try { last = JSON.parse(localStorage.getItem('cjLast:' + me.username)) || {}; } catch {}
   const pre = x || last;
-  open(x ? 'Edit sesi' : 'Tambah sesi', `${x ? '' : tabBar(FG_TABS)}<form id="fs" class="space-y-3">
-    <div class="text-sm">Tanggal jepret<button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><input type="hidden" name="spot" value="${esc(x?.spot || SPOTS[0] || 'Cijapati')}">
-    <div class="grid grid-cols-2 gap-2">${timeField('start', 'Jam mulai', pre.start)}${timeField('end', 'Jam selesai', pre.end)}</div>
+  const formMarkup = `<form id="fs" class="fg-session-form">
+    <div class="fg-date-field"><label>Tanggal jepret</label><button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><input type="hidden" name="spot" value="${esc(x?.spot || SPOTS[0] || 'Cijapati')}">
+    <div class="fg-time-field">${timeField('start', 'Jam mulai', pre.start)}</div><div class="fg-time-field">${timeField('end', 'Jam selesai', pre.end)}</div>
     <div class="linkrow">${field('link', 'Link album/galeri', 'url', x?.link, 'required pattern="https://.*" placeholder="https://"')}<button type="button" id="paste" class="btn">Tempel</button></div>
-    <button class="btn cta w-full">Simpan sesi</button></form><button id="back" class="btn w-full">Kembali</button>`);
-  if (!x) $('#dOut').classList.remove('hidden'); // tab Tambah sesi
-  $('#back').onclick = () => dashboard();
-  document.querySelectorAll('[data-pane]').forEach(b => { b.setAttribute('aria-selected', b.dataset.pane === 'tambah'); if (b.dataset.pane !== 'tambah') b.onclick = () => dashboard(b.dataset.pane); });
+    <button class="btn cta fg-save">${x ? 'Simpan perubahan' : 'Simpan sesi'}</button>${x ? '<button type="button" id="back" class="btn fg-cancel">Batal</button>' : ''}</form>`;
+  if (inline) $('#addSessionForm').innerHTML = formMarkup;
+  else { open('Edit sesi', formMarkup); $('#back').onclick = () => dashboard(); }
   const linkIn = $('#fs').elements.link;
   const useLink = t => { const url = t.match(/https:\/\/\S+/)?.[0]; if (url) linkIn.value = url; return !!url; };
   linkIn.onpaste = e => { if (useLink(e.clipboardData.getData('text'))) e.preventDefault(); };
@@ -3914,6 +3920,50 @@ html.jd-book #jdPage{display:block}
 #dlg .dd-list{overflow-y:auto!important;max-height:12rem}
 #jdAdmin .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
 #jdAdmin .row p{grid-column:1/-1}
+
+/* FG dashboard: form sesi menyatu dengan tab Sesi Saya */
+#dlg .fg-add{padding:.8rem;border:1px solid rgba(125,211,252,.18);border-radius:.9rem;background:linear-gradient(145deg,rgba(16,30,50,.7),rgba(8,17,30,.78))}
+#dlg .fg-add h3{font-size:.9rem;font-weight:700;margin:0 0 .55rem;color:#eaf6ff}
+#dlg .fg-session-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.55rem;align-items:end}
+#dlg .fg-session-form label{font-size:.72rem;color:#a8c0d6}
+#dlg .fg-session-form .inp{width:100%;min-width:0;min-height:2.35rem;font-size:.78rem}
+#dlg .fg-session-form .fg-date-field{min-width:0}
+#dlg .fg-session-form .fg-time-field{min-width:0}
+#dlg .fg-session-form .linkrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:end}
+#dlg .fg-session-form .linkrow label{min-width:0}
+#dlg .fg-session-form .fg-save{grid-column:1/-1;width:100%;min-height:2.35rem}
+#dlg .fg-session-form .fg-cancel{grid-column:1/-1}
+#dlg .fgbar{display:grid;grid-template-columns:minmax(0,1fr) auto!important;gap:.5rem;align-items:center}
+#dlg .fgbar .dd-btn{min-height:2.25rem}
+#dlg .fgbar .dd-icon .dd-btn{width:2.5rem;min-width:2.5rem;padding:0!important;justify-content:center}
+#dlg .row.sesi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem}
+#dlg .sesi .s1{min-width:0;align-items:flex-start;white-space:normal}
+#dlg .smeta{display:flex;flex-direction:column;gap:.12rem;min-width:0}
+#dlg .smeta b{font-size:.8rem}
+#dlg .smeta span{font-size:.72rem}
+#dlg .smeta em{font-size:.68rem;color:#fda4af}
+#dlg .slink{display:block;max-width:100%;overflow-wrap:anywhere;color:#67d9ed;text-decoration:underline;text-underline-offset:2px;font-size:.7rem;line-height:1.25}
+#dlg .sesi .s2{display:flex;flex-wrap:nowrap;align-items:center;gap:.28rem;margin:0}
+#dlg .sesi .icon-btn{width:2.15rem;height:2.15rem;min-height:2.15rem;flex:0 0 2.15rem;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+#dlg .sesi .icon-btn svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dlg .sesi .icon-btn.danger{color:#fda4af}
+#dlg .sesi .edit-action{opacity:0;pointer-events:none;transition:opacity .15s}
+@media(hover:hover){#dlg .sesi:hover .edit-action{opacity:1;pointer-events:auto}}
+#dlg .sesi:focus-within .edit-action{opacity:1;pointer-events:auto}
+@media(max-width:520px){
+ #dlg .fg-session-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+ #dlg .fg-session-form .fg-date-field{grid-column:auto}
+ #dlg .fg-session-form .fg-time-field{grid-row:auto}
+ #dlg .fg-session-form .fg-date-field .inp{font-size:.68rem;padding-left:.35rem;padding-right:.2rem}
+ #dlg .fg-session-form .fg-time-field .inp{font-size:.68rem;padding-left:.3rem;padding-right:.15rem}
+ #dlg .fg-session-form label{font-size:.66rem}
+ #dlg .row.sesi{grid-template-columns:minmax(0,1fr) auto;gap:.35rem;padding:.55rem}
+ #dlg .sesi .s2{gap:.2rem}
+ #dlg .sesi .icon-btn{width:1.9rem;height:1.9rem;min-height:1.9rem;flex-basis:1.9rem}
+ #dlg .sesi .icon-btn svg{width:.9rem;height:.9rem}
+ #dlg .smeta b{font-size:.74rem}
+ #dlg .slink{font-size:.65rem}
+}
 </style>
 </body>
 </html>
