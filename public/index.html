@@ -509,7 +509,7 @@
   </div>
 </header>
 
-<div id="jdPage"><a href="#" class="jd-back">← Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
+<div id="jdPage"><a href="#/" class="back-chip jd-back"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
 
 <main id="view-home" class="shell home">
   <section class="hero-plate" aria-labelledby="hero-title">
@@ -2075,6 +2075,22 @@ async function adminSchedule() {
     draw();
   } catch (e) { say(e.message); }
 }
+function fgServices() {
+  const foto = $('#svFoto'), video = $('#svVideo');
+  if (!foto) return;
+  const show = () => { foto.checked = me.foto !== false; video.checked = me.video !== false; };
+  const save = async () => {
+    foto.disabled = video.disabled = true;
+    try {
+      saveMe((await call('me/services', 'PUT', { foto: foto.checked, video: video.checked })).user);
+      say('Layanan booking tersimpan'); window.loadJadwal();
+    } catch (e) { say(e.message); }
+    show(); foto.disabled = video.disabled = false;
+  };
+  show();
+  foto.onchange = video.onchange = save;
+  call('me').then(r => { saveMe(r.user); show(); }).catch(() => {});
+}
 async function fgSchedule() {
   const box = $('#jdMine');
   if (!box) return;
@@ -2186,7 +2202,7 @@ function dashboard(tab = 'sesi') {
       <div class="fgbar"><select id="mMonth" aria-label="Bulan"></select>${dateBar}<select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="pickCal" class="hidden glass p-2"></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
-    <div data-panel="jadwal" class="space-y-2"><div id="jdMine" class="list">Memuat jadwal…</div></div>
+    <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
     <div data-panel="profil" class="space-y-2">
       <div class="text-sm space-y-2">
         <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
@@ -2201,6 +2217,7 @@ function dashboard(tab = 'sesi') {
   loadSpots();
   logoForm();
   fgSchedule();
+  fgServices();
   $('[data-pane="tambah"]').onclick = () => sessionForm();
   $('#dOut').classList.remove('hidden');
   $('#dOut').onclick = logout;
@@ -2579,7 +2596,6 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 #jdPage{display:none;max-width:760px;margin:0 auto;padding:1rem}
 html.jd-book main,html.jd-book footer{display:none!important}
 html.jd-book #jdPage{display:block}
-.jd-back{color:#67e8f9;font-size:.9rem}
 #jdPage h2{font:italic 700 1.4rem 'Chakra Petch',sans-serif;text-transform:uppercase;margin-top:.6rem}
 #jdSub,#jdNote{font-size:.85rem;color:#67e8f9;margin-bottom:.6rem}
 #jdList{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
@@ -2659,6 +2675,16 @@ html.jd-book #jdPage{display:block}
 #jdList .step p{font-size:.75rem;color:#94a3b8;margin:0 0 .3rem}
 #jdList .opt button{flex:1;padding:.45rem;border-radius:999px;border:1px solid rgba(34,211,238,.5);background:transparent;color:#e2e8f0;font-weight:700;font-size:.85rem;cursor:pointer}
 #jdList .back{margin-top:.35rem;background:none;border:0;color:#67e8f9;font-size:.75rem;cursor:pointer}
+.jd-back{gap:.375rem;text-decoration:none}
+#jdList .go:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+.jd-serv{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;padding:.55rem .65rem;border:1px solid rgba(34,211,238,.3);border-radius:.6rem;font-size:.85rem}
+.jd-serv p{flex:1;font-weight:700}
+.jd-serv label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.jd-serv input{appearance:none;width:2.4rem;height:1.3rem;border-radius:999px;background:#334155;position:relative;cursor:pointer}
+.jd-serv input::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1rem;height:1rem;border-radius:50%;background:#fff;transition:left .15s}
+.jd-serv input:checked{background:#22d3ee}
+.jd-serv input:checked::after{left:1.25rem}
+#dlg .tabs:has([data-pane=sandi]){display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:auto;justify-content:space-between;gap:.1rem}
 </style>
 <script>
 (() => {
@@ -2674,7 +2700,8 @@ html.jd-book #jdPage{display:block}
   if (location.hash.startsWith('#booking=')) document.documentElement.classList.add('jd-book');
   const wanted = () => location.hash.match(/^#booking=(\d{4}-\d{2}-\d{2})$/)?.[1];
   const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" data-pick>‹ Ganti pilihan</button>`;
-  const pick = '<p>Pilih layanan</p><div class="opt"><button type="button" data-type="Foto">Foto</button><button type="button" data-type="Video">Video</button></div>';
+  const services = f => ['Foto', 'Video'].filter(t => f[t.toLowerCase()] !== false);
+  const pick = f => `<p>Pilih layanan</p><div class="opt">${services(f).map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div>`;
   const message = (f, type) => `Halo ${f.name}, saya mau Booking ${type} pada ${long(items[i].date)}. Apakah masih tersedia?`;
   function draw() {
     const x = items[i], n = x.fg.length;
@@ -2691,7 +2718,7 @@ html.jd-book #jdPage{display:block}
     q('jdOpen').href = `#booking=${x.date}`;
     q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
     q('jdNote').textContent = '';
-    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}">Booking</button><div class="step" hidden></div></li>`).join('');
+    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" ${services(f).length ? '' : 'disabled'}>${services(f).length ? 'Booking ' + services(f).join(' / ') : 'Booking ditutup'}</button><div class="step" hidden></div></li>`).join('');
   }
   q('jdPrev').onclick = () => { i--; draw(); };
   q('jdNext').onclick = () => { i++; draw(); };
@@ -2706,8 +2733,8 @@ html.jd-book #jdPage{display:block}
     }
     if (t === go) {
       q('jdList').querySelectorAll('li').forEach(li => { li.querySelector('.go').hidden = false; li.querySelector('.step').hidden = true; });
-      go.hidden = true; step.hidden = false; step.innerHTML = pick;
-    } else if (t.hasAttribute('data-pick')) step.innerHTML = pick;
+      go.hidden = true; step.hidden = false; step.innerHTML = pick(f);
+    } else if (t.hasAttribute('data-pick')) step.innerHTML = pick(f);
     else step.innerHTML = link(f, k, t.dataset.type);
   };
   // Halaman booking pindah di tab yang sama lewat alamat #booking=TANGGAL
