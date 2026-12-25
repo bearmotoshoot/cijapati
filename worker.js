@@ -121,19 +121,6 @@ async function d1ReadUsers(env) {
   const { results } = await env.DB.prepare('SELECT username,name,wa,ig,logo,salt,hash,role,pending,disabled FROM users').all();
   return results && results.length ? { users: results.map(rowToUser) } : null;
 }
-async function d1SyncUsers(env, users) {
-  if (!env.DB || !Array.isArray(users)) return;
-  const stmts = [env.DB.prepare('DELETE FROM users')];
-  for (const u of users) {
-    stmts.push(env.DB.prepare(
-      'INSERT OR REPLACE INTO users (username,name,wa,ig,logo,salt,hash,role,pending,disabled) VALUES (?,?,?,?,?,?,?,?,?,?)'
-    ).bind(
-      u.username, u.name || u.username, u.wa || '', u.ig || '', u.logo || '',
-      u.salt || '', u.hash || '', u.role || 'fg', u.pending ? 1 : 0, u.disabled ? 1 : 0
-    ));
-  }
-  await env.DB.batch(stmts);
-}
 async function d1ReadConfig(env) {
   const row = await env.DB.prepare("SELECT value FROM config WHERE key = 'app'").first();
   if (!row || !row.value) return null;
@@ -145,27 +132,62 @@ async function d1WriteConfig(env, data) {
     "INSERT OR REPLACE INTO config (key, value, updated_at) VALUES ('app', ?, datetime('now'))"
   ).bind(JSON.stringify(data)).run();
 }
-async function d1UpsertSession(env, s, month) {
-  if (!env.DB || !s) return;
-  await env.DB.prepare(
-    'INSERT OR REPLACE INTO sessions (id,owner,name,date,month,start,end,spot,link,cover) VALUES (?,?,?,?,?,?,?,?,?,?)'
-  ).bind(
-    s.id, s.owner || '', s.name || '', s.date || '', month,
-    s.start || '', s.end || '', s.spot || 'Cijapati', s.link || '', s.cover || ''
-  ).run();
+// Semua baris dikirim sebagai satu JSON, jadi jumlah query tetap kecil berapa pun datanya
+const USER_COLS = ['username','name','wa','ig','logo','salt','hash','role','pending','disabled'];
+const SESSION_COLS = ['id','owner','name','date','month','start','end','spot','link','cover'];
+const insertRows = (env, table, cols, rows) => env.DB.prepare(
+  `INSERT OR REPLACE INTO ${table} (${cols.map(c => `"${c}"`).join(',')}) ` +
+  `SELECT ${cols.map(c => `json_extract(value,'$.${c}')`).join(',')} FROM json_each(?)`
+).bind(JSON.stringify(rows));
+const userRow = u => ({
+  username: u.username, name: u.name || u.username, wa: u.wa || '', ig: u.ig || '', logo: u.logo || '',
+  salt: u.salt || '', hash: u.hash || '', role: u.role || 'fg', pending: u.pending ? 1 : 0, disabled: u.disabled ? 1 : 0
+});
+const sessionRow = (s, month) => ({
+  id: s.id, owner: s.owner || '', name: s.name || '', date: s.date || '', month,
+  start: s.start || '', end: s.end || '', spot: s.spot || 'Cijapati', link: s.link || '', cover: s.cover || ''
+});
+// Hanya baris yang berubah atau hilang
+function diff(before, after, key) {
+  const old = new Map(before.map(x => [x[key], JSON.stringify(x)]));
+  const keep = new Set(after.map(x => x[key]));
+  return {
+    changed: after.filter(x => old.get(x[key]) !== JSON.stringify(x)),
+    removed: before.filter(x => !keep.has(x[key])).map(x => x[key])
+  };
 }
-async function d1SyncMonth(env, month, items) {
-  if (!env.DB || !Array.isArray(items)) return;
-  const stmts = [env.DB.prepare('DELETE FROM sessions WHERE month = ?').bind(month)];
-  for (const s of items) {
-    stmts.push(env.DB.prepare(
-      'INSERT OR REPLACE INTO sessions (id,owner,name,date,month,start,end,spot,link,cover) VALUES (?,?,?,?,?,?,?,?,?,?)'
-    ).bind(
-      s.id, s.owner || '', s.name || '', s.date || '', month,
-      s.start || '', s.end || '', s.spot || 'Cijapati', s.link || '', s.cover || ''
-    ));
+async function d1SaveUsers(env, before, after) {
+  const { changed, removed } = diff(before.map(userRow), after.map(userRow), 'username');
+  const stmts = [];
+  if (removed.length) stmts.push(env.DB.prepare('DELETE FROM users WHERE username IN (SELECT value FROM json_each(?))').bind(JSON.stringify(removed)));
+  if (changed.length) stmts.push(insertRows(env, 'users', USER_COLS, changed));
+  if (stmts.length) await env.DB.batch(stmts);
+}
+async function d1SaveMonth(env, month, before, after) {
+  const { changed, removed } = diff(before.map(s => sessionRow(s, month)), after.map(s => sessionRow(s, month)), 'id');
+  const stmts = [];
+  // "month = ?" menjaga sesi yang baru dipindah ke bulan lain agar tidak ikut terhapus
+  if (removed.length) stmts.push(env.DB.prepare('DELETE FROM sessions WHERE month = ? AND id IN (SELECT value FROM json_each(?))').bind(month, JSON.stringify(removed)));
+  if (changed.length) stmts.push(insertRows(env, 'sessions', SESSION_COLS, changed));
+  if (stmts.length) await env.DB.batch(stmts);
+}
+// Salin ulang seluruh isi R2 ke D1 (tombol di panel admin). Error sengaja diteruskan agar terlihat.
+async function d1Resync(env) {
+  if (!env.DB) throw new Fail('Binding DB belum terhubung', 500);
+  const users = (await read(env, USERS, { users: [] })).users;
+  const sessions = await allItems(env);
+  const confFile = await env.R2_BUCKET.get(CONF);
+  try {
+    const stmts = [env.DB.prepare('DELETE FROM users'), env.DB.prepare('DELETE FROM sessions')];
+    if (users.length) stmts.push(insertRows(env, 'users', USER_COLS, users.map(userRow)));
+    if (sessions.length) stmts.push(insertRows(env, 'sessions', SESSION_COLS, sessions.map(s => sessionRow(s, s.month))));
+    await env.DB.batch(stmts); // satu transaksi: bila gagal, data D1 lama tetap utuh
+    if (confFile) await d1WriteConfig(env, await confFile.json());
+  } catch (e) {
+    throw new Fail('D1 Error: ' + (e?.message || String(e)), 500);
   }
-  await env.DB.batch(stmts);
+  const count = async t => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n;
+  return { users: await count('users'), r2Users: users.length, sessions: await count('sessions'), r2Sessions: sessions.length };
 }
 
 async function read(env, key, fallback) {
@@ -183,6 +205,7 @@ async function mutate(env, ctx, req, key, fallback, fn) {
   for (let i = 0; i < 5; i++) {
     const o = await env.R2_BUCKET.get(key);
     const data = o ? await o.json() : structuredClone(fallback);
+    const before = structuredClone(data);
     const result = await fn(data);
     const ok = await env.R2_BUCKET.put(key, JSON.stringify(data), {
       onlyIf: o ? { etagMatches: o.etag } : { etagDoesNotMatch: '*' },
@@ -191,8 +214,8 @@ async function mutate(env, ctx, req, key, fallback, fn) {
     if (ok) {
       if (env.DB) {
         const m = key.match(/^cijapati-dir\/(\d{4}-\d{2})\.json$/);
-        if (key === USERS) await d1SyncUsers(env, data.users).catch(e => console.error('D1 sync users:', e?.message));
-        else if (m) await d1SyncMonth(env, m[1], data.items).catch(e => console.error('D1 sync month:', e?.message));
+        if (key === USERS) await d1SaveUsers(env, before.users, data.users).catch(e => console.error('D1 sync users:', e?.message));
+        else if (m) await d1SaveMonth(env, m[1], before.items, data.items).catch(e => console.error('D1 sync month:', e?.message));
       }
       if (key.startsWith(DIR)) ctx.waitUntil(purge(key));
       return result;
@@ -378,12 +401,6 @@ async function saveSession(env, ctx, req, username, id) {
     const i = d.items.findIndex(x => x.id === item.id);
     if (i >= 0) d.items[i] = item; else d.items.push(item);
   });
-  if (!env.DB) throw new Fail('Binding DB belum terhubung ke Worker cijapati-api', 500);
-  try {
-    await d1UpsertSession(env, item, month);
-  } catch (e) {
-    throw new Fail('D1 Error: ' + (e?.message || String(e)), 500);
-  }
   await mutate(env, ctx, req, DIR + 'index.json', { months: [] }, d => {
     d.months = [...new Set([...d.months, month])].sort().reverse();
   });
@@ -606,7 +623,7 @@ async function api(req, env, ctx, path) {
     await limit(env, req, 'login:' + (u?.username || id), async () => !!u && matchPw(env, String(b.password), u), 'Akun atau password salah');
     if (u.pending) throw new Fail('Akun menunggu persetujuan developer', 403);
     if (u.disabled) throw new Fail('Akun dinonaktifkan, hubungi admin', 403);
-    if (!u.hash.startsWith('h1.')) { // perbarui penyimpanan password lama tanpa mengganggu pengguna
+    if (!u.hash.startsWith('p2.')) { // perbarui penyimpanan password lama tanpa mengganggu pengguna
       const hash = await hashPw(env, String(b.password), u.salt);
       await mutate(env, ctx, req, USERS, { users: [] }, d => { const x = d.users.find(x => x.username === u.username); if (x) x.hash = hash; });
       u.hash = hash;
@@ -653,6 +670,7 @@ async function api(req, env, ctx, path) {
       for (const x of all) perOwner[x.owner] = (perOwner[x.owner] || 0) + 1;
       return json({ totalSessions: all.length, perOwner, spots: conf.spots || [], qris: qrisUrl(conf.qris, env.CDN_URL || req.url), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...list });
     }
+    if (path === 'admin/sync-d1' && method === 'POST') return json(await d1Resync(env));
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
     const b = await body();
