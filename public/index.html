@@ -504,6 +504,88 @@
 
 /* ===== Performance, Mobile Bottom Sheet & Offline/PWA Polish ===== */
 @media(max-width:640px){
+  /* Rapihkan halaman List Booking / FG yang akan hadir di HP */
+  #jdPage {
+    padding: .9rem .8rem 2rem;
+  }
+  .jd-page-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .65rem;
+    margin-bottom: .8rem;
+  }
+  .jd-page-head h2 {
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+  .jd-page-head .jd-actions-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: .4rem;
+    padding-bottom: .15rem;
+    scrollbar-width: none;
+  }
+  .jd-page-head .jd-actions-bar::-webkit-scrollbar { display: none; }
+  .jd-page-head .jd-pill-btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 .7rem;
+    font-size: .74rem;
+    white-space: nowrap;
+  }
+  .jd-tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .45rem;
+    margin-bottom: .6rem;
+  }
+  .jd-tools .jd-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 40px;
+  }
+  .jd-tools .jd-filter {
+    display: flex;
+    gap: .3rem;
+  }
+  .jd-tools .jd-filter button {
+    flex: 1;
+    min-height: 36px;
+    padding: 0 .65rem;
+    font-size: .76rem;
+  }
+  #jdList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+  #jdList li {
+    padding: .85rem .6rem .75rem;
+    gap: .45rem;
+    border-radius: var(--fc-r-card);
+  }
+  #jdList img, #jdList i {
+    width: 58px;
+    height: 58px;
+  }
+  #jdList b {
+    font-size: .82rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  #jdList .go, #jdList a {
+    min-height: 36px;
+    font-size: .76rem;
+    padding: .35rem .5rem;
+  }
+  #jdList .opt {
+    gap: .35rem;
+  }
+  #jdList .opt button {
+    min-height: 36px;
+    font-size: .72rem;
+    padding: .35rem .4rem;
+  }
   /* Kurangi beban blur GPU di HP */
   .hero-stats .stat,
   #dlg .phead,
