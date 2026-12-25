@@ -27,6 +27,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style id="cijapati-racing-header">
@@ -80,6 +81,378 @@
 }
 @media(prefers-reduced-motion:reduce){
   .site-header .header-btn{transition:none}
+}
+</style>
+<style id="cijapati-ui-upgrade">
+/* ===== Foto Cijapati: UI, Responsiveness & Performance Upgrade ===== */
+
+/* Smooth GPU-friendly rendering for below-the-fold lists */
+.album-grid > .album-cell,
+.fg-list > li,
+.session-list > * {
+  content-visibility: auto;
+  contain-intrinsic-size: 140px;
+}
+
+/* Crisp custom scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34,211,238,.28) transparent;
+}
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(34,211,238,.28);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(34,211,238,.5); }
+
+/* Enhanced public hero & tiles */
+.hero-plate {
+  border-color: rgba(34,211,238,.26);
+  box-shadow:
+    0 32px 72px -34px rgba(0,0,0,.98),
+    0 0 0 1px rgba(34,211,238,.08) inset,
+    inset 0 1px 0 rgba(255,255,255,.08);
+}
+.hero-stats .stat {
+  padding: .5rem .9rem;
+  border-radius: .85rem;
+  border: 1px solid rgba(125,211,252,.14);
+  background: rgba(6,13,24,.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  min-width: 4.75rem;
+  transition: border-color .2s ease, transform .2s ease;
+}
+@media(hover:hover){
+  .hero-stats .stat:hover {
+    border-color: rgba(34,211,238,.42);
+    transform: translateY(-1px);
+  }
+}
+.btn-primary {
+  transition: transform .15s ease, filter .15s ease, box-shadow .2s ease;
+}
+@media(hover:hover){
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -12px rgba(34,211,238,.95);
+  }
+}
+.album-tile {
+  border-color: rgba(125,211,252,.18);
+  will-change: transform;
+}
+
+/* ===== Upgraded Dialog Shell (Login / FG Panel / Admin Panel) ===== */
+#dlg {
+  width: min(96vw, 44rem);
+  max-height: 92dvh;
+  padding: 1.15rem 1rem 1.25rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(34,211,238,.32);
+  background:
+    radial-gradient(28rem 14rem at 15% -10%, rgba(34,211,238,.14), transparent 70%),
+    radial-gradient(24rem 12rem at 95% 0%, rgba(14,165,233,.1), transparent 72%),
+    linear-gradient(165deg, rgba(12,24,42,.98) 0%, rgba(7,14,26,.98) 100%);
+  color: #e9f1f9;
+  box-shadow:
+    0 32px 80px -20px rgba(0,0,0,.92),
+    0 0 0 1px rgba(255,255,255,.04) inset,
+    0 0 36px -14px rgba(34,211,238,.3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: dlg-in .2s cubic-bezier(.16,1,.3,1);
+}
+#dlg::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 8%; right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34,211,238,.85), transparent);
+  pointer-events: none;
+}
+#dlg.big {
+  width: min(97vw, 66rem);
+}
+#dlg::backdrop {
+  background: rgba(2,6,14,.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: backdrop-in .18s ease;
+}
+@keyframes dlg-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media(min-width:640px){
+  #dlg { padding: 1.35rem 1.5rem 1.5rem; }
+}
+
+/* Dialog header */
+#dlg #dTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.2vw, 1.25rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: #f1f7fd;
+}
+#dlg #dClose {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(125,211,252,.22);
+  background: rgba(21,37,59,.65);
+  color: #cbe2f4;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+#dlg #dClose:hover {
+  border-color: rgba(34,211,238,.7);
+  background: rgba(34,211,238,.14);
+  color: #67e8f9;
+}
+
+/* Status message banner */
+#dlg #msg:not(:empty) {
+  padding: .55rem .8rem;
+  border-radius: .75rem;
+  border: 1px solid rgba(34,211,238,.28);
+  background: rgba(34,211,238,.09);
+  color: #67e8f9;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+/* Panel sticky header & Tabs */
+#dlg .phead {
+  position: sticky;
+  top: -1.15rem;
+  z-index: 10;
+  margin: 0 -.25rem .75rem;
+  padding: .65rem .25rem .5rem;
+  background: linear-gradient(180deg, rgba(10,20,36,.97) 75%, rgba(10,20,36,0));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+@media(min-width:640px){
+  #dlg .phead { top: -1.35rem; }
+}
+#dlg .tabs {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  padding: .25rem;
+  border-radius: .85rem;
+  border: 1px solid rgba(125,211,252,.14);
+  background: rgba(6,13,24,.7);
+  scrollbar-width: none;
+}
+#dlg .tabs::-webkit-scrollbar { display: none; }
+#dlg [data-pane] {
+  flex: 1 0 auto;
+  min-height: 2.25rem;
+  padding: 0 .85rem;
+  border-radius: .65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #96aec4;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+#dlg [data-pane]:hover {
+  color: #e9f1f9;
+  background: rgba(255,255,255,.04);
+}
+#dlg [data-pane][aria-selected="true"] {
+  color: #031018;
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  border-color: rgba(103,232,249,.6);
+  box-shadow: 0 6px 18px -8px rgba(34,211,238,.9);
+}
+
+/* Inputs, selects & dropdowns inside dialog */
+#dlg .inp,
+#dlg .sel,
+#dlg .dd-btn {
+  min-height: 2.5rem;
+  border-radius: .7rem;
+  border: 1px solid rgba(125,211,252,.2);
+  background: rgba(6,13,24,.72);
+  color: #e9f1f9;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+#dlg .inp:focus,
+#dlg .sel:focus,
+#dlg .dd-btn:focus-visible {
+  outline: none;
+  border-color: rgba(34,211,238,.75);
+  box-shadow: 0 0 0 3px rgba(34,211,238,.15);
+  background: rgba(8,18,32,.9);
+}
+#dlg .dd-list {
+  border-radius: .75rem;
+  border: 1px solid rgba(34,211,238,.32);
+  background: rgba(9,18,32,.98);
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,.9);
+  overflow: hidden;
+}
+#dlg .dd-list button:hover,
+#dlg .dd-list button[aria-selected="true"] {
+  background: rgba(34,211,238,.16);
+  color: #67e8f9;
+}
+
+/* Buttons inside dialog */
+#dlg .btn {
+  min-height: 2.3rem;
+  border-radius: .7rem;
+  border: 1px solid rgba(125,211,252,.2);
+  background: rgba(18,34,56,.78);
+  color: #e2effa;
+  font-weight: 600;
+  transition: border-color .15s ease, background-color .15s ease, transform .12s ease, filter .15s ease;
+}
+#dlg .btn:hover:not(:disabled) {
+  border-color: rgba(34,211,238,.55);
+  background: rgba(24,46,74,.92);
+}
+#dlg .btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+#dlg .btn.sm {
+  min-height: 2rem;
+  padding: 0 .65rem;
+  font-size: .74rem;
+}
+#dlg .btn.cta {
+  border-color: rgba(103,232,249,.45);
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  color: #031018;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -10px rgba(34,211,238,.9);
+}
+#dlg .btn.cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+}
+#dlg .sortbtn.on {
+  border-color: rgba(34,211,238,.65);
+  background: rgba(34,211,238,.16);
+  color: #67e8f9;
+}
+
+/* List & Row Cards (FG Sessions & Admin Accounts/Sessions) */
+#dlg .list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+@media(min-width:768px){
+  #dlg .list.md\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#dlg .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  padding: .7rem .8rem;
+  border-radius: .85rem;
+  border: 1px solid rgba(125,211,252,.15);
+  background: linear-gradient(145deg, rgba(16,30,50,.82), rgba(9,18,32,.88));
+  transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
+}
+@media(hover:hover){
+  #dlg .row:hover {
+    border-color: rgba(34,211,238,.42);
+    background: linear-gradient(145deg, rgba(20,38,62,.9), rgba(11,22,38,.94));
+  }
+}
+#dlg .row .fgname {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #f1f7fd;
+}
+#dlg .row img {
+  border: 1px solid rgba(125,211,252,.2);
+  object-fit: cover;
+  background: #0f1b2d;
+}
+#dlg .linkcol {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding-top: .45rem;
+  border-top: 1px solid rgba(125,211,252,.1);
+}
+#dlg .linkcol .sel {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2rem;
+  font-size: .72rem;
+  color: #9bb4cb;
+  padding: 0 .55rem;
+}
+
+/* FG Panel filter bar */
+#dlg .fgbar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .45rem;
+  align-items: center;
+}
+@media(max-width:480px){
+  #dlg .fgbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  #dlg .fgbar > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Admin Support Config cards */
+#dlg .srow {
+  border-radius: .9rem;
+  border: 1px solid rgba(125,211,252,.18);
+  background: rgba(10,20,36,.72);
+  padding: .75rem;
+}
+
+/* Responsive mobile polish for dialog */
+@media(max-width:480px){
+  #dlg {
+    width: 98vw;
+    max-height: 94dvh;
+    border-radius: 1.15rem;
+    padding: .95rem .8rem 1.1rem;
+  }
+  #dlg .phead { top: -.95rem; }
+  #dlg .row { padding: .6rem .65rem; }
+}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  #dlg, #dlg::backdrop, #dlg .row, #dlg .btn, #dlg [data-pane], .hero-stats .stat, .btn-primary {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 </style>
 
