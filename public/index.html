@@ -548,12 +548,22 @@
   </section>
 
   <section id="jadwal" class="jd" aria-labelledby="jd-title" hidden>
-    <h2 id="jd-title">Jadwal &amp; Booking Foto/Video</h2>
-    <div class="jd-nav"><button type="button" id="jdPrev" aria-label="Tanggal sebelumnya">‹</button><p id="jdDate" aria-live="polite"></p><button type="button" id="jdNext" aria-label="Tanggal berikutnya">›</button></div>
-    <p id="jdInfo" aria-live="polite"></p>
-    <ul id="jdList"></ul>
-    <div class="jd-nav" id="jdPager"><button type="button" id="jdPp" aria-label="FG sebelumnya">‹</button><span id="jdPage"></span><button type="button" id="jdPn" aria-label="FG berikutnya">›</button></div>
+    <div class="jd-date"><small id="jdDay"></small><b id="jdNum"></b><small id="jdMon"></small></div>
+    <div class="jd-main">
+      <h2 id="jd-title">Jadwal &amp; Booking</h2>
+      <p id="jdTime"></p>
+      <div class="jd-who"><span id="jdFaces"></span><span id="jdInfo"></span></div>
+    </div>
+    <div class="jd-act">
+      <button type="button" id="jdOpen">Booking Disini →</button>
+      <div class="jd-step"><button type="button" id="jdPrev" aria-label="Tanggal sebelumnya">‹</button><span id="jdStep"></span><button type="button" id="jdNext" aria-label="Tanggal berikutnya">›</button></div>
+    </div>
   </section>
+  <dialog id="jdDlg" aria-labelledby="jdDlgTitle">
+    <header><div><h2 id="jdDlgTitle">FG yang akan hadir</h2><p id="jdSub"></p></div><button type="button" id="jdClose" aria-label="Tutup">✕</button></header>
+    <p id="jdNote" role="status"></p>
+    <ul id="jdList"></ul>
+  </dialog>
 
   <section id="albums" class="albums" aria-labelledby="albums-title">
     <div class="section-head">
@@ -2552,22 +2562,43 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 })();
 </script>
 <style>
-.jd{margin:.75rem 0;padding:.75rem;border:1px solid rgba(34,211,238,.35);border-radius:14px;scroll-margin-top:5rem;text-align:center}
+.jd{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;margin:.75rem 0;padding:1rem 1.25rem;border:1px solid rgba(34,211,238,.45);border-radius:18px;background:linear-gradient(115deg,rgba(34,211,238,.18),rgba(10,20,35,.9) 55%);box-shadow:0 8px 30px rgba(34,211,238,.12)}
 .jd[hidden],.jd [hidden]{display:none}
-.jd h2{font-weight:700;font-size:1.05rem}
-.jd-nav{display:flex;gap:.5rem;align-items:center;justify-content:center;margin:.4rem 0}
-.jd-nav p{flex:0 1 22rem;line-height:1.25}
-.jd button,.jd a{padding:.3rem .7rem;border:1px solid rgba(34,211,238,.45);border-radius:999px;font-size:.85rem}
-.jd button:disabled{opacity:.3}
-#jdList{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));text-align:left}
-#jdList li{display:flex;gap:.4rem;align-items:center;height:52px;padding:0 .5rem;border:1px solid rgba(34,211,238,.2);border-radius:10px}
-#jdList img{width:36px;height:36px;border-radius:8px;object-fit:cover}
-#jdList b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
-.jd-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;max-width:22rem;margin:auto}
-.jd-cal button{aspect-ratio:1.3;border-radius:8px;border:1px solid rgba(34,211,238,.25);font-size:.85rem}
-.jd-cal button:disabled{opacity:.25}
-.jd-cal button.has{border-color:#22d3ee;color:#22d3ee;font-weight:700}
-.jd-cal button[aria-pressed=true]{background:#22d3ee;color:#06141b}
+.jd-date{display:flex;flex-direction:column;align-items:center;min-width:5.5rem;padding:.6rem;border-radius:14px;background:#22d3ee;color:#06141b;text-transform:uppercase;font-weight:700;line-height:1.1}
+.jd-date b{font:italic 700 2.4rem/1 'Chakra Petch',sans-serif}
+.jd h2{font:italic 700 1.4rem/1.2 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff}
+.jd-main{min-width:0}
+.jd-main p{color:#94a3b8;font-size:.85rem}
+.jd-who{display:flex;align-items:center;gap:.6rem;margin-top:.4rem}
+#jdFaces{display:flex;padding-left:8px}
+#jdFaces img{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #22d3ee;object-fit:cover;background:#0f172a}
+.jd-act{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
+#jdOpen{padding:.75rem 1.6rem;border-radius:999px;background:linear-gradient(90deg,#67e8f9,#22d3ee);color:#06141b;font-weight:700;box-shadow:0 0 20px rgba(34,211,238,.45)}
+.jd-step{display:flex;justify-content:center;align-items:center;gap:.75rem;font-size:.8rem;color:#94a3b8}
+.jd-step button,#jdClose{width:2rem;height:2rem;flex:none;border-radius:50%;border:1px solid rgba(34,211,238,.45)}
+.jd-step button,#jdClose{background:transparent;color:#e2e8f0;cursor:pointer}
+#jdOpen,#jdList .go{border:0;cursor:pointer}
+.jd-step button:disabled{opacity:.3}
+#jdDlg{width:min(94vw,760px);max-height:86vh;max-height:86dvh;margin:auto;padding:0 1rem 1rem;border:1px solid rgba(34,211,238,.45);border-radius:18px;background:#0b1525;color:#e2e8f0;overflow:auto}
+#jdDlg::backdrop{background:rgba(2,6,12,.8);backdrop-filter:blur(4px)}
+#jdDlg header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 0;background:#0b1525}
+#jdDlg h2{font:italic 700 1.2rem 'Chakra Petch',sans-serif;text-transform:uppercase}
+#jdSub,#jdNote{font-size:.8rem;color:#67e8f9}
+#jdList{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+#jdList li{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.75rem .5rem;border:1px solid rgba(34,211,238,.25);border-radius:14px;background:rgba(15,30,50,.8);text-align:center}
+#jdList img,#jdList i{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#0f172a}
+#jdList b{max-width:100%;overflow-wrap:anywhere;font-size:.9rem;flex:1}
+#jdList .go[hidden]{display:none}
+#jdList .go,#jdList a{display:block;width:100%;padding:.45rem;border-radius:999px;font-weight:700;font-size:.85rem}
+#jdList .go{background:#22d3ee;color:#06141b}
+#jdList .opt{display:flex;gap:.35rem;width:100%}
+#jdList .opt[hidden]{display:none}
+#jdList a{border:1px solid rgba(34,211,238,.5)}
+@media (max-width:640px){
+.jd{grid-template-columns:auto 1fr;gap:.75rem;padding:.85rem}
+.jd-act{grid-column:1/-1}
+.jd h2{font-size:1.15rem}
+}
 #dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(3,1fr)}
 @media (min-width:768px){
 #dlg .tabs:has([data-pane=kunci]){grid-template-columns:repeat(6,1fr)}
@@ -2583,38 +2614,43 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   const cdn = 'https://cdn.fotocijapati.my.id';
   const q = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const long = d => new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  let items = [], i = 0, page = 0;
+  const fmt = (d, o) => new Date(d + 'T00:00').toLocaleDateString('id-ID', o);
+  const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const logo = f => f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="" loading="lazy">` : '';
+  let items = [], i = 0;
+  const message = f => `Halo ${f.name}, saya mau Booking Foto/Video pada ${long(items[i].date)}. Apakah masih tersedia?`;
   function draw() {
-    const x = items[i], list = q('jdList');
-    q('jdDate').innerHTML = `<b>${esc(long(x.date))}</b>${x.start ? `<br><small>${esc(x.start)}–${esc(x.end)} WIB</small>` : ''}`;
-    q('jdInfo').innerHTML = x.fg.length ? `<b>${x.fg.length} FG</b> akan hadir` : 'Belum ada FG yang konfirmasi hadir';
+    const x = items[i], n = x.fg.length;
+    q('jdDay').textContent = fmt(x.date, { weekday: 'long' });
+    q('jdNum').textContent = +x.date.slice(8);
+    q('jdMon').textContent = fmt(x.date, { month: 'short', year: 'numeric' });
+    q('jdTime').textContent = x.start ? `${x.start}–${x.end} WIB · Booking Foto/Video` : 'Booking Foto/Video';
+    q('jdFaces').innerHTML = x.fg.slice(0, 5).map(logo).join('');
+    q('jdInfo').innerHTML = n ? `<b>${n} FG</b> akan hadir` : 'Belum ada FG yang konfirmasi';
+    q('jdOpen').hidden = !n;
+    q('jdStep').textContent = `${i + 1} / ${items.length} jadwal`;
+    q('jdStep').parentElement.hidden = items.length < 2;
     q('jdPrev').disabled = !i; q('jdNext').disabled = i === items.length - 1;
-    // Jumlah kartu per halaman dihitung agar seluruh bagian muat di satu layar
-    const cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
-    const used = list.getBoundingClientRect().top - q('jadwal').getBoundingClientRect().top;
-    const head = document.querySelector('header')?.offsetHeight || 0;
-    const per = cols * Math.max(1, Math.floor((innerHeight - head - used - 70) / 58));
-    const pages = Math.max(1, Math.ceil(x.fg.length / per));
-    page = Math.min(page, pages - 1);
-    q('jdPager').hidden = pages < 2;
-    q('jdPage').textContent = `${page + 1} / ${pages}`;
-    q('jdPp').disabled = !page; q('jdPn').disabled = page === pages - 1;
-    list.innerHTML = x.fg.slice(page * per, (page + 1) * per).map(f => `<li>${f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="">` : ''}<b>${esc(f.name)}</b><a data-n="${esc(f.name)}" data-wa="${esc(f.wa)}" href="https://wa.me/${esc(f.wa)}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a data-n="${esc(f.name)}" href="https://ig.me/m/${esc(f.ig)}" target="_blank" rel="noopener">IG</a>` : ''}</li>`).join('');
+    q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
+    q('jdNote').textContent = '';
+    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" aria-expanded="false">Booking</button><div class="opt" hidden><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" target="_blank" rel="noopener">IG</a>` : ''}</div></li>`).join('');
   }
-  const move = (d, p) => { i += d; page = p; draw(); };
-  q('jdPrev').onclick = () => move(-1, 0);
-  q('jdNext').onclick = () => move(1, 0);
-  q('jdPp').onclick = () => move(0, page - 1);
-  q('jdPn').onclick = () => move(0, page + 1);
+  q('jdPrev').onclick = () => { i--; draw(); };
+  q('jdNext').onclick = () => { i++; draw(); };
+  q('jdOpen').onclick = () => q('jdDlg').showModal();
+  q('jdClose').onclick = () => q('jdDlg').close();
+  q('jdDlg').onclick = e => { if (e.target === q('jdDlg')) q('jdDlg').close(); };
   q('jdList').onclick = e => {
-    const a = e.target.closest('a');
-    if (!a) return;
-    const text = `Halo ${a.dataset.n}, saya mau Booking Foto/Video pada ${long(items[i].date)}. Apakah masih tersedia?`;
-    if (a.dataset.wa) a.href = `https://wa.me/${a.dataset.wa}?text=${encodeURIComponent(text)}`;
-    else navigator.clipboard?.writeText(text).then(() => q('jdInfo').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
+    const go = e.target.closest('.go'), ig = e.target.closest('[data-ig]');
+    if (go) {
+      q('jdList').querySelectorAll('.go').forEach(b => {
+        const on = b === go;
+        b.hidden = on; b.nextElementSibling.hidden = !on; b.setAttribute('aria-expanded', on);
+      });
+      go.nextElementSibling.querySelector('a').focus();
+    }
+    if (ig) navigator.clipboard?.writeText(message(items[i].fg[ig.dataset.ig])).then(() => q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
   };
-  addEventListener('resize', () => { if (!q('jadwal').hidden && q('jadwal').offsetParent) draw(); });
   window.loadJadwal = async () => {
     try {
       const r = await fetch(api + '/api/schedule', { cache: 'no-cache' });
