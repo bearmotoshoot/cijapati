@@ -509,7 +509,33 @@
   </div>
 </header>
 
-<div id="jdPage"><a href="#/" class="back-chip jd-back"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
+<div id="jdPage">
+  <a href="#/" class="back-chip jd-back"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Beranda</a>
+  <h2>FG yang akan hadir</h2>
+  <p id="jdSub">Memuat jadwal…</p>
+  <div class="jd-actions-bar">
+    <button type="button" id="jdCalBtn" class="jd-pill-btn">📅 Simpan ke Kalender</button>
+    <button type="button" id="jdIcsBtn" class="jd-pill-btn">⬇ Unduh .ics</button>
+    <button type="button" id="jdShareBtn" class="jd-pill-btn">↗ Bagikan</button>
+  </div>
+  <div class="jd-tools">
+    <input type="search" id="jdSearch" class="jd-search" placeholder="Cari nama fotografer…" aria-label="Cari nama fotografer">
+    <div id="jdFilter" class="jd-filter" role="group" aria-label="Filter layanan">
+      <button type="button" data-sv="all" class="is-on">Semua</button>
+      <button type="button" data-sv="foto">Foto</button>
+      <button type="button" data-sv="video">Video</button>
+    </div>
+    <button type="button" id="jdReset" class="jd-pill-btn" hidden>Reset</button>
+  </div>
+  <label class="jd-note-box">
+    <span>Catatan tambahan untuk pesan booking (opsional)</span>
+    <input type="text" id="jdExtra" maxlength="120" placeholder="Contoh: Ninja ZX-25R hitam, helm merah">
+  </label>
+  <p id="jdNote" role="status"></p>
+  <ul id="jdList"></ul>
+</div>
+<button type="button" id="toTop" class="to-top" aria-label="Kembali ke atas" hidden>↑</button>
+<div id="jdToast" class="jd-toast" role="status" aria-live="polite" hidden></div>
 
 <main id="view-home" class="shell home">
   <section class="hero-plate" aria-labelledby="hero-title">
@@ -1109,13 +1135,13 @@
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
     return `<article class="session-card">
-      <a class="card-cover" href="${esc(galleryUrl)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+      <a class="card-cover" href="${esc(galleryUrl)}" tabindex="-1" aria-hidden="true">
         <img src="${esc(cover)}" alt="" width="78" height="78" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>
       </a>
       <div class="card-body">
         <div class="card-main">
           <h2 title="${esc(item.name)}">
-            <a href="${esc(galleryUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
+            <a href="${esc(galleryUrl)}">${esc(item.name)}</a>
           </h2>
           <div class="card-meta">
             <span class="chip-date">${icon('calendar')}${esc(dayLabel(item.date))}</span>
@@ -1124,7 +1150,7 @@
           </div>
         </div>
         <div class="card-actions">
-          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}" target="_blank" rel="noopener noreferrer">${icon('gallery')}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
+          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}">${icon('gallery')}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
           ${waUrl ? `<a class="icon-btn card-icon wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
           ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
         </div>
@@ -1919,7 +1945,7 @@ function card(x) {
     const cam = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
     const day = new Date(x.date + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
     return `<article class="card glass min-w-0">
-      <a class="card-cover relative shrink-0" target="_blank" rel="noopener" href="${esc(x.link)}" aria-label="Buka galeri ${esc(x.name)}">${img(x.cover, 'rounded-lg')}
+      <a class="card-cover relative shrink-0" href="${esc(x.link)}" aria-label="Buka galeri ${esc(x.name)}">${img(x.cover, 'rounded-lg')}
       </a>
       <div class="card-content min-w-0">
         <div class="card-info min-w-0">
@@ -1930,7 +1956,7 @@ function card(x) {
           <p class="card-time"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Jam sesi</span><b>${esc(x.start)}–${esc(x.end)}</b></p>
         </div>
         <div class="card-actions">
-          <a class="go" target="_blank" rel="noopener" href="${esc(x.link)}">Lihat galeri <span aria-hidden="true">→</span></a>
+          <a class="go" href="${esc(x.link)}">Lihat galeri <span aria-hidden="true">→</span></a>
           <a class="ico bg-gradient-to-br from-emerald-400 to-green-600" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(hi)}">${chat}</a>
           ${x.ig ? `<a class="ico bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" href="https://instagram.com/${esc(x.ig)}">${cam}</a>` : ''}
         </div>
@@ -2388,7 +2414,8 @@ async function adminPanel() {
   const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
-  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
+  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
+    <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
     <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><div id="jdCal" class="glass p-2"></div><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
@@ -2408,6 +2435,20 @@ async function adminPanel() {
   $('#backFG').onclick = () => dashboard();
   panes(adminTab, t => adminTab = t);
   adminSchedule();
+  (async () => {
+    const box = $('#adminStats');
+    if (!box) return;
+    try {
+      const st = await call('admin/stats');
+      const sec = (title, obj) => {
+        const rows = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        return `<div class="glass p-2 space-y-1"><p class="text-xs font-bold text-cyan-300">${title}</p>${rows.length ? rows.map(([k, v]) => `<div class="flex justify-between gap-2 text-xs"><span class="truncate">${esc(k)}</span><b class="text-cyan-200">${v} klik</b></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada data klik.</p>'}</div>`;
+      };
+      box.innerHTML = sec('Booking Fotografer', st.booking) + sec('Klik Album Bulanan', st.album) + sec('Klik Galeri', st.gallery);
+    } catch {
+      box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat statistik.</p>';
+    }
+  })();
   let day = () => '';
   const filter = inp => {
     const q = inp.value.trim().toLowerCase(), id = inp.dataset.find;
@@ -2604,6 +2645,28 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-live-txt{color:#4ade80;font-weight:600;font-size:.76rem;margin-top:.12rem}
 .jd-skel{height:5.1rem;border-radius:16px;border:1px solid rgba(34,211,238,.18);background:linear-gradient(90deg,rgba(15,30,50,.75) 25%,rgba(34,211,238,.14) 50%,rgba(15,30,50,.75) 75%);background-size:200% 100%;animation:jdShimmer 1.3s ease-in-out infinite}
 @keyframes jdShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.to-top{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:60;width:2.6rem;height:2.6rem;border-radius:999px;border:1px solid rgba(34,211,238,.55);background:rgba(6,20,27,.88);color:#67e8f9;font-size:1.15rem;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;backdrop-filter:blur(6px)}
+.to-top[hidden]{display:none}
+.jd-toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;padding:.55rem 1rem;border-radius:999px;background:#22d3ee;color:#06141b;font-size:.82rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap}
+.jd-toast[hidden]{display:none}
+.jd-actions-bar{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .7rem}
+.jd-pill-btn{min-height:40px;padding:.45rem .85rem;border-radius:999px;border:1px solid rgba(34,211,238,.45);background:rgba(15,30,50,.8);color:#e2e8f0;font-size:.8rem;font-weight:600;cursor:pointer}
+.jd-pill-btn:hover{border-color:#67e8f9;color:#67e8f9}
+.jd-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.65rem;align-items:center}
+.jd-search{flex:1 1 180px;min-height:40px;padding:.45rem .75rem;border-radius:10px;border:1px solid rgba(34,211,238,.35);background:rgba(15,30,50,.85);color:#e2e8f0;font-size:.85rem}
+.jd-search::placeholder{color:#94a3b8}
+.jd-filter{display:flex;gap:.35rem}
+.jd-filter button{min-height:40px;padding:.4rem .8rem;border-radius:999px;border:1px solid rgba(34,211,238,.4);background:transparent;color:#cbd5e1;font-size:.8rem;font-weight:600;cursor:pointer}
+.jd-filter button.is-on{background:#22d3ee;color:#06141b;border-color:#22d3ee}
+.jd-note-box{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.65rem;font-size:.76rem;color:#94a3b8}
+.jd-note-box input{min-height:40px;padding:.45rem .75rem;border-radius:10px;border:1px solid rgba(34,211,238,.3);background:rgba(15,30,50,.85);color:#e2e8f0;font-size:.82rem}
+.jd-empty-box{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;border:1px dashed rgba(34,211,238,.4);border-radius:14px;background:rgba(15,30,50,.55);color:#cbd5e1;font-size:.84rem}
+.jd-empty-box a{min-height:40px;display:inline-flex;align-items:center;padding:.4rem .9rem;border-radius:999px;background:#22d3ee;color:#06141b;font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:640px){
+.jd-open,.jd-back,#jdList .go,#jdList a,.jd-filter button,.jd-pill-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.to-top{width:44px;height:44px}
+}
+:is(.jd-open,.jd-pill-btn,.jd-filter button,.jd-search,.jd-note-box input,.to-top,#jdList button,#jdList a):focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 .jd-main p{color:#94a3b8;font-size:.82rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jd-who{display:flex;align-items:center;gap:.5rem;margin-top:.38rem;font-size:.82rem;color:#cbd5e1}
 .jd-faces{display:flex;padding-left:8px}
@@ -2732,7 +2795,14 @@ html.jd-book #jdPage{display:block}
   const fmt = (d, o) => new Date(d + 'T00:00').toLocaleDateString('id-ID', o);
   const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const logo = f => f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="" loading="lazy">` : '';
-  let items = [], activeDate = '', loaded = false;
+  let items = [], activeDate = '', loaded = false, svFilter = 'all', fgQuery = '';
+  const track = (type, key) => {
+    try {
+      const payload = JSON.stringify({ type, key });
+      if (navigator.sendBeacon) navigator.sendBeacon(api + '/api/stat', new Blob([payload], { type: 'application/json' }));
+      else fetch(api + '/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+    } catch {}
+  };
   if (location.hash.startsWith('#booking=')) document.documentElement.classList.add('jd-book');
   const wanted = () => location.hash.match(/^#booking=(\d{4}-\d{2}-\d{2})$/)?.[1];
   const nowWib = () => {
@@ -2749,10 +2819,11 @@ html.jd-book #jdPage{display:block}
   const current = () => visibleItems().find(x => x.date === activeDate) || visibleItems()[0];
   const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" data-pick>‹ Ganti pilihan</button>`;
   const services = f => ['Foto', 'Video'].filter(t => f[t.toLowerCase()] !== false);
-  const pick = f => `<p>Pilih layanan</p><div class="opt">${services(f).map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div>`;
+  const pick = f => `<p>Pilih layanan</p><div class="opt">${services(f).map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div><button type="button" class="back" data-cancel>✕ Batal</button>`;
   const message = (f, type) => {
     const x = current();
-    return `Halo ${f.name}, saya mau Booking ${type} pada ${long(x.date)}. Apakah masih tersedia?`;
+    const extra = (q('jdExtra')?.value || '').trim();
+    return `Halo ${f.name}, saya mau Booking ${type} pada ${long(x.date)}.${extra ? ` Catatan: ${extra}.` : ''} Apakah masih tersedia?`;
   };
   const dateDiff = d => {
     const now = nowWib().date;
@@ -2793,26 +2864,56 @@ html.jd-book #jdPage{display:block}
   }
   function draw() {
     const list = visibleItems();
-    q('jadwal').hidden = !list.length;
-    if (!list.length) return;
+    const wrap = q('jadwal'), grid = q('jdCards');
+    wrap.hidden = false;
+    if (!list.length) {
+      q('jdCount').textContent = '0 jadwal';
+      grid.classList.add('is-single');
+      grid.innerHTML = `<div class="jd-empty-box"><span>Belum ada jadwal terdekat — cek album riding terbaru.</span><a href="#semua-album">Lihat album →</a></div>`;
+      return;
+    }
     q('jdCount').textContent = `${list.length} jadwal terdekat`;
-    const grid = q('jdCards');
     grid.classList.toggle('is-single', list.length === 1);
     grid.innerHTML = list.map(drawCard).join('');
     const x = current();
     if (!x) return;
     activeDate = x.date;
-    q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
+    const stSub = statusInfo(x);
+    q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}${stSub.note ? ` · ${stSub.note}` : ''}`;
+    if (q('jdReset')) q('jdReset').hidden = !(fgQuery.trim() || svFilter !== 'all');
     q('jdNote').textContent = '';
-    q('jdList').innerHTML = x.fg.map((f, k) => {
+    const kw = fgQuery.trim().toLowerCase();
+    const fgShown = x.fg.map((f, k) => ({ f, k })).filter(({ f }) => {
+      if (kw && !f.name.toLowerCase().includes(kw)) return false;
+      if (svFilter === 'foto' && f.foto === false) return false;
+      if (svFilter === 'video' && f.video === false) return false;
+      return true;
+    });
+    q('jdList').innerHTML = fgShown.length ? fgShown.map(({ f, k }) => {
       const sv = services(f);
       if (sv.length === 1) {
         const type = sv[0];
-        return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><div class="step" data-k="${k}"><p>Booking ${type}:</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div></div></li>`;
+        return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><div class="step" data-k="${k}"><p>Booking ${type}:</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" data-wa="${k}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div></div></li>`;
       }
       return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" ${sv.length ? '' : 'disabled'}>${sv.length ? 'Booking ' + sv.join(' / ') : 'Booking ditutup'}</button><div class="step" hidden></div></li>`;
-    }).join('');
+    }).join('') : '<li style="grid-column:1/-1"><p style="color:#94a3b8;font-size:.85rem">Tidak ada fotografer yang cocok dengan filter.</p></li>';
   }
+  let toastTimer = null;
+  const showToast = msg => {
+    const el = q('jdToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  };
+  const closeAllSteps = () => q('jdList').querySelectorAll('li').forEach(li => { const g = li.querySelector('.go'); if (g) { g.hidden = false; li.querySelector('.step').hidden = true; } });
+  document.addEventListener('click', e => {
+    if (!document.documentElement.classList.contains('jd-book')) return;
+    if (!e.target.closest('#jdList li')) closeAllSteps();
+  });
+  q('toTop').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+  addEventListener('scroll', () => { q('toTop').hidden = scrollY < 320; }, { passive: true });
   q('jdList').onclick = e => {
     const t = e.target.closest('button, [data-ig]');
     if (!t) return;
@@ -2821,12 +2922,20 @@ html.jd-book #jdPage{display:block}
     const card = t.closest('li'), go = card.querySelector('.go'), step = card.querySelector('.step');
     const k = +(go ? go.dataset.k : step.dataset.k), f = x.fg[k];
     if (t.dataset.ig) {
-      navigator.clipboard?.writeText(message(f, t.dataset.type)).then(() => q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
+      track('booking', f.name);
+      navigator.clipboard?.writeText(message(f, t.dataset.type)).then(() => {
+        q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.';
+        showToast('Pesan booking disalin · tempel di DM IG');
+      }).catch(() => {});
       return;
     }
+    if (t.dataset.wa !== undefined) { track('booking', f.name); return; }
     if (t === go) {
-      q('jdList').querySelectorAll('li').forEach(li => { const g = li.querySelector('.go'); if (g) { g.hidden = false; li.querySelector('.step').hidden = true; } });
+      closeAllSteps();
       go.hidden = true; step.hidden = false; step.innerHTML = pick(f);
+    } else if (t.hasAttribute('data-cancel')) {
+      step.hidden = true;
+      if (go) go.hidden = false;
     } else if (t.hasAttribute('data-pick')) step.innerHTML = pick(f);
     else step.innerHTML = link(f, k, t.dataset.type);
   };
@@ -2837,7 +2946,11 @@ html.jd-book #jdPage{display:block}
     if (!d) return requestAnimationFrame(() => dispatchEvent(new Event('resize')));
     const list = visibleItems();
     const x = list.find(v => v.date === d);
-    if (x) { activeDate = x.date; draw(); }
+    if (x) {
+      if (activeDate && activeDate !== x.date && q('jdExtra')) q('jdExtra').value = '';
+      activeDate = x.date;
+      draw();
+    }
     else if (items.length || loaded) { q('jdSub').textContent = 'Jadwal ini sudah lewat atau tidak tersedia.'; q('jdList').innerHTML = ''; }
     scrollTo(0, 0);
   };
@@ -2871,6 +2984,57 @@ html.jd-book #jdPage{display:block}
   addEventListener('resize', fit);
   addEventListener('load', fit);
   addEventListener('hashchange', () => requestAnimationFrame(fit));
+  // Filter, pencarian, catatan pesan, kalender, bagikan, dan prefetch
+  q('jdSearch').oninput = e => { fgQuery = e.target.value; draw(); };
+  q('jdExtra').oninput = () => draw();
+  q('jdReset').onclick = () => {
+    fgQuery = ''; svFilter = 'all';
+    q('jdSearch').value = '';
+    q('jdFilter').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x.dataset.sv === 'all'));
+    draw();
+  };
+  q('jdFilter').onclick = e => {
+    const b = e.target.closest('button[data-sv]');
+    if (!b) return;
+    svFilter = b.dataset.sv;
+    q('jdFilter').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
+    draw();
+  };
+  const gcalUrl = x => {
+    const d = x.date.replace(/-/g, '');
+    const s = (x.start || '06:00').replace(':', '') + '00';
+    const e = (x.end || '12:00').replace(':', '') + '00';
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Foto Cijapati - Jadwal & Booking')}&dates=${d}T${s}/${d}T${e}&ctz=Asia/Jakarta&details=${encodeURIComponent(location.href)}`;
+  };
+  q('jdCalBtn').onclick = () => { const x = current(); if (x) window.open(gcalUrl(x), '_blank', 'noopener'); };
+  q('jdIcsBtn').onclick = () => {
+    const x = current();
+    if (!x) return;
+    const d = x.date.replace(/-/g, ''), s = (x.start || '06:00').replace(':', '') + '00', e = (x.end || '12:00').replace(':', '') + '00';
+    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Asia/Jakarta:${d}T${s}\r\nDTEND;TZID=Asia/Jakarta:${d}T${e}\r\nSUMMARY:Foto Cijapati - Jadwal & Booking\r\nURL:${location.href}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = `foto-cijapati-${x.date}.ics`;
+    a.click();
+    showToast('File kalender (.ics) diunduh');
+  };
+  q('jdShareBtn').onclick = async () => {
+    const url = location.href;
+    if (navigator.share) { try { await navigator.share({ title: 'Jadwal & Booking · Foto Cijapati', url }); return; } catch {} }
+    navigator.clipboard?.writeText(url).then(() => showToast('Tautan jadwal disalin')).catch(() => {});
+  };
+  // Prefetch saat hover kartu jadwal & catat statistik klik album/galeri
+  document.addEventListener('pointerenter', e => {
+    if (e.target.closest?.('.jd-open')) window.loadJadwal();
+  }, true);
+  document.addEventListener('click', e => {
+    const alb = e.target.closest?.('.album-tile');
+    if (alb) track('album', alb.getAttribute('href') || 'album');
+    const gal = e.target.closest?.('.card-go, .card-cover, .go');
+    if (gal && gal.tagName === 'A') track('gallery', gal.getAttribute('href') || 'gallery');
+  }, true);
+  // Registrasi Service Worker PWA ringan
+  if ('serviceWorker' in navigator && own) navigator.serviceWorker.register('/sw.js').catch(() => {});
   fit();
   window.loadJadwal();
 })();
