@@ -1717,26 +1717,22 @@
     const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} dari Foto Cijapati.`);
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
-    return `<article class="session-card">
-      <a class="card-cover" href="${esc(galleryUrl)}" tabindex="-1" aria-hidden="true">
-        <img src="${esc(cover)}" alt="" width="78" height="78" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>
+    const showSpot = new Set(state.items.map((i) => i.spot)).size > 1;
+    return `<article class="session-card fg-card flex items-center gap-2.5 border border-cyan-400/20 rounded-xl p-2.5">
+      <a class="fg-logo flex-shrink-0" href="${esc(galleryUrl)}" tabindex="-1" aria-hidden="true">
+        <img class="w-10 h-10 rounded-lg object-cover" src="${esc(cover)}" alt="" width="40" height="40" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>
       </a>
-      <div class="card-body">
-        <div class="card-main">
-          <h2 title="${esc(item.name)}">
-            <a href="${esc(galleryUrl)}">${esc(item.name)}</a>
-          </h2>
-          <div class="card-meta">
-            <span class="chip-date">${icon('calendar')}${esc(dayLabel(item.date))}</span>
-            ${timeLabel ? `<span class="card-time">${icon('clock')}${esc(timeLabel)}</span>` : ''}
-            ${new Set(state.items.map((i) => i.spot)).size > 1 ? `<span class="card-spot">${icon('pin')}${esc(item.spot)}</span>` : ''}
-          </div>
-        </div>
-        <div class="card-actions">
-          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}">${icon('gallery')}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
-          ${waUrl ? `<a class="icon-btn card-icon wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
-          ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
-        </div>
+      <div class="fg-info flex-1 min-w-0">
+        <h2 class="fg-name text-xs sm:text-sm font-bold text-white truncate" title="${esc(item.name)}"><a href="${esc(galleryUrl)}">${esc(item.name)}</a></h2>
+        <p class="fg-meta text-[11px] text-slate-400">
+          ${timeLabel ? `${icon('clock')}<span>${esc(timeLabel)}</span>` : `${icon('calendar')}<span>${esc(dayLabel(item.date))}</span>`}
+          ${showSpot ? `<em aria-hidden="true">·</em><span>${esc(item.spot)}</span>` : ''}
+        </p>
+      </div>
+      <div class="fg-act flex items-center gap-1.5 flex-shrink-0">
+        ${waUrl ? `<a class="fg-ico w-7 h-7 rounded-full bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
+        ${igUrl ? `<a class="fg-ico w-7 h-7 rounded-full bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
+        <a class="fg-go px-3 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1" href="${esc(galleryUrl)}" aria-label="Buka galeri ${esc(item.name)}">Galeri <span aria-hidden="true">↗</span></a>
       </div>
     </article>`;
   }
@@ -3614,51 +3610,6 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   white-space: nowrap;
 }
 @media (max-width:640px) {
-  #view-album .session-card {
-    display: grid !important;
-    grid-template-columns: 64px minmax(0,1fr) !important;
-    gap: .45rem .65rem !important;
-    padding: .6rem !important;
-    align-items: center !important;
-  }
-  #view-album .session-card .card-cover {
-    width: 64px !important;
-    height: 64px !important;
-    grid-row: 1 / span 2 !important;
-  }
-  #view-album .session-card .card-body {
-    display: contents !important;
-  }
-  #view-album .session-card .card-body>div:first-child {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: baseline !important;
-    justify-content: space-between !important;
-    gap: .35rem !important;
-    min-width: 0 !important;
-  }
-  #view-album .session-card .card-body>div:first-child>h2 {
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    font-size: .86rem !important;
-    margin: 0 !important;
-  }
-  #view-album .session-card .card-meta {
-    flex: none !important;
-    white-space: nowrap !important;
-    font-size: .7rem !important;
-    margin: 0 !important;
-  }
-  #view-album .session-card .card-meta .chip-date {
-    display: none !important;
-  }
-  #view-album .session-card .card-actions {
-    margin: 0 !important;
-    gap: .3rem !important;
-  }
   .jd-open,
   .jd-back,
   #jdList .go,
