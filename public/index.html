@@ -3556,40 +3556,35 @@ html.jd-book #jdPage{display:block}
   flex-shrink: 0;
 }
 
-/* Hemat ruang vertikal halaman awal agar copyright pas 1 layar tanpa scroll */
+/* Hemat ruang vertikal (tipis ke bawah, tapi tetap penuh lebar horizontal) */
 #view-home .jd-wrap {
   margin: .4rem 0 .35rem !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: .6rem !important;
-  flex-wrap: nowrap !important;
+  display: block !important;
 }
 #view-home .jd-head {
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-  gap: .35rem !important;
+  margin: 0 0 .3rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: .5rem !important;
 }
 #view-home .jd-head h2 {
   font-size: .82rem !important;
   white-space: nowrap !important;
 }
-#view-home .jd-count {
-  display: none !important;
-}
 #view-home .jd-grid {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  gap: .45rem !important;
-  overflow-x: auto !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  scrollbar-width: none;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: .5rem !important;
+  width: 100% !important;
+  overflow: visible !important;
 }
-#view-home .jd-grid::-webkit-scrollbar { display: none; }
+#view-home .jd-grid.is-single {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
 #view-home .jd-skel {
   height: 2.35rem !important;
-  min-width: 11rem !important;
-  flex: 0 0 auto !important;
+  width: 100% !important;
   border-radius: 999px !important;
 }
 #view-home .jd-card {
@@ -3598,14 +3593,11 @@ html.jd-book #jdPage{display:block}
   align-items: center !important;
   justify-content: space-between !important;
   gap: .55rem !important;
-  padding: .35rem .45rem .35rem .75rem !important;
+  width: 100% !important;
+  padding: .35rem .45rem .35rem .85rem !important;
   border-radius: 999px !important;
-  flex: 0 0 auto !important;
   min-height: 0 !important;
   white-space: nowrap !important;
-}
-#view-home .jd-grid.is-single .jd-card {
-  flex: 1 1 auto !important;
 }
 #view-home .jd-card h3,
 #view-home .jd-card b,
