@@ -683,6 +683,14 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
+  // Publik: daftar semua FG aktif (tanpa username/kontak privat)
+  if (path === 'photographers' && method === 'GET') {
+    const d = await read(env, USERS, { users: [] });
+    const res = json({ items: d.users.filter(u => !u.pending && !u.disabled).map(u => ({ name: u.name, logo: u.logo || '' })) });
+    res.headers.set('Cache-Control', 'public, max-age=120');
+    return res;
+  }
+
   // Publik: jadwal tampil yang belum lewat jam selesai (maks 2 jadwal), hanya FG aktif, tanpa username
   if (path === 'schedule' && method === 'GET') {
     const [list, d] = await Promise.all([schedules(env), read(env, USERS, { users: [] })]);
