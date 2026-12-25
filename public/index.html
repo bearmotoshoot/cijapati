@@ -2884,10 +2884,11 @@ html.jd-book #jdPage{display:block}
 .jd-open{width:100%;padding:.32rem .45rem;min-height:32px;font-size:.7rem}
 .jd-empty-cta{font-size:.66rem;padding:.2rem 0}
 }
-#dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(3,1fr)}
+#dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem}
+.sortbtn{min-width:3.8rem!important;padding:.4rem .75rem!important;height:2.4rem!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font-size:.82rem!important}
 @media (min-width:768px){
-#dlg .tabs:has([data-pane=kunci]){grid-template-columns:repeat(6,1fr)}
-
+#dlg .tabs:has([data-pane=kunci]){grid-template-columns:repeat(8,minmax(0,1fr))}
+#dlg .row{padding:.45rem .65rem}
 }
 #dlg .fgbar{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.6fr)!important}
 .sesi .s1 img{width:32px;height:32px;flex:none}
