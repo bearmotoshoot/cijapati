@@ -42,8 +42,13 @@ function withPublicBucket(env) {
 }
 
 class Fail extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY'
+};
 const json = (d, status = 200) => new Response(JSON.stringify(d), {
-  status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+  status, headers: { ...CORS, ...SEC_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
 });
 
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
