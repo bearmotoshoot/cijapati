@@ -191,3 +191,93 @@
   height: .85rem;
   color: #67e8f9;
 }
+
+
+/* Struktur isi baru: susunan horizontal mobile tetap seperti sebelumnya. */
+.fg-card .fg-content {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.fg-card .fg-content .fg-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Kartu sesi desktop: logo dua baris, identitas di atas dan aksi di bawah.
+   Tampilan HP sengaja dipertahankan seperti semula. */
+@media (min-width: 768px) {
+  .fg-card {
+    display: grid !important;
+    grid-template-columns: clamp(3.75rem, 4.8vw, 4.6rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch !important;
+    gap: .65rem !important;
+    min-height: 8.25rem;
+    padding: .7rem !important;
+  }
+  .fg-card .fg-logo {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 6.7rem;
+    border-radius: .8rem;
+  }
+  .fg-card .fg-logo img {
+    width: 100%;
+    height: 100%;
+    min-height: 6.7rem;
+    object-fit: cover;
+  }
+  .fg-card .fg-content {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    gap: .45rem;
+  }
+  .fg-card .fg-info {
+    min-width: 0;
+    align-self: center;
+  }
+  .fg-card .fg-name {
+    font-size: .88rem;
+    line-height: 1.18;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fg-card .fg-meta {
+    margin-top: .22rem;
+    font-size: .68rem;
+    line-height: 1.15;
+  }
+  .fg-card .fg-act {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .4rem;
+    padding-top: .45rem;
+    border-top: 1px solid rgba(34, 211, 238, .12);
+  }
+  .fg-card .fg-ico {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .fg-card .fg-go {
+    margin-left: auto;
+    padding: .48rem .8rem;
+    font-size: .76rem;
+  }
+}
