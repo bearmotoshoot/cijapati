@@ -160,3 +160,34 @@
   text-align: center;
   text-align-last: center;
 }
+
+/* Daftar kartu sesi: HP 1 kolom, tablet 2 kolom, PC 3 kolom */
+.session-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+@media (min-width: 768px) {
+  .session-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+}
+@media (min-width: 1024px) {
+  .session-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .625rem;
+  }
+}
+/* Tombol urutkan A–Z: ikon sort di samping teks (HP & PC) */
+.filters .sort-pick #sortBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding-left: .5rem;
+}
+.filters .sort-pick #sortBtn .sort-ico {
+  width: .85rem;
+  height: .85rem;
+  color: #67e8f9;
+}
