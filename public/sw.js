@@ -2,11 +2,7 @@ const CACHE = 'fc-static-v5';
 const ASSETS = ['/', '/index.html', '/styles.css', '/site.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', e => {
-  // Ambil ulang aset dari jaringan (abaikan HTTP cache) supaya versi baru langsung masuk cache.
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(
-    ASSETS.map(u => fetch(new Request(u, { cache: 'reload' }))
-      .then(r => (r.ok ? c.put(u, r) : null)).catch(() => {}))
-  )).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
   self.skipWaiting();
 });
 
