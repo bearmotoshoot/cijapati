@@ -118,7 +118,7 @@
   display:grid;
   grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);
   grid-template-rows:auto auto auto;
-  grid-template-areas:"logo name" "logo wa" "change ig";
+  grid-template-areas:"logo name" "logo ig" "change wa";
   gap:.85rem 1.1rem;
   align-items:stretch;
 }
@@ -2617,9 +2617,9 @@ function dashboard(tab = 'sesi') {
             <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
           </div>
           <div class="fg-profile-name">${field('name', 'Nama brand/fotografer', 'text', me.name)}</div>
-          <div class="fg-profile-wa">${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}</div>
-          <label class="fg-logo-change" for="file"><span aria-hidden="true">↥</span> Ganti logo<input id="file" type="file" accept="image/*"></label>
           <div class="fg-profile-ig">${field('ig', 'Username Instagram', 'text', me.ig, '')}</div>
+          <label class="fg-logo-change" for="file"><span aria-hidden="true">↥</span> Ganti logo<input id="file" type="file" accept="image/*"></label>
+          <div class="fg-profile-wa">${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}</div>
         </div>
         ${save('Simpan profil')}
       </form>
