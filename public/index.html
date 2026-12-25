@@ -1214,8 +1214,7 @@
       </div>
 
       <div class="field-wrap date-field sort-pick" id="sortField">
-        <svg class="ico lead" aria-hidden="true"><use href="#i-sort"/></svg>
-        <button type="button" id="sortBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortList">A–Z</button>
+        <button type="button" id="sortBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortList"><svg class="ico sort-ico" aria-hidden="true"><use href="#i-sort"/></svg><span id="sortBtnText">A–Z</span></button>
         <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
         <div id="sortList" class="date-list" role="listbox" aria-label="Urutkan sesi" hidden></div>
         <select id="fSort" hidden tabindex="-1" aria-hidden="true">
@@ -1771,7 +1770,7 @@
 
     const sort = SORTS.find((option) => option.value === state.sort) || SORTS[0];
     $('#fSort').value = sort.value;
-    $('#sortBtn').textContent = sort.short;
+    $('#sortBtnText').textContent = sort.short;
     $('#sortBtn').setAttribute('aria-label', `Urutkan: ${sort.label}`);
     $('#sortList').innerHTML = SORTS.map((o) =>
       `<button type="button" role="option" data-sort-value="${o.value}" aria-selected="${o === sort}">${o.label}${icon('check')}</button>`).join('');
@@ -5020,6 +5019,36 @@ html.jd-book #jdPage {
     width: 20px !important;
     height: 20px !important;
   }
+}
+/* Kartu sesi: HP 1 kolom, tablet 2 kolom, PC 3 kolom */
+.session-grid {
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: .5rem !important;
+}
+@media (min-width:768px) {
+  .session-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: .55rem !important;
+  }
+}
+@media (min-width:1024px) {
+  .session-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: .625rem !important;
+  }
+}
+/* Tombol urutkan A–Z: ikon sort di samping teks */
+.filters .sort-pick #sortBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding-left: .5rem;
+}
+.filters .sort-pick #sortBtn .sort-ico {
+  width: .85rem;
+  height: .85rem;
+  color: #67e8f9;
 }
 </style>
 <style id="perbaikan-hero-jadwal">
