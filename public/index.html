@@ -2039,24 +2039,20 @@ async function adminSchedule() {
     const list = (await call('admin/schedule')).items;
     const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     let pick = '', month = today.slice(0, 7);
+    const marks = new Set(list.map(x => x.date));
     const draw = () => {
-      const [y, m] = month.split('-').map(Number), pad = (new Date(y, m - 1, 1).getDay() + 6) % 7;
-      const days = Array.from({ length: new Date(y, m, 0).getDate() }, (_, k) => `${month}-${String(k + 1).padStart(2, '0')}`);
-      cal.innerHTML = `<div class="flex items-center justify-between mb-1"><button type="button" class="btn sm" data-m="-1" aria-label="Bulan sebelumnya">‹</button><b>${new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</b><button type="button" class="btn sm" data-m="1" aria-label="Bulan berikutnya">›</button></div><div class="jd-cal">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(d => `<small>${d}</small>`).join('')}${'<i></i>'.repeat(pad)}${days.map(d => `<button type="button" data-d="${d}" class="${list.some(x => x.date === d) ? 'has' : ''}" aria-pressed="${d === pick}" ${d < today ? 'disabled' : ''}>${+d.slice(8)}</button>`).join('')}</div>`;
+      calendar(cal, { view: month, selected: pick, marks, onNav: m => { month = m; draw(); }, onPick: d => d < today ? say('Tanggal sudah lewat') : choose(d) });
+      cal.querySelectorAll('[data-day]').forEach(b => { if (b.dataset.day < today) b.style.opacity = .3; });
+      $('#jdPick').textContent = pick ? fmtDate(pick) : 'Belum ada tanggal dipilih';
     };
     const choose = d => {
-      pick = d; month = d.slice(0, 7);
+      say(''); pick = d; month = d.slice(0, 7);
       const x = list.find(x => x.date === d);
-      if (x) { f.start.value = x.start; f.end.value = x.end; f.show.checked = !x.hidden; }
+      f.start.value = x?.start || '06:00'; f.end.value = x?.end || '12:00'; f.show.checked = !x?.hidden;
       draw();
     };
-    cal.onclick = e => {
-      const { d, m } = e.target.dataset;
-      if (d) choose(d);
-      if (m) { const [y, mm] = month.split('-').map(Number); month = new Date(Date.UTC(y, mm - 1 + +m, 1)).toISOString().slice(0, 7); draw(); }
-    };
     const send = (btn, body) => run(btn, async () => { await call('admin/schedule', 'POST', body); say('Jadwal diperbarui'); await adminSchedule(); window.loadJadwal(); });
-    box.innerHTML = list.map((x, k) => `<div class="row"><p class="flex-1 text-xs">${esc(fmtDate(x.date))}<br>${esc(x.start || '–')}–${esc(x.end || '–')} · ${x.users.length} FG</p><button type="button" class="btn sm" data-t="${k}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button type="button" class="btn sm" data-e="${k}">Edit</button><button type="button" class="btn sm text-rose-300" data-x="${k}">Hapus</button></div>`).join('');
+    box.innerHTML = list.map((x, k) => `<div class="row" style="flex-wrap:wrap"><p class="text-xs" style="flex:1 0 100%">${esc(fmtDate(x.date))}<br>${esc(x.start || '–')}–${esc(x.end || '–')} · ${x.users.length} FG</p><button type="button" class="btn sm" data-t="${k}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button type="button" class="btn sm" data-e="${k}">Edit</button><button type="button" class="btn sm text-rose-300" data-x="${k}">Hapus</button></div>`).join('');
     box.onclick = e => {
       const { t, e: ed, x } = e.target.dataset;
       if (ed) choose(list[ed].date);
@@ -2066,6 +2062,7 @@ async function adminSchedule() {
     f.onsubmit = e => {
       e.preventDefault();
       if (!pick) return say('Pilih tanggal di kalender');
+      if (f.end.value <= f.start.value) return say('Jam selesai harus setelah jam mulai');
       send(e.submitter, { date: pick, start: f.start.value, end: f.end.value, hidden: !f.show.checked });
     };
     draw();
@@ -2362,7 +2359,7 @@ async function adminPanel() {
   const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
   const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
-    <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><div id="jdCal"></div><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<input class="sel w-full" type="time" name="start" value="06:00" required></label><label class="flex-1 text-xs">Selesai<input class="sel w-full" type="time" name="end" value="12:00" required></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
+    <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><div id="jdCal" class="glass p-2"></div><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
@@ -2571,6 +2568,13 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-cal button:disabled{opacity:.25}
 .jd-cal button.has{border-color:#22d3ee;color:#22d3ee;font-weight:700}
 .jd-cal button[aria-pressed=true]{background:#22d3ee;color:#06141b}
+#dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(3,1fr)}
+@media (min-width:768px){
+#dlg .tabs:has([data-pane=kunci]){grid-template-columns:repeat(6,1fr)}
+#jdForm{display:grid;grid-template-columns:20rem 1fr;gap:.5rem 1rem;align-items:start}
+#jdForm>*{grid-column:2;margin:0!important}
+#jdForm>#jdCal{grid-column:1;grid-row:1/span 5}
+}
 </style>
 <script>
 (() => {
