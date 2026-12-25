@@ -675,10 +675,10 @@ async function api(req, env, ctx, path) {
     return json({ ok: true });
   }
 
-  // Publik: daftar sponsor aktif
+  // Publik: daftar sponsor aktif + nomor WA ajukan sponsor
   if (path === 'sponsors' && method === 'GET') {
-    const d = await read(env, '_private/sponsors.json', { items: [] });
-    const res = json({ items: (d.items || []).filter(x => !x.hidden) });
+    const d = await read(env, '_private/sponsors.json', { wa: '', items: [] });
+    const res = json({ wa: d.wa || '', items: (d.items || []).filter(x => !x.hidden) });
     res.headers.set('Cache-Control', 'public, max-age=60');
     return res;
   }
@@ -704,11 +704,16 @@ async function api(req, env, ctx, path) {
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
     if (path === 'admin/stats' && method === 'GET') return json(await read(env, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {} }));
-    if (path === 'admin/sponsors' && method === 'GET') return json(await read(env, '_private/sponsors.json', { items: [] }));
+    if (path === 'admin/sponsors' && method === 'GET') return json(await read(env, '_private/sponsors.json', { wa: '', items: [] }));
     if (path === 'admin/sponsors' && method === 'POST') {
       const b = await body();
+      if (b.setWa) {
+        const wa = String(b.wa || '').replace(/\D+/g, '').replace(/^0/, '62').slice(0, 20);
+        await mutate(env, ctx, req, '_private/sponsors.json', { wa: '', items: [] }, d => { d.wa = wa; });
+        return json({ ok: true, wa });
+      }
       const id = String(b.id || '').trim() || ('sp-' + Date.now().toString(36));
-      await mutate(env, ctx, req, '_private/sponsors.json', { items: [] }, d => {
+      await mutate(env, ctx, req, '_private/sponsors.json', { wa: '', items: [] }, d => {
         const list = d.items || [];
         if (b.remove) { d.items = list.filter(x => x.id !== id); return; }
         if (b.toggle) {
