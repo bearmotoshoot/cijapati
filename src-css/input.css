@@ -152,3 +152,11 @@
     transition: none;
   }
 }
+
+/* Kolom tanggal & jam form Tambah sesi (FG panel): teks rata tengah */
+#dlg .fg-session-form .fg-date-field .inp,
+#dlg .fg-session-form .fg-time-field .inp,
+#dlg .fg-session-form .fg-time-field select {
+  text-align: center;
+  text-align-last: center;
+}
