@@ -231,6 +231,14 @@ const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => c
 const SCHED = '_private/schedule.json';
 const todayWib = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
 
+// Satu jadwal per tanggal (data versi lama per lokasi digabung), yang lewat dibuang
+const byDate = items => Object.values(items.filter(x => x.date >= todayWib()).reduce((m, x) => {
+  const o = m[x.date] ||= { date: x.date, start: x.start || '', end: x.end || '', hidden: !!x.hidden, users: [] };
+  o.users = [...new Set([...o.users, ...(x.users || [])])];
+  return m;
+}, {})).sort((a, b) => a.date.localeCompare(b.date));
+const schedules = async env => byDate((await read(env, SCHED, { items: [] })).items);
+
 // Sesi per bulan: month = 'latest', 'all', atau YYYY-MM. Tanpa month = semua (halaman versi lama)
 // Hanya untuk admin dan fotografer: dibaca langsung dari R2 agar selalu terbaru
 async function listSessions(env, req) {
@@ -647,12 +655,12 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: jadwal hari ini ke depan, hanya FG aktif, tanpa username
+  // Publik: jadwal tampil hari ini ke depan, hanya FG aktif, tanpa username
   if (path === 'schedule' && method === 'GET') {
-    const [s, d] = await Promise.all([read(env, SCHED, { items: [] }), read(env, USERS, { users: [] })]);
+    const [list, d] = await Promise.all([schedules(env), read(env, USERS, { users: [] })]);
     const active = new Map(d.users.filter(u => !u.pending && !u.disabled).map(u => [u.username, u]));
-    const res = json({ items: s.items.filter(x => x.date >= todayWib()).sort((a, b) => a.date.localeCompare(b.date)).map(x => ({
-      date: x.date, spot: x.spot, note: x.note,
+    const res = json({ items: list.filter(x => !x.hidden).map(x => ({
+      date: x.date, start: x.start, end: x.end,
       fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '' }; })
     })) });
     res.headers.set('Cache-Control', 'public, max-age=60');
@@ -667,16 +675,16 @@ async function api(req, env, ctx, path) {
     }
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
-    // users kosong = hapus jadwal tanggal + lokasi tersebut
-    if (path === 'admin/schedule' && method === 'GET') return json(await read(env, SCHED, { items: [] }));
+    if (path === 'admin/schedule' && method === 'GET') return json({ items: await schedules(env) });
     if (path === 'admin/schedule' && method === 'POST') {
-      const b = await body(), date = String(b.date || ''), spot = text(b.spot, 60, 'Lokasi');
+      const b = await body(), date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
       if (!/^20\d\d-\d\d-\d\d$/.test(date) || isNaN(Date.parse(date))) throw new Fail('Tanggal tidak valid');
-      const users = [...new Set(Array.isArray(b.users) ? b.users.map(String) : [])].slice(0, 200);
-      if (users.length && date < todayWib()) throw new Fail('Tanggal sudah lewat');
+      if (!b.remove && ![start, end].every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Fail('Jam tidak valid');
+      if (!b.remove && date < todayWib()) throw new Fail('Tanggal sudah lewat');
       await mutate(env, ctx, req, SCHED, { items: [] }, d => {
-        d.items = d.items.filter(x => x.date >= todayWib() && !(x.date === date && x.spot === spot));
-        if (users.length) d.items.push({ date, spot, note: clean(b.note, 120), users });
+        const list = byDate(d.items), old = list.find(x => x.date === date);
+        d.items = list.filter(x => x.date !== date);
+        if (!b.remove) d.items.push({ date, start, end, hidden: !!b.hidden, users: old?.users || [] });
       });
       return json({ ok: true });
     }
@@ -761,6 +769,20 @@ async function api(req, env, ctx, path) {
     });
     await syncProfile(env, ctx, req, u);
     return json({ user: profile(u), token: await sign(env, u, session.exp) });
+  }
+  // Kehadiran FG pada tanggal yang dibuat admin
+  if (path === 'me/schedule' && method === 'GET') return json({ items: (await schedules(env)).filter(x => !x.hidden)
+    .map(({ users, hidden, ...x }) => ({ ...x, hadir: users.includes(username) })) });
+  if (path === 'me/schedule' && method === 'PUT') {
+    const b = await body();
+    await mutate(env, ctx, req, SCHED, { items: [] }, d => {
+      d.items = byDate(d.items);
+      const x = d.items.find(x => x.date === b.date && !x.hidden);
+      if (!x) throw new Fail('Jadwal tidak tersedia', 404);
+      x.users = x.users.filter(n => n !== username);
+      if (b.hadir) x.users.push(username);
+    });
+    return json({ ok: true });
   }
   if (path === 'sessions' && method === 'GET') {
     const r = await listSessions(env, req);
