@@ -2470,7 +2470,7 @@ const supportRow = (s = {}) => `<div class="srow glass p-2 space-y-1.5">
   <input class="inp" data-f="holder" maxlength="60" value="${esc(s.holder)}" placeholder="Nama penerima" aria-label="Nama penerima">
   <button type="button" class="btn !py-1 text-rose-300" data-delrow>Hapus metode</button></div>`;
 const adminSort = { lAkun: '', lSesi: '' }; // pilihan urutan tetap diingat setelah panel dimuat ulang
-const sortLabel = id => adminSort[id] === 'za' ? 'Z–A' : 'A–Z';
+const sortLabel = id => adminSort[id] === 'za' ? '↓ Z–A' : adminSort[id] === 'az' ? '↑ A–Z' : '↕';
 const sortButton = id => `<button type="button" class="btn sortbtn${adminSort[id] ? ' on' : ''}" data-sort="${id}" title="Urutkan nama" aria-label="Urutkan nama, sekarang ${adminSort[id] ? sortLabel(id) : 'bawaan'}">${sortLabel(id)}</button>`;
 async function adminPanel() {
   if (!token || !isOwner()) throw new Error('Panel admin hanya tersedia untuk akun owner bearmotoshoot.');
@@ -2486,7 +2486,7 @@ async function adminPanel() {
     <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
     <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><details class="jd-mini-cal glass p-2"><summary class="cursor-pointer text-sm font-bold text-cyan-300">📅 Pilih tanggal (mini kalender)</summary><div id="jdCal" class="pt-2"></div></details><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
+    <div data-panel="akun" class="space-y-2"><div class="flex gap-1.5"><div class="flex-1 min-w-0 flex">${find('lAkun', 'Cari akun')}</div><select id="aStatus" class="sel shrink-0" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="support" class="space-y-2">
       <textarea class="hidden" name="spots">${esc(d.spots.join('\n'))}</textarea>
@@ -2502,6 +2502,11 @@ async function adminPanel() {
   $('#dOut').classList.remove('hidden'); $('#dOut').onclick = logout;
   $('#backFG').onclick = () => dashboard();
   panes(adminTab, t => adminTab = t);
+  const aStatus = $('#aStatus');
+  if (aStatus) aStatus.onchange = () => {
+    const v = aStatus.value;
+    $$('#lAkun > .row').forEach(r => { r.hidden = v !== 'all' && r.dataset.status !== v; });
+  };
   adminSchedule();
   (async () => {
     const box = $('#adminStats');
@@ -2716,7 +2721,12 @@ if (/^\/admin\/?$/.test(location.pathname)) {
 /* ---------- Beranda & album (alamat #album=YYYY-MM, tombol Kembali tetap jalan) ---------- */
 $('#hAbout').onclick = showAbout;
 $('#hLogin').onclick = () => $('#btnLogin').click();
-const syncLogin = () => { $('#hLogin').textContent = $('#btnLogin').textContent; };
+const syncLogin = () => {
+  const txt = $('#btnLogin').textContent;
+  $('#hLogin').textContent = txt;
+  const ll = document.getElementById('loginLink');
+  if (ll) ll.textContent = txt;
+};
 new MutationObserver(syncLogin).observe($('#btnLogin'), { childList: true });
 syncLogin();
 
@@ -2877,9 +2887,7 @@ html.jd-book #jdPage{display:block}
 #dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(3,1fr)}
 @media (min-width:768px){
 #dlg .tabs:has([data-pane=kunci]){grid-template-columns:repeat(6,1fr)}
-#jdForm{display:grid;grid-template-columns:20rem 1fr;gap:.5rem 1rem;align-items:start}
-#jdForm>*{grid-column:2;margin:0!important}
-#jdForm>#jdCal{grid-column:1;grid-row:1/span 5}
+
 }
 #dlg .fgbar{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.6fr)!important}
 .sesi .s1 img{width:32px;height:32px;flex:none}
