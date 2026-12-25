@@ -2367,8 +2367,6 @@ async function adminSchedule() {
     const list = (await call('admin/schedule')).items;
     const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     let pick = '', month = today.slice(0, 7);
-    // Dropdown jam bertema; dibuat sekali, labelnya diperbarui saat tanggal dipilih
-    f.jamLabels ||= [f.elements.start, f.elements.end].map(el => dropdown(el));
     const marks = new Set(list.map(x => x.date));
     const draw = () => {
       calendar(cal, { view: month, selected: pick, marks, onNav: m => { month = m; draw(); }, onPick: d => d < today ? say('Tanggal sudah lewat') : choose(d) });
@@ -2379,7 +2377,6 @@ async function adminSchedule() {
       say(''); pick = d; month = d.slice(0, 7);
       const x = list.find(x => x.date === d);
       f.start.value = x?.start || '06:00'; f.end.value = x?.end || '12:00'; f.show.checked = !x?.hidden;
-      f.jamLabels.forEach(label => label());
       draw();
     };
     const send = (btn, body) => run(btn, async () => { await call('admin/schedule', 'POST', body); say('Jadwal diperbarui'); await adminSchedule(); window.loadJadwal(); });
@@ -3889,30 +3886,30 @@ html.jd-book #jdPage{display:block}
   #view-home #jd-title,#view-home #albums-title,#view-home #sp-title{margin:0!important;font-family:var(--font-display)!important;font-size:1.1rem!important;line-height:1.2!important;font-weight:700!important;font-style:italic!important;letter-spacing:0!important;text-transform:uppercase!important}
   #view-home .section-kicker{display:none}
   /* Layar awal pas satu layar: hero mengisi sisa ruang */
-  #view-home.home,.site-header .header-in{max-width:90rem}
   #view-home.home:not([hidden]){display:flex;flex-direction:column;height:auto!important;min-height:calc(100dvh - var(--hh,3.6rem))!important;padding-top:.6rem!important;padding-bottom:.6rem!important}
   #view-home .hero-plate{flex:1 0 auto!important;align-content:center}
   #view-home .hero-title img{max-height:22vh!important}
   #view-home > section:not(.hero-plate){flex:0 0 auto!important}
   #view-home #sponsors{margin-bottom:0!important}
 }
-/* Panel admin, tab Jadwal */
-#jdForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.6rem;align-items:start}
+/* Panel admin, tab Jadwal (ringkas) */
+#jdForm{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;align-items:start;justify-content:center}
 #jdForm>*{margin:0!important}
-.jd-box{padding:.75rem;border:1px solid rgba(125,211,252,.18);border-radius:.9rem;background:rgba(6,13,24,.6)}
-.jd-side{display:flex;flex-direction:column;gap:.65rem}
-#jdCal>div:first-child{margin-bottom:.5rem;text-transform:capitalize}
-#jdCal>div:first-child .btn{width:2.4rem;padding:0!important;font-size:1.1rem}
-#jdCal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;align-items:center}
-#jdCal .grid>span:not(:empty){padding:.2rem 0;font-weight:700}
-#dlg #jdCal .day{width:100%;height:2.4rem;font-variant-numeric:tabular-nums}
-#jdPick{padding:.55rem;border-radius:.6rem;background:rgba(34,211,238,.1)}
-.jd-times{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.jd-box{width:100%;max-width:18rem;justify-self:center;padding:.5rem;border:1px solid rgba(125,211,252,.18);border-radius:.8rem;background:rgba(6,13,24,.6)}
+@media (min-width:768px){#jdForm{grid-template-columns:18rem 18rem}}
+.jd-side{display:flex;flex-direction:column;gap:.5rem}
+#jdCal>div:first-child{margin-bottom:.25rem;font-size:.85rem;text-transform:capitalize}
+#dlg #jdCal>div:first-child .btn{width:2rem;min-height:1.9rem;height:1.9rem;padding:0!important}
+#jdCal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.15rem;align-items:center}
+#jdCal .grid>span:not(:empty){font-size:.65rem;font-weight:700}
+#dlg #jdCal .day{width:100%;height:2rem;font-size:.8rem;font-variant-numeric:tabular-nums}
+#dlg #jdCal .day i{bottom:.15rem}
+#jdPick{padding:.35rem;border-radius:.5rem;background:rgba(34,211,238,.1)}
+.jd-times{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .jd-time{font-size:.75rem;color:#94a3b8}
-.jd-time .dd{margin-top:.25rem}
-.jd-time .dd-btn{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums}
-.jd-show{display:flex;align-items:center;gap:.5rem;font-size:.85rem}
-.jd-show input{width:1.1rem;height:1.1rem;accent-color:#22d3ee}
+.jd-time select{margin-top:.2rem}
+.jd-show{display:flex;align-items:center;gap:.5rem;font-size:.8rem}
+.jd-show input{width:1rem;height:1rem;accent-color:#22d3ee}
 /* Daftar jam bisa digulir (sebelumnya terpotong) */
 #dlg .dd-list{overflow-y:auto!important;max-height:12rem}
 #jdAdmin .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
