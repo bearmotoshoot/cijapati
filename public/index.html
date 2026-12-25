@@ -1067,7 +1067,7 @@
         if (!data || !Array.isArray(data.items)) return;
         let added = false;
         data.items.forEach((u) => {
-          const k = norm(u.name);
+          const k = String(u.name || '').trim().toLowerCase();
           if (!k || people.has(k)) return;
           people.set(k, { name: u.name, cover: u.logo || '', sessions: 0, latest: '' });
           added = true;
@@ -2780,7 +2780,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 #view-fg .fg-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.55rem!important}
 #view-fg .fg-list li a{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important;overflow:hidden!important}
 #view-fg .fg-list img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important;display:block!important}
-#view-fg .fg-list li span{position:static!important;inset:auto!important;background:none!important;padding:.35rem .3rem .4rem!important;text-align:center!important;display:flex!important;flex-direction:column!important;gap:.1rem!important}
+#view-fg .fg-list li span{position:static!important;inset:auto!important;background:none!important;padding:.35rem .3rem .4rem!important;text-align:left!important;display:flex!important;flex-direction:column!important;gap:.1rem!important}
 #view-fg .fg-list li b{font-size:.7rem!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #view-fg .fg-list li small{display:none!important}
 #view-fg .fg-list li em{top:.25rem!important;right:.25rem!important;font-size:.58rem!important;padding:.1rem .32rem!important}
