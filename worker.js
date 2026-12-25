@@ -662,6 +662,19 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
+  // Publik: catat klik sederhana untuk evaluasi album, galeri FG, dan booking
+  if (path === 'stat' && method === 'POST') {
+    const b = await body().catch(() => ({}));
+    const type = ['album', 'gallery', 'booking'].includes(b.type) ? b.type : '';
+    const key = String(b.key || '').trim().slice(0, 80);
+    if (!type || !key) return json({ ok: false }, 400);
+    await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {} }, d => {
+      d[type] ||= {};
+      d[type][key] = (d[type][key] || 0) + 1;
+    });
+    return json({ ok: true });
+  }
+
   // Publik: jadwal tampil yang belum lewat jam selesai (maks 2 jadwal), hanya FG aktif, tanpa username
   if (path === 'schedule' && method === 'GET') {
     const [list, d] = await Promise.all([schedules(env), read(env, USERS, { users: [] })]);
@@ -682,6 +695,7 @@ async function api(req, env, ctx, path) {
     }
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
+    if (path === 'admin/stats' && method === 'GET') return json(await read(env, '_private/stats.json', { album: {}, gallery: {}, booking: {} }));
     if (path === 'admin/schedule' && method === 'GET') return json({ items: await schedules(env) });
     if (path === 'admin/schedule' && method === 'POST') {
       const b = await body(), date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
