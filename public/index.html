@@ -2754,6 +2754,13 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 .jd-empty-box{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;border:1px dashed rgba(34,211,238,.4);border-radius:14px;background:rgba(15,30,50,.55);color:#cbd5e1;font-size:.84rem}
 .jd-empty-box a{min-height:40px;display:inline-flex;align-items:center;padding:.4rem .9rem;border-radius:999px;background:#22d3ee;color:#06141b;font-weight:700;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){
+#view-album .session-card{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:.45rem .65rem!important;padding:.6rem!important;align-items:center!important}
+#view-album .session-card .card-cover{width:64px!important;height:64px!important;grid-row:1 / span 2!important}
+#view-album .session-card .card-body{display:contents!important}
+#view-album .session-card .card-head{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:space-between!important;gap:.35rem!important;min-width:0!important}
+#view-album .session-card .card-title{min-width:0!important;flex:1 1 auto!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:.86rem!important}
+#view-album .session-card .card-meta{flex:none!important;white-space:nowrap!important;font-size:.7rem!important;margin:0!important}
+#view-album .session-card .card-actions{margin:0!important;gap:.3rem!important}
 .jd-open,.jd-back,#jdList .go,#jdList a,.jd-filter button,.jd-pill-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #jdList{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
 #jdList li{padding:.85rem .55rem;min-height:10.5rem}
