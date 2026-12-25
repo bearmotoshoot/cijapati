@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="/logo.webp">
+<link rel="preload" as="image" href="/img-0f354880.webp" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style id="cijapati-racing-header">
@@ -454,6 +455,80 @@
     transition: none !important;
   }
 }
+
+/* ===== Performance, Mobile Bottom Sheet & Offline/PWA Polish ===== */
+@media(max-width:640px){
+  /* Kurangi beban blur GPU di HP */
+  .hero-stats .stat,
+  #dlg .phead,
+  #dlg::backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* Target sentuh nyaman minimal 44px */
+  .site-header .header-btn,
+  .back-chip,
+  .date-btn,
+  .reset-btn {
+    min-height: 44px;
+  }
+  /* Dialog tampil seperti bottom sheet di HP */
+  #dlg {
+    margin: auto 0 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-bottom: calc(1.1rem + env(safe-area-inset-bottom));
+    animation: dlg-sheet-in .22s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes dlg-sheet-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Tombol halus Pasang Aplikasi (PWA) */
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.2rem;
+  padding: 0 .7rem;
+  border-radius: .7rem;
+  border: 1px solid rgba(34,211,238,.36);
+  background: rgba(34,211,238,.1);
+  color: #67e8f9;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.pwa-install-btn:hover {
+  background: rgba(34,211,238,.18);
+  border-color: rgba(34,211,238,.68);
+}
+.pwa-install-btn[hidden] { display: none !important; }
+
+/* Banner status offline ramah jalur Cijapati */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem .9rem;
+  background: linear-gradient(90deg, rgba(120,53,15,.95), rgba(146,64,14,.95));
+  border-bottom: 1px solid rgba(251,191,36,.4);
+  color: #fef3c7;
+  font-size: .82rem;
+  font-weight: 500;
+  text-align: center;
+}
+.offline-banner[hidden] { display: none !important; }
 </style>
 
 </head>
@@ -497,6 +572,10 @@
       </span>
     </a>
     <nav class="header-nav" aria-label="Menu utama">
+      <button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+        <span aria-hidden="true">⬇</span>
+        <span>Pasang</span>
+      </button>
       <button type="button" class="btn btn-signal header-btn" id="aboutBtn" aria-haspopup="dialog">
         <svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>
         Tentang
@@ -3236,6 +3315,55 @@ html.jd-book #jdPage{display:block}
   });
   // Registrasi Service Worker PWA ringan
   if ('serviceWorker' in navigator && own) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+  // Banner status offline ramah saat sinyal di jalur Cijapati lemah/offline
+  const offBar = document.createElement('div');
+  offBar.id = 'offlineBanner';
+  offBar.className = 'offline-banner';
+  offBar.setAttribute('role', 'status');
+  offBar.setAttribute('aria-live', 'polite');
+  offBar.hidden = navigator.onLine;
+  offBar.textContent = 'Sinyal di jalur Cijapati sedang lemah atau offline. Menampilkan data terakhir yang tersimpan.';
+  document.body.prepend(offBar);
+  const syncNet = () => { offBar.hidden = navigator.onLine; };
+  window.addEventListener('online', syncNet);
+  window.addEventListener('offline', syncNet);
+
+  // Prompt install PWA halus (tanpa popup mengganggu)
+  let deferredInstall = null;
+  const installBtn = q('pwaInstallBtn');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch {}
+      deferredInstall = null;
+      installBtn.hidden = true;
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    if (installBtn) installBtn.hidden = true;
+  });
+
+  // Shortcut keyboard PC: tekan '/' untuk fokus kolom pencarian
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.target?.isContentEditable) return;
+    const search = document.querySelector('#view-album:not([hidden]) #fQuery, #jdPage.is-open #jdSearch, #fQuery, #jdSearch');
+    if (search && search.offsetParent !== null) {
+      e.preventDefault();
+      search.focus();
+      search.select?.();
+    }
+  });
+
   fit();
   window.loadJadwal();
   window.loadSponsors();
