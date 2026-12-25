@@ -3245,7 +3245,7 @@ html.jd-book #jdPage{display:block}
     const cta = n ? `<a class="jd-open" href="#booking=${x.date}">Booking →</a>` : '<span class="jd-empty-cta">Segera dibuka</span>';
     const st = statusInfo(x);
     return `<article class="jd">
-      <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'long' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small></div>
+      <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'long' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small><small class="jd-yr">${x.date.slice(0, 4)}</small>${st.badge ? `<span class="jd-badge jd-badge-tab ${st.cls}">${st.badge}</span>` : ''}</div>
       <div class="jd-main">
         <div class="jd-title-row"><strong>${esc(fmt(x.date, { weekday: 'long' }))}</strong>${st.badge ? `<span class="jd-badge ${st.cls}">${st.badge}</span>` : ''}</div>
         <p>${esc(time)}</p>
@@ -3782,6 +3782,20 @@ html.jd-book #jdPage{display:block}
   #view-home .jd-title-row:not(:has(.jd-badge)){display:none}
   .album-grid .album-tile{gap:.3rem!important}
   .album-grid .album-tile .al-logos img{width:20px!important;height:20px!important}
+}
+</style>
+<style id="perbaikan-hero-jadwal">
+.jd-date .jd-yr,.jd-date .jd-badge-tab{display:none}
+@media (min-width:1024px){
+  #view-home .hero-plate{flex:0 0 auto!important;padding-top:1.4rem!important;padding-bottom:1.4rem!important}
+  #view-home .hero-side::before{display:none}
+  #view-home .hero-side .hero-stats{border-top:0!important;padding-top:0!important}
+}
+@media (max-width:640px){
+  #view-home .jd-title-row{display:none}
+  #view-home .jd-date{flex-wrap:wrap;row-gap:.2rem}
+  #view-home .jd-date .jd-yr{display:inline}
+  #view-home .jd-date .jd-badge-tab{display:block;flex-basis:100%;text-align:center;margin:0;background:#06141b;color:#67e8f9;border-color:#06141b}
 }
 </style>
 </body>
