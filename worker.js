@@ -171,7 +171,6 @@ async function d1SyncMonth(env, month, items) {
 async function read(env, key, fallback) {
   if (env.DB) {
     try {
-      if (key === USERS) { const d = await d1ReadUsers(env); if (d) return d; }
       if (key === CONF) { const c = await d1ReadConfig(env); if (c) return c; }
     } catch (e) { console.error('D1 read fallback:', key, e?.message); }
   }
