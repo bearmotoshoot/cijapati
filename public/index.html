@@ -111,6 +111,22 @@
   box-sizing: border-box !important;
 }
 
+
+/* Layout khusus tab Profil fotografer */
+.fg-profile-form{display:grid;gap:1rem}
+.fg-profile-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:1.1rem;align-items:start}
+.fg-profile-logo,.fg-profile-fields{min-width:0}
+.fg-profile-fields{display:grid;gap:.8rem;align-content:start}
+.fg-profile-preview{display:block;width:100%;max-width:250px;aspect-ratio:1/1;object-fit:contain;border:1px solid rgba(125,211,252,.35);border-radius:.75rem;background:rgba(2,12,24,.45)}
+.fg-profile-logo>label{display:block;max-width:250px}
+.fg-profile-form>.btn{width:100%}
+@media(max-width:560px){
+  .fg-profile-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:.7rem}
+  .fg-profile-fields{gap:.65rem}
+  .fg-profile-logo>label{font-size:.85rem}
+  .fg-profile-preview{max-width:100%}
+}
+
 </style>
 <style id="cijapati-ui-upgrade">
 /* ===== Foto Cijapati: Unified Design Tokens ===== */
@@ -2554,14 +2570,24 @@ function dashboard(tab = 'sesi') {
       <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
     <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
-    <div data-panel="profil" class="space-y-2">
-      <div class="text-sm space-y-2">
-        <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
-        <img id="preview" alt="Logo Anda" class="w-40 aspect-square rounded-lg ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(CDN + '/' + me.logo)}"` : ''}>
-        <label class="block">Ganti logo<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
-        <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
-      </div>
-      <form id="fp" class="space-y-2">${field('name', 'Nama brand/fotografer', 'text', me.name)}${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}${field('ig', 'Username Instagram', 'text', me.ig, '')}${save('Simpan profil')}</form></div>
+    <div data-panel="profil" class="space-y-3">
+      <form id="fp" class="fg-profile-form">
+        <div class="fg-profile-grid">
+          <div class="fg-profile-logo text-sm space-y-2">
+            <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
+            <img id="preview" alt="Logo Anda" class="fg-profile-preview ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(CDN + '/' + me.logo)}"` : ''}>
+            <label class="block">Ganti logo<input id="file" type="file" accept="image/*" class="inp mt-1"></label>
+            <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
+          </div>
+          <div class="fg-profile-fields">
+            ${field('name', 'Nama brand/fotografer', 'text', me.name)}
+            ${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}
+            ${field('ig', 'Username Instagram', 'text', me.ig, '')}
+          </div>
+        </div>
+        ${save('Simpan profil')}
+      </form>
+    </div>
     <form id="fs2" data-panel="sandi" class="space-y-2">${field('oldPassword', 'Password lama', 'password')}${field('password', 'Password baru (min. 6 karakter)', 'password', '', 'required minlength="6"')}${save('Ganti password')}</form>`);
   panes(tab);
   if ($('#openAdmin')) $('#openAdmin').onclick = () => run($('#openAdmin'), adminPanel);
