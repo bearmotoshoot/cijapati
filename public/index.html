@@ -3798,5 +3798,82 @@ html.jd-book #jdPage{display:block}
   #view-home .jd-date .jd-badge-tab{display:block;flex-basis:100%;text-align:center;margin:0;background:#06141b;color:#67e8f9;border-color:#06141b}
 }
 </style>
+<style id="pas-layar-dan-header">
+@media (min-width:641px){ #view-home .hero-desc{display:none!important} }
+@media (min-width:1024px){
+  #view-home > *{flex-shrink:0!important}
+  #view-home .hero-plate{padding-top:1rem!important;padding-bottom:1rem!important}
+  #view-home .hero-title img{max-height:13vh!important}
+  #view-home .jd{padding-top:.5rem;padding-bottom:.5rem}
+  #view-home .jd-date{padding-top:.3rem;padding-bottom:.3rem}
+  #view-home .jd-date b{font-size:1.5rem}
+  #view-home .album-grid .album-tile{padding:.6rem .8rem!important}
+  #view-home .sp-card{padding:.4rem .7rem}
+}
+@media (max-width:640px){
+  .site-header .header-in{padding-left:.5rem;padding-right:.5rem;gap:.3rem}
+  .site-header .brand{gap:.3rem;min-width:0}
+  .site-header .brand > span{min-width:0}
+  .site-header .brand .brand-logo{width:2.6rem}
+  .site-header .brand-name{font-size:.92rem}
+  .site-header .header-nav{gap:.25rem;flex:none}
+  .site-header .header-btn{padding:0 .4rem!important;font-size:.66rem!important}
+  .site-header #headerInstallBtn{padding:0!important}
+  .site-header #headerInstallBtn:not([hidden]){display:inline-flex!important;align-items:center}
+  .site-header #headerInstallBtn .ico{display:block!important;width:1.05rem;height:1.05rem}
+}
+@media (max-width:359px){
+  .site-header .brand .brand-logo{width:2.1rem}
+  .site-header .brand-name{font-size:.8rem}
+  .site-header .header-btn{font-size:.6rem!important;padding:0 .3rem!important}
+}
+</style>
+<script>
+/* PC: kecilkan isi Beranda seperlunya agar muat satu layar tanpa gulir */
+(() => {
+  const home = document.getElementById('view-home');
+  if (!home) return;
+  let timer;
+  const fitHome = () => {
+    const parts = [...home.children];
+    const zoom = v => parts.forEach(el => { el.style.zoom = v; });
+    zoom('');
+    if (!matchMedia('(min-width:1024px)').matches || home.hidden || document.documentElement.classList.contains('jd-book')) return;
+    for (let z = .97; home.scrollHeight > home.clientHeight + 1 && z >= .65; z -= .03) zoom(z);
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(fitHome, 80); };
+  addEventListener('resize', later);
+  addEventListener('load', later);
+  addEventListener('hashchange', later);
+  document.addEventListener('load', later, true);
+  new MutationObserver(later).observe(home, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  later();
+})();
+</script>
+<style id="header-hp-dan-sembunyikan-teks">
+/* HP & PC: sembunyikan teks deskripsi hero dan teks footer */
+.hero-desc,#view-home .hero-desc,.site-footer{display:none!important}
+
+/* HP: header satu baris, logo + nama di kiri, tombol di kanan, tanpa saling menimpa */
+@media (max-width:640px){
+  .site-header .header-in{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:.35rem;padding-left:max(.5rem,env(safe-area-inset-left));padding-right:max(.5rem,env(safe-area-inset-right))}
+  .site-header .brand{flex:1 1 0;min-width:0;gap:.3rem}
+  .site-header .brand .brand-logo{width:clamp(2rem,10.5vw,2.8rem);height:auto;flex:none}
+  .site-header .brand>span{flex:1 1 auto;min-width:0}
+  .site-header .brand-name{font-size:clamp(.72rem,3.7vw,1rem);line-height:1.1;padding-right:.15em}
+  .site-header .header-nav{flex:0 0 auto;gap:.25rem}
+  .site-header .header-btn{height:32px!important;min-height:32px!important;padding:0 .45rem!important;font-size:.66rem!important;letter-spacing:0;white-space:nowrap}
+  .site-header #headerInstallBtn{width:32px!important;padding:0!important;flex:none}
+  .site-header #headerInstallBtn:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}
+  .site-header #headerInstallBtn .ico{display:block!important;width:1.05rem;height:1.05rem}
+}
+/* HP sempit: nama jadi dua baris supaya tetap terbaca utuh */
+@media (max-width:379px){
+  .site-header .brand .brand-logo{width:2rem}
+  .site-header .brand-name{white-space:normal;font-size:.78rem;line-height:1.05}
+  .site-header .header-btn{padding:0 .35rem!important;font-size:.62rem!important}
+  .site-header #headerInstallBtn{width:30px!important;padding:0!important}
+}
+</style>
 </body>
 </html>
