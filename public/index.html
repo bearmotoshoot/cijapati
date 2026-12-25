@@ -509,7 +509,7 @@
   </div>
 </header>
 
-<div id="jdPage"><a href="/" class="jd-back">← Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
+<div id="jdPage"><a href="#" class="jd-back">← Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
 
 <main id="view-home" class="shell home">
   <section class="hero-plate" aria-labelledby="hero-title">
@@ -557,7 +557,7 @@
       <div class="jd-who"><span id="jdFaces"></span><span id="jdInfo"></span></div>
     </div>
     <div class="jd-act">
-      <a id="jdOpen" target="_blank" rel="noopener">Booking Disini →</a>
+      <a id="jdOpen">Booking Disini →</a>
       <div class="jd-step"><button type="button" id="jdPrev" aria-label="Tanggal sebelumnya">‹</button><span id="jdStep"></span><button type="button" id="jdNext" aria-label="Tanggal berikutnya">›</button></div>
     </div>
   </section>
@@ -2654,6 +2654,11 @@ html.jd-book #jdPage{display:block}
 #view-home #jdOpen{padding:.35rem}
 #view-home .jd{margin:.35rem 0;padding:.45rem}
 }
+#jdList .step{width:100%}
+#jdList .step[hidden]{display:none}
+#jdList .step p{font-size:.75rem;color:#94a3b8;margin:0 0 .3rem}
+#jdList .opt button{flex:1;padding:.45rem;border-radius:999px;border:1px solid rgba(34,211,238,.5);background:transparent;color:#e2e8f0;font-weight:700;font-size:.85rem;cursor:pointer}
+#jdList .back{margin-top:.35rem;background:none;border:0;color:#67e8f9;font-size:.75rem;cursor:pointer}
 </style>
 <script>
 (() => {
@@ -2665,10 +2670,12 @@ html.jd-book #jdPage{display:block}
   const fmt = (d, o) => new Date(d + 'T00:00').toLocaleDateString('id-ID', o);
   const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const logo = f => f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="" loading="lazy">` : '';
-  let items = [], i = 0;
-  const wanted = new URLSearchParams(location.search).get('booking');
-  if (wanted) document.documentElement.classList.add('jd-book');
-  const message = f => `Halo ${f.name}, saya mau Booking Foto/Video pada ${long(items[i].date)}. Apakah masih tersedia?`;
+  let items = [], i = 0, loaded = false;
+  if (location.hash.startsWith('#booking=')) document.documentElement.classList.add('jd-book');
+  const wanted = () => location.hash.match(/^#booking=(\d{4}-\d{2}-\d{2})$/)?.[1];
+  const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" data-pick>‹ Ganti pilihan</button>`;
+  const pick = '<p>Pilih layanan</p><div class="opt"><button type="button" data-type="Foto">Foto</button><button type="button" data-type="Video">Video</button></div>';
+  const message = (f, type) => `Halo ${f.name}, saya mau Booking ${type} pada ${long(items[i].date)}. Apakah masih tersedia?`;
   function draw() {
     const x = items[i], n = x.fg.length;
     q('jdDay').textContent = fmt(x.date, { weekday: 'long' });
@@ -2681,34 +2688,50 @@ html.jd-book #jdPage{display:block}
     q('jdStep').textContent = `${i + 1} / ${items.length} jadwal`;
     q('jdStep').parentElement.hidden = items.length < 2;
     q('jdPrev').disabled = !i; q('jdNext').disabled = i === items.length - 1;
-    q('jdOpen').href = `/?booking=${x.date}`;
+    q('jdOpen').href = `#booking=${x.date}`;
     q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
     q('jdNote').textContent = '';
-    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" aria-expanded="false">Booking</button><div class="opt" hidden><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" target="_blank" rel="noopener">IG</a>` : ''}</div></li>`).join('');
+    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}">Booking</button><div class="step" hidden></div></li>`).join('');
   }
   q('jdPrev').onclick = () => { i--; draw(); };
   q('jdNext').onclick = () => { i++; draw(); };
   q('jdList').onclick = e => {
-    const go = e.target.closest('.go'), ig = e.target.closest('[data-ig]');
-    if (go) {
-      q('jdList').querySelectorAll('.go').forEach(b => {
-        const on = b === go;
-        b.hidden = on; b.nextElementSibling.hidden = !on; b.setAttribute('aria-expanded', on);
-      });
-      go.nextElementSibling.querySelector('a').focus();
+    const t = e.target.closest('button, [data-ig]');
+    if (!t) return;
+    const card = t.closest('li'), go = card.querySelector('.go'), step = card.querySelector('.step');
+    const k = +go.dataset.k, f = items[i].fg[k];
+    if (t.dataset.ig) {
+      navigator.clipboard?.writeText(message(f, t.dataset.type)).then(() => q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
+      return;
     }
-    if (ig) navigator.clipboard?.writeText(message(items[i].fg[ig.dataset.ig])).then(() => q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
+    if (t === go) {
+      q('jdList').querySelectorAll('li').forEach(li => { li.querySelector('.go').hidden = false; li.querySelector('.step').hidden = true; });
+      go.hidden = true; step.hidden = false; step.innerHTML = pick;
+    } else if (t.hasAttribute('data-pick')) step.innerHTML = pick;
+    else step.innerHTML = link(f, k, t.dataset.type);
   };
+  // Halaman booking pindah di tab yang sama lewat alamat #booking=TANGGAL
+  const route = () => {
+    const d = wanted();
+    document.documentElement.classList.toggle('jd-book', !!d);
+    if (!d) return requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+    const k = items.findIndex(x => x.date === d);
+    if (k >= 0) { i = k; draw(); }
+    else if (items.length || loaded) { q('jdSub').textContent = 'Jadwal ini sudah tidak tersedia.'; q('jdList').innerHTML = ''; }
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', route);
   window.loadJadwal = async () => {
     try {
       const r = await fetch(api + '/api/schedule', { cache: 'no-cache' });
       if (!r.ok) return;
-      const keep = wanted || items[i]?.date;
+      const keep = wanted() || items[i]?.date;
       items = (await r.json()).items;
       i = Math.max(0, items.findIndex(x => x.date === keep));
       q('jadwal').hidden = !items.length;
       if (items.length) draw();
-      if (wanted && !items.some(x => x.date === wanted)) { q('jdSub').textContent = 'Jadwal ini sudah tidak tersedia.'; q('jdList').innerHTML = ''; }
+      loaded = true;
+      route();
     } catch {}
   };
   // Tinggi area di atas beranda, agar beranda HP pas satu layar
