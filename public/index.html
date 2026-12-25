@@ -487,27 +487,25 @@
   }
 }
 
-/* Tombol halus Pasang Aplikasi (PWA) di bawah halaman (tidak mengganggu header) */
-.pwa-install-wrap {
-  display: flex;
-  justify-content: center;
-  padding: .75rem 0 1.25rem;
-}
-.pwa-install-wrap:has(.pwa-install-btn[hidden]) {
-  display: none;
+/* Tombol halus Pasang Aplikasi (PWA) sebaris di ujung kanan Partner & Sponsor */
+.sp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
 }
 .pwa-install-btn {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  min-height: 2.2rem;
-  padding: 0 .7rem;
-  border-radius: .7rem;
+  gap: .3rem;
+  padding: .22rem .6rem;
+  border-radius: 999px;
   border: 1px solid rgba(34,211,238,.36);
   background: rgba(34,211,238,.1);
   color: #67e8f9;
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color .15s ease, border-color .15s ease;
@@ -517,13 +515,6 @@
   border-color: rgba(34,211,238,.68);
 }
 .pwa-install-btn[hidden] { display: none !important; }
-@media(max-width:640px){
-  .pwa-install-btn {
-    min-height: 2rem;
-    padding: 0 .5rem;
-    font-size: .72rem;
-  }
-}
 
 /* Banner status offline ramah jalur Cijapati */
 .offline-banner {
@@ -693,16 +684,16 @@
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      <div class="sp-head-actions">
+        <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+          <span aria-hidden="true">⬇</span>
+          <span>Pasang Aplikasi</span>
+        </button>
+        <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      </div>
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
-  <div class="pwa-install-wrap">
-    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-      <span aria-hidden="true">⬇</span>
-      <span>Pasang Aplikasi</span>
-    </button>
-  </div>
 </main>
 
 <main id="view-fg" class="shell page" hidden>
@@ -713,16 +704,16 @@
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      <div class="sp-head-actions">
+        <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+          <span aria-hidden="true">⬇</span>
+          <span>Pasang Aplikasi</span>
+        </button>
+        <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      </div>
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
-  <div class="pwa-install-wrap">
-    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-      <span aria-hidden="true">⬇</span>
-      <span>Pasang Aplikasi</span>
-    </button>
-  </div>
 </main>
 
 <main id="view-albums" class="shell page" hidden>
@@ -743,16 +734,16 @@
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      <div class="sp-head-actions">
+        <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+          <span aria-hidden="true">⬇</span>
+          <span>Pasang Aplikasi</span>
+        </button>
+        <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      </div>
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
-  <div class="pwa-install-wrap">
-    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-      <span aria-hidden="true">⬇</span>
-      <span>Pasang Aplikasi</span>
-    </button>
-  </div>
 </main>
 
 <main id="view-album" class="shell page" hidden>
@@ -825,16 +816,16 @@
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      <div class="sp-head-actions">
+        <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+          <span aria-hidden="true">⬇</span>
+          <span>Pasang Aplikasi</span>
+        </button>
+        <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      </div>
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
-  <div class="pwa-install-wrap">
-    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-      <span aria-hidden="true">⬇</span>
-      <span>Pasang Aplikasi</span>
-    </button>
-  </div>
 </main>
 
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
@@ -1902,16 +1893,16 @@
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
       <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      <div class="sp-head-actions">
+        <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
+          <span aria-hidden="true">⬇</span>
+          <span>Pasang Aplikasi</span>
+        </button>
+        <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
+      </div>
     </div>
     <div id="spCards" class="sp-grid"></div>
   </section>
-  <div class="pwa-install-wrap">
-    <button type="button" class="pwa-install-btn" hidden aria-label="Pasang aplikasi Foto Cijapati">
-      <span aria-hidden="true">⬇</span>
-      <span>Pasang Aplikasi</span>
-    </button>
-  </div>
 </main>
 
 <dialog id="tentang" aria-labelledby="oAboutTitle">
