@@ -2367,6 +2367,8 @@ async function adminSchedule() {
     const list = (await call('admin/schedule')).items;
     const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     let pick = '', month = today.slice(0, 7);
+    // Dropdown jam bertema; dibuat sekali, labelnya diperbarui saat tanggal dipilih
+    f.jamLabels ||= [f.elements.start, f.elements.end].map(el => dropdown(el));
     const marks = new Set(list.map(x => x.date));
     const draw = () => {
       calendar(cal, { view: month, selected: pick, marks, onNav: m => { month = m; draw(); }, onPick: d => d < today ? say('Tanggal sudah lewat') : choose(d) });
@@ -2377,6 +2379,7 @@ async function adminSchedule() {
       say(''); pick = d; month = d.slice(0, 7);
       const x = list.find(x => x.date === d);
       f.start.value = x?.start || '06:00'; f.end.value = x?.end || '12:00'; f.show.checked = !x?.hidden;
+      f.jamLabels.forEach(label => label());
       draw();
     };
     const send = (btn, body) => run(btn, async () => { await call('admin/schedule', 'POST', body); say('Jadwal diperbarui'); await adminSchedule(); window.loadJadwal(); });
@@ -2706,7 +2709,7 @@ async function adminPanel() {
   open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['sponsor', 'Sponsor'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
     <div data-panel="sponsor" class="space-y-2"><form id="spWaForm" class="glass p-2 flex gap-1.5 items-center"><input class="inp flex-1" name="wa" inputmode="numeric" maxlength="20" placeholder="No. WA Ajukan Sponsor (mis. 62812...)" aria-label="Nomor WA Ajukan Sponsor"><button class="btn cta sm shrink-0">Simpan WA</button></form><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
     <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
-    <div data-panel="jadwal" class="space-y-2"><form id="jdForm" class="space-y-2"><details class="jd-mini-cal glass p-2"><summary class="cursor-pointer text-sm font-bold text-cyan-300">📅 Pilih tanggal (mini kalender)</summary><div id="jdCal" class="pt-2"></div></details><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="flex gap-1.5"><label class="flex-1 text-xs">Mulai<select class="sel w-full" name="start" required>${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="flex-1 text-xs">Selesai<select class="sel w-full" name="end" required>${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><label class="text-sm"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></form><div id="jdAdmin" class="list"></div></div>
+    <div data-panel="jadwal" class="space-y-2"><form id="jdForm"><div class="jd-box"><div id="jdCal"></div></div><div class="jd-box jd-side"><p id="jdPick" class="text-center text-sm font-bold text-cyan-300"></p><div class="jd-times"><div class="jd-time">Mulai<select class="sel w-full" name="start" aria-label="Jam mulai">${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="jd-time">Selesai<select class="sel w-full" name="end" aria-label="Jam selesai">${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div><label class="jd-show"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></div></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center">${find('lAkun', 'Cari akun')}<select id="aStatus" class="sel" style="width:auto!important;flex:none" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn sm" data-reset="${i}">Reset</button>${u.role === 'owner' ? '' : `<button class="btn sm" data-off="${i}">${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
     <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
@@ -3838,8 +3841,10 @@ html.jd-book #jdPage{display:block}
     const parts = [...home.children];
     const zoom = v => parts.forEach(el => { el.style.zoom = v; });
     zoom('');
+    const hh = document.querySelector('.site-header')?.offsetHeight || 0;
+    document.documentElement.style.setProperty('--hh', hh + 'px');
     if (!matchMedia('(min-width:1024px)').matches || home.hidden || document.documentElement.classList.contains('jd-book')) return;
-    for (let z = .97; home.scrollHeight > home.clientHeight + 1 && z >= .65; z -= .03) zoom(z);
+    for (let z = .97; home.offsetHeight > innerHeight - hh + 1 && z >= .65; z -= .03) zoom(z);
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(fitHome, 80); };
   addEventListener('resize', later);
@@ -3874,6 +3879,44 @@ html.jd-book #jdPage{display:block}
   .site-header .header-btn{padding:0 .35rem!important;font-size:.62rem!important}
   .site-header #headerInstallBtn{width:30px!important;padding:0!important}
 }
+</style>
+<style id="rapih-pc-dan-jadwal-admin">
+/* Dropdown "Cari tanggal sesi" tidak lagi terpotong oleh kartu hero */
+#view-home .hero-plate:has(#homeDateList:not([hidden])){overflow:visible!important;z-index:30}
+#homeDateList{max-height:min(16rem,40dvh)}
+@media (min-width:1024px){
+  /* Satu ukuran untuk semua judul bagian */
+  #view-home #jd-title,#view-home #albums-title,#view-home #sp-title{margin:0!important;font-family:var(--font-display)!important;font-size:1.1rem!important;line-height:1.2!important;font-weight:700!important;font-style:italic!important;letter-spacing:0!important;text-transform:uppercase!important}
+  #view-home .section-kicker{display:none}
+  /* Layar awal pas satu layar: hero mengisi sisa ruang */
+  #view-home.home,.site-header .header-in{max-width:90rem}
+  #view-home.home:not([hidden]){display:flex;flex-direction:column;height:auto!important;min-height:calc(100dvh - var(--hh,3.6rem))!important;padding-top:.6rem!important;padding-bottom:.6rem!important}
+  #view-home .hero-plate{flex:1 0 auto!important;align-content:center}
+  #view-home .hero-title img{max-height:22vh!important}
+  #view-home > section:not(.hero-plate){flex:0 0 auto!important}
+  #view-home #sponsors{margin-bottom:0!important}
+}
+/* Panel admin, tab Jadwal */
+#jdForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.6rem;align-items:start}
+#jdForm>*{margin:0!important}
+.jd-box{padding:.75rem;border:1px solid rgba(125,211,252,.18);border-radius:.9rem;background:rgba(6,13,24,.6)}
+.jd-side{display:flex;flex-direction:column;gap:.65rem}
+#jdCal>div:first-child{margin-bottom:.5rem;text-transform:capitalize}
+#jdCal>div:first-child .btn{width:2.4rem;padding:0!important;font-size:1.1rem}
+#jdCal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;align-items:center}
+#jdCal .grid>span:not(:empty){padding:.2rem 0;font-weight:700}
+#dlg #jdCal .day{width:100%;height:2.4rem;font-variant-numeric:tabular-nums}
+#jdPick{padding:.55rem;border-radius:.6rem;background:rgba(34,211,238,.1)}
+.jd-times{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.jd-time{font-size:.75rem;color:#94a3b8}
+.jd-time .dd{margin-top:.25rem}
+.jd-time .dd-btn{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.jd-show{display:flex;align-items:center;gap:.5rem;font-size:.85rem}
+.jd-show input{width:1.1rem;height:1.1rem;accent-color:#22d3ee}
+/* Daftar jam bisa digulir (sebelumnya terpotong) */
+#dlg .dd-list{overflow-y:auto!important;max-height:12rem}
+#jdAdmin .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+#jdAdmin .row p{grid-column:1/-1}
 </style>
 </body>
 </html>
