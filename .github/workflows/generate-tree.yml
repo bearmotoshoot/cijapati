@@ -1,0 +1,19 @@
+name: Generate Repo Tree
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat file tree.txt
+        run: find . -maxdepth 4 -not -path '*/.*' | sort > tree.txt
+      - name: Simpan ke repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add tree.txt
+          git commit -m "Update struktur repo" || exit 0
+          git push
