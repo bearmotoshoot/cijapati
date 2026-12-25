@@ -1,4 +1,4 @@
-const CACHE = 'fc-static-v4';
+const CACHE = 'fc-static-v5';
 const ASSETS = ['/', '/index.html', '/styles.css', '/site.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', e => {

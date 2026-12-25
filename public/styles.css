@@ -72,3 +72,27 @@
   border-color: rgba(148, 163, 184, .45);
   filter: none;
 }
+
+/* V2 HARD OVERRIDE: matikan sisa glow hijau (WA) & ungu (IG) dari .icon-btn lama */
+.session-card .card-actions .icon-btn.wa,
+.session-card .card-actions .icon-btn.ig,
+.session-card .card-actions .card-icon.wa,
+.session-card .card-actions .card-icon.ig {
+  box-shadow: none !important;
+  filter: none !important;
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, .05) !important;
+  border: 1px solid rgba(148, 163, 184, .24) !important;
+  color: #c3ced9 !important;
+}
+.session-card .card-actions .icon-btn.wa:hover,
+.session-card .card-actions .icon-btn.ig:hover,
+.session-card .card-actions .card-icon.wa:hover,
+.session-card .card-actions .card-icon.ig:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, .1) !important;
+  border-color: rgba(148, 163, 184, .45) !important;
+  color: #f1f5f9 !important;
+}
