@@ -230,6 +230,13 @@ const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => c
 // Jadwal kehadiran FG: diatur admin, disimpan privat
 const SCHED = '_private/schedule.json';
 const todayWib = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+const isScheduleActive = x => {
+  const s = new Date(Date.now() + 7 * 36e5).toISOString();
+  const date = s.slice(0, 10), time = s.slice(11, 16);
+  if (x.date > date) return true;
+  if (x.date < date) return false;
+  return !x.end || x.end > time;
+};
 
 // Satu jadwal per tanggal (data versi lama per lokasi digabung), yang lewat dibuang
 const byDate = items => Object.values(items.filter(x => x.date >= todayWib()).reduce((m, x) => {
@@ -655,11 +662,11 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: jadwal tampil hari ini ke depan, hanya FG aktif, tanpa username
+  // Publik: jadwal tampil yang belum lewat jam selesai (maks 2 jadwal), hanya FG aktif, tanpa username
   if (path === 'schedule' && method === 'GET') {
     const [list, d] = await Promise.all([schedules(env), read(env, USERS, { users: [] })]);
     const active = new Map(d.users.filter(u => !u.pending && !u.disabled).map(u => [u.username, u]));
-    const res = json({ items: list.filter(x => !x.hidden).map(x => ({
+    const res = json({ items: list.filter(x => !x.hidden && isScheduleActive(x)).slice(0, 2).map(x => ({
       date: x.date, start: x.start, end: x.end,
       fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '', foto: !u.noFoto, video: !u.noVideo }; })
     })) });
