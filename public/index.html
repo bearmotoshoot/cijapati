@@ -161,6 +161,9 @@
 /* Kolom kiri profil: logo 1:1 selebar kolom, tombol setinggi input */
 .fg-profile-preview{width:100%;max-width:9.25rem;height:auto;flex:none;align-self:center}
 .fg-profile-logo:has(.fg-profile-preview:not(.hidden)) #logoInfo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Logo besar: kolom logo memakai tinggi ketiga baris, sisa bawah untuk tombol */
+#dlg .fg-profile-grid>.fg-profile-logo{grid-area:1/1/4/2;padding-bottom:3rem;justify-content:center}
+#dlg .fg-profile-logo>#preview{width:min(100%,11rem)!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0;aspect-ratio:1/1!important;flex:none}
 .fg-profile-grid .fg-logo-change{align-self:end;box-sizing:border-box;height:2.5rem;min-height:2.5rem;padding-block:0}
 </style>
 <style id="cijapati-ui-upgrade">
