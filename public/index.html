@@ -465,8 +465,7 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  /* Target sentuh nyaman minimal 44px */
-  .site-header .header-btn,
+  /* Target sentuh nyaman minimal 44px (kecuali tombol header agar tinggi header HP tetap rapi) */
   .back-chip,
   .date-btn,
   .reset-btn {
@@ -510,6 +509,13 @@
   border-color: rgba(34,211,238,.68);
 }
 .pwa-install-btn[hidden] { display: none !important; }
+@media(max-width:640px){
+  .pwa-install-btn {
+    min-height: 2rem;
+    padding: 0 .5rem;
+    font-size: .72rem;
+  }
+}
 
 /* Banner status offline ramah jalur Cijapati */
 .offline-banner {
