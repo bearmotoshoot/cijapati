@@ -121,11 +121,6 @@ async function d1ReadUsers(env) {
   const { results } = await env.DB.prepare('SELECT username,name,wa,ig,logo,salt,hash,role,pending,disabled FROM users').all();
   return results && results.length ? { users: results.map(rowToUser) } : null;
 }
-async function d1ReadConfig(env) {
-  const row = await env.DB.prepare("SELECT value FROM config WHERE key = 'app'").first();
-  if (!row || !row.value) return null;
-  try { return JSON.parse(row.value); } catch { return null; }
-}
 async function d1WriteConfig(env, data) {
   if (!env.DB) return;
   await env.DB.prepare(
@@ -191,11 +186,6 @@ async function d1Resync(env) {
 }
 
 async function read(env, key, fallback) {
-  if (env.DB) {
-    try {
-      if (key === CONF) { const c = await d1ReadConfig(env); if (c) return c; }
-    } catch (e) { console.error('D1 read fallback:', key, e?.message); }
-  }
   const o = await env.R2_BUCKET.get(key);
   return o ? o.json() : fallback;
 }
