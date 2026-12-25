@@ -2082,7 +2082,9 @@ const fmtDate = d => { const t = new Date(d + 'T00:00'); return t.toLocaleDateSt
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const TIMES = Array.from({ length: 27 }, (_, i) => `${pad((i + 10) >> 1)}:${i % 2 ? '30' : '00'}`); // 05:00 - 18:00
-const timeField = (name, label, v) => `<label class="block text-sm">${label}<select class="inp mt-1" name="${name}" required><option value="">--:--</option>${(name === 'start' ? TIMES.slice(0, -1) : TIMES.slice(1)).map(t => `<option ${t === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const SESSION_START_TIMES = ['06:00', '07:00', '08:00', '09:00', '10:00'];
+const SESSION_END_TIMES = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
+const timeField = (name, label, v) => { const options = name === 'start' ? SESSION_START_TIMES : SESSION_END_TIMES; return `<label class="block text-sm">${label}<select class="inp mt-1" name="${name}" required><option value="">--:--</option>${options.map(t => `<option ${t === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`; };
 // Mini kalender (Senin di kolom pertama). marks = tanggal yang punya sesi
 function calendar(box, { view, selected, marks, onPick, onNav, all }) {
   const [y, m] = view.split('-').map(Number);
