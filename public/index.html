@@ -549,16 +549,14 @@
     </div>
   </section>
 
-  <section id="jadwal" class="jd" aria-labelledby="jd-title" hidden>
-    <div class="jd-date"><small id="jdDay"></small><b id="jdNum"></b><small id="jdMon"></small></div>
-    <div class="jd-main">
+  <section id="jadwal" class="jd-wrap" aria-labelledby="jd-title">
+    <div class="jd-head">
       <h2 id="jd-title">Jadwal &amp; Booking</h2>
-      <p id="jdTime"></p>
-      <div class="jd-who"><span id="jdFaces"></span><span id="jdInfo"></span></div>
+      <span id="jdCount" class="jd-count">Memuat…</span>
     </div>
-    <div class="jd-act">
-      <a id="jdOpen">Booking Disini →</a>
-      <div class="jd-step"><button type="button" id="jdPrev" aria-label="Tanggal sebelumnya">‹</button><span id="jdStep"></span><button type="button" id="jdNext" aria-label="Tanggal berikutnya">›</button></div>
+    <div id="jdCards" class="jd-grid">
+      <div class="jd-skel" aria-hidden="true"></div>
+      <div class="jd-skel" aria-hidden="true"></div>
     </div>
   </section>
   <section id="albums" class="albums" aria-labelledby="albums-title">
@@ -1024,8 +1022,16 @@
       return;
     }
     const newest = latestSummary();
-    body.innerHTML = `<div class="album-grid">${summaries.map((summary) => albumTileHtml(summary, summary === newest ? 'latest' : '')).join('')}</div>`;
-    $('#moreAlbums').hidden = summaries.length <= (PC.matches ? 4 : MOBILE_ALBUM_LIMIT);
+    const limit = PC.matches ? 4 : MOBILE_ALBUM_LIMIT;
+    const shown = summaries.slice(0, limit);
+    body.innerHTML = `<div class="album-grid" data-count="${shown.length}" style="--album-cols:${shown.length}">${shown.map((summary) => albumTileHtml(summary, summary === newest ? 'latest' : '')).join('')}</div>`;
+    const more = $('#moreAlbums');
+    more.hidden = summaries.length <= limit;
+    if (!more.hidden) more.innerHTML = `<span>Lihat semua<span class="wide"> album</span> (${summaries.length})</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>`;
+    if (!window._pcAlbumBound && typeof PC.addEventListener === 'function') {
+      window._pcAlbumBound = true;
+      PC.addEventListener('change', () => renderHome());
+    }
     fitScreens();
   }
 
@@ -2576,23 +2582,37 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 })();
 </script>
 <style>
-.jd{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;margin:.75rem 0;padding:1rem 1.25rem;border:1px solid rgba(34,211,238,.45);border-radius:18px;background:linear-gradient(115deg,rgba(34,211,238,.18),rgba(10,20,35,.9) 55%);box-shadow:0 8px 30px rgba(34,211,238,.12)}
+.jd-wrap{margin:.75rem 0}
+.jd-wrap[hidden]{display:none}
+.jd-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.jd-head h2{font:italic 700 1.05rem/1.2 'Chakra Petch',sans-serif;text-transform:uppercase;color:#e2e8f0;letter-spacing:.03em;margin:0}
+.jd-count{font-size:.75rem;color:#67e8f9;font-weight:600;padding:.15rem .6rem;border-radius:999px;border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.1)}
+.jd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.jd-grid.is-single{grid-template-columns:minmax(0,1fr)}
+.jd{display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;margin:0;padding:.9rem 1.1rem;border:1px solid rgba(34,211,238,.42);border-radius:16px;background:linear-gradient(120deg,rgba(34,211,238,.16),rgba(10,20,35,.92) 58%);box-shadow:0 8px 26px rgba(34,211,238,.11);transition:border-color .18s ease,transform .18s ease}
+.jd:hover{border-color:rgba(103,232,249,.75);transform:translateY(-1px)}
 .jd[hidden],.jd [hidden]{display:none}
-.jd-date{display:flex;flex-direction:column;align-items:center;min-width:5.5rem;padding:.6rem;border-radius:14px;background:#22d3ee;color:#06141b;text-transform:uppercase;font-weight:700;line-height:1.1}
-.jd-date b{font:italic 700 2.4rem/1 'Chakra Petch',sans-serif}
-.jd h2{font:italic 700 1.4rem/1.2 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff}
+.jd-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:4.8rem;padding:.5rem .55rem;border-radius:12px;background:linear-gradient(180deg,#67e8f9,#22d3ee);color:#06141b;text-transform:uppercase;font-weight:700;line-height:1.1;box-shadow:0 4px 14px rgba(34,211,238,.25)}
+.jd-date small{font-size:.66rem;letter-spacing:.03em}
+.jd-date b{font:italic 700 2rem/1 'Chakra Petch',sans-serif;margin:.1rem 0}
 .jd-main{min-width:0}
-.jd-main p{color:#94a3b8;font-size:.85rem}
-.jd-who{display:flex;align-items:center;gap:.6rem;margin-top:.4rem}
-#jdFaces{display:flex;padding-left:8px}
-#jdFaces img{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #22d3ee;object-fit:cover;background:#0f172a}
-.jd-act{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
-#jdOpen{text-align:center;padding:.75rem 1.6rem;border-radius:999px;background:linear-gradient(90deg,#67e8f9,#22d3ee);color:#06141b;font-weight:700;box-shadow:0 0 20px rgba(34,211,238,.45)}
-.jd-step{display:flex;justify-content:center;align-items:center;gap:.75rem;font-size:.8rem;color:#94a3b8}
-.jd-step button{width:2rem;height:2rem;flex:none;border-radius:50%;border:1px solid rgba(34,211,238,.45)}
-.jd-step button{background:transparent;color:#e2e8f0;cursor:pointer}
-#jdOpen,#jdList .go{border:0;cursor:pointer}
-.jd-step button:disabled{opacity:.3}
+.jd-title-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.15rem}
+.jd-title-row strong{font:italic 700 1.05rem/1.15 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff}
+.jd-badge{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.12rem .45rem;border-radius:999px;background:rgba(34,211,238,.18);color:#67e8f9;border:1px solid rgba(34,211,238,.4)}
+.jd-badge.is-today{background:#22d3ee;color:#06141b;border-color:#22d3ee}
+.jd-badge.is-live{background:#22c55e;color:#052e16;border-color:#4ade80}
+.jd-live-txt{color:#4ade80;font-weight:600;font-size:.76rem;margin-top:.12rem}
+.jd-skel{height:5.1rem;border-radius:16px;border:1px solid rgba(34,211,238,.18);background:linear-gradient(90deg,rgba(15,30,50,.75) 25%,rgba(34,211,238,.14) 50%,rgba(15,30,50,.75) 75%);background-size:200% 100%;animation:jdShimmer 1.3s ease-in-out infinite}
+@keyframes jdShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.jd-main p{color:#94a3b8;font-size:.82rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jd-who{display:flex;align-items:center;gap:.5rem;margin-top:.38rem;font-size:.82rem;color:#cbd5e1}
+.jd-faces{display:flex;padding-left:8px}
+.jd-faces img{width:28px;height:28px;margin-left:-8px;border-radius:50%;border:2px solid #22d3ee;object-fit:cover;background:#0f172a}
+.jd-act{display:flex;flex-direction:column;gap:.4rem;align-items:stretch}
+.jd-open{text-align:center;padding:.62rem 1.15rem;border-radius:999px;background:linear-gradient(90deg,#67e8f9,#22d3ee);color:#06141b;font-weight:700;font-size:.84rem;white-space:nowrap;box-shadow:0 0 18px rgba(34,211,238,.35);text-decoration:none;border:0;cursor:pointer;transition:filter .15s ease,transform .15s ease}
+.jd-open:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.jd-empty-cta{font-size:.75rem;color:#94a3b8;text-align:center;white-space:nowrap}
+#jdList .go{border:0;cursor:pointer}
 #jdPage{display:none;max-width:760px;margin:0 auto;padding:1rem}
 html.jd-book main,html.jd-book footer{display:none!important}
 html.jd-book #jdPage{display:block}
@@ -2608,10 +2628,22 @@ html.jd-book #jdPage{display:block}
 #jdList .opt{display:flex;gap:.35rem;width:100%}
 #jdList .opt[hidden]{display:none}
 #jdList a{border:1px solid rgba(34,211,238,.5)}
+@media (max-width:900px){
+.jd-grid{grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:640px){
-.jd{grid-template-columns:auto 1fr;gap:.75rem;padding:.85rem}
-.jd-act{grid-column:1/-1}
-.jd h2{font-size:1.15rem}
+.jd-wrap{margin:.45rem 0}
+.jd-head{margin-bottom:.35rem}
+.jd-head h2{font-size:.92rem}
+.jd-grid{gap:.45rem}
+.jd{grid-template-columns:auto 1fr auto;gap:.55rem;padding:.55rem .65rem;border-radius:14px}
+.jd-date{min-width:3.8rem;padding:.35rem .3rem;border-radius:10px}
+.jd-date b{font-size:1.5rem}
+.jd-title-row strong{font-size:.88rem}
+.jd-main p{font-size:.74rem}
+.jd-who{margin-top:.2rem;font-size:.75rem}
+.jd-faces img{width:22px;height:22px}
+.jd-open{padding:.48rem .75rem;font-size:.76rem}
 }
 #dlg .tabs:has([data-pane=kunci]){display:grid;grid-template-columns:repeat(3,1fr)}
 @media (min-width:768px){
@@ -2643,17 +2675,20 @@ html.jd-book #jdPage{display:block}
 #view-home .hero-stats{margin:.4rem 0 0;padding:.25rem}
 #view-home .hero-stats>*{padding:.2rem}
 #view-home .hero-stats dd,#view-home .hero-stats b{font-size:1.15rem;line-height:1.1}
-#view-home .jd{margin:.5rem 0;padding:.6rem;gap:.5rem .75rem}
-#view-home .jd-date{min-width:4.2rem;padding:.3rem}
-#view-home .jd-date b{font-size:1.7rem}
-#view-home .jd h2{font-size:1rem}
-#view-home .jd-who{margin-top:.1rem;font-size:.85rem}
-#view-home #jdOpen{padding:.5rem}
+#view-home .jd-wrap{margin:.4rem 0}
+#view-home .jd{padding:.55rem .65rem;gap:.5rem}
+#view-home .jd-date{min-width:3.8rem;padding:.3rem}
+#view-home .jd-date b{font-size:1.5rem}
+#view-home .jd-who{margin-top:.12rem;font-size:.75rem}
+#view-home .jd-open{padding:.45rem .72rem}
 #view-home #albums{margin:0;padding:0}
 #view-home .section-head{margin:0 0 .35rem}
 #view-home .section-title{font-size:1rem}
-#view-home .album-grid{display:flex;gap:.5rem;overflow-x:auto;margin:0}
-#view-home .album-cell{flex:0 0 calc(50% - .25rem)}
+#view-home .album-grid{display:grid;grid-template-columns:repeat(var(--album-cols,4),minmax(0,1fr));gap:.75rem;margin:0}
+#view-home .album-grid[data-count="1"] .album-tile{max-width:100%}
+@media (max-width:640px){
+#view-home .album-grid{display:grid;grid-template-columns:repeat(var(--album-cols,2),minmax(0,1fr));gap:.5rem;margin:0;overflow:visible}
+#view-home .album-cell{flex:none;width:auto}
 #view-home .album-tile{min-height:0;height:100%;padding:.5rem .6rem;gap:.2rem}
 #view-home .album-tile img{width:24px;height:24px}
 }
@@ -2667,8 +2702,9 @@ html.jd-book #jdPage{display:block}
 #view-home .hero-kicker,#view-home .hero-lead,#view-home .album-tile img{display:none}
 #view-home .hero-title img{max-height:8svh}
 #view-home .hero-actions .btn,#view-home .hero-actions .field{height:2.1rem}
-#view-home #jdOpen{padding:.35rem}
-#view-home .jd{margin:.35rem 0;padding:.45rem}
+#view-home .jd-open{padding:.35rem .65rem}
+#view-home .jd-wrap{margin:.3rem 0}
+#view-home .jd{padding:.42rem .55rem}
 }
 #jdList .step{width:100%}
 #jdList .step[hidden]{display:none}
@@ -2696,43 +2732,100 @@ html.jd-book #jdPage{display:block}
   const fmt = (d, o) => new Date(d + 'T00:00').toLocaleDateString('id-ID', o);
   const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const logo = f => f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="" loading="lazy">` : '';
-  let items = [], i = 0, loaded = false;
+  let items = [], activeDate = '', loaded = false;
   if (location.hash.startsWith('#booking=')) document.documentElement.classList.add('jd-book');
   const wanted = () => location.hash.match(/^#booking=(\d{4}-\d{2}-\d{2})$/)?.[1];
+  const nowWib = () => {
+    const s = new Date(Date.now() + 7 * 36e5).toISOString();
+    return { date: s.slice(0, 10), time: s.slice(11, 16) };
+  };
+  const isActive = x => {
+    const now = nowWib();
+    if (x.date > now.date) return true;
+    if (x.date < now.date) return false;
+    return !x.end || x.end > now.time;
+  };
+  const visibleItems = () => items.filter(isActive).slice(0, 2);
+  const current = () => visibleItems().find(x => x.date === activeDate) || visibleItems()[0];
   const link = (f, k, type) => `<p>${type}: hubungi via</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div><button type="button" class="back" data-pick>‹ Ganti pilihan</button>`;
   const services = f => ['Foto', 'Video'].filter(t => f[t.toLowerCase()] !== false);
   const pick = f => `<p>Pilih layanan</p><div class="opt">${services(f).map(t => `<button type="button" data-type="${t}">${t}</button>`).join('')}</div>`;
-  const message = (f, type) => `Halo ${f.name}, saya mau Booking ${type} pada ${long(items[i].date)}. Apakah masih tersedia?`;
+  const message = (f, type) => {
+    const x = current();
+    return `Halo ${f.name}, saya mau Booking ${type} pada ${long(x.date)}. Apakah masih tersedia?`;
+  };
+  const dateDiff = d => {
+    const now = nowWib().date;
+    return Math.round((new Date(d + 'T00:00') - new Date(now + 'T00:00')) / 864e5);
+  };
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const fmtSpan = m => m >= 60 ? `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} mnt` : ''}` : `${m} mnt`;
+  function statusInfo(x) {
+    const diff = dateDiff(x.date);
+    if (diff === 1) return { badge: 'Besok', cls: '', note: '' };
+    if (diff !== 0) return { badge: '', cls: '', note: '' };
+    const nowM = toMin(nowWib().time);
+    const startM = x.start ? toMin(x.start) : null;
+    const endM = x.end ? toMin(x.end) : null;
+    if (startM !== null && endM !== null) {
+      if (nowM >= startM && nowM < endM) return { badge: 'Berlangsung', cls: 'is-live', note: `Selesai dalam ${fmtSpan(endM - nowM)}` };
+      if (nowM < startM) return { badge: 'Hari ini', cls: 'is-today', note: `Mulai dalam ${fmtSpan(startM - nowM)}` };
+    }
+    return { badge: 'Hari ini', cls: 'is-today', note: '' };
+  }
+  function drawCard(x) {
+    const n = x.fg.length;
+    const faces = x.fg.slice(0, 5).map(logo).join('');
+    const info = n ? `<b>${n} FG</b> akan hadir` : 'Belum ada FG yang konfirmasi';
+    const time = x.start ? `${x.start}–${x.end} WIB · Foto/Video` : 'Booking Foto/Video';
+    const cta = n ? `<a class="jd-open" href="#booking=${x.date}">Booking →</a>` : '<span class="jd-empty-cta">Segera dibuka</span>';
+    const st = statusInfo(x);
+    return `<article class="jd">
+      <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'short' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small></div>
+      <div class="jd-main">
+        <div class="jd-title-row"><strong>${esc(fmt(x.date, { weekday: 'long' }))}</strong>${st.badge ? `<span class="jd-badge ${st.cls}">${st.badge}</span>` : ''}</div>
+        <p>${esc(time)}</p>
+        ${st.note ? `<div class="jd-live-txt">${esc(st.note)}</div>` : ''}
+        <div class="jd-who">${faces ? `<span class="jd-faces">${faces}</span>` : ''}<span>${info}</span></div>
+      </div>
+      <div class="jd-act">${cta}</div>
+    </article>`;
+  }
   function draw() {
-    const x = items[i], n = x.fg.length;
-    q('jdDay').textContent = fmt(x.date, { weekday: 'long' });
-    q('jdNum').textContent = +x.date.slice(8);
-    q('jdMon').textContent = fmt(x.date, { month: 'short', year: 'numeric' });
-    q('jdTime').textContent = x.start ? `${x.start}–${x.end} WIB · Booking Foto/Video` : 'Booking Foto/Video';
-    q('jdFaces').innerHTML = x.fg.slice(0, 5).map(logo).join('');
-    q('jdInfo').innerHTML = n ? `<b>${n} FG</b> akan hadir` : 'Belum ada FG yang konfirmasi';
-    q('jdOpen').hidden = !n;
-    q('jdStep').textContent = `${i + 1} / ${items.length} jadwal`;
-    q('jdStep').parentElement.hidden = items.length < 2;
-    q('jdPrev').disabled = !i; q('jdNext').disabled = i === items.length - 1;
-    q('jdOpen').href = `#booking=${x.date}`;
+    const list = visibleItems();
+    q('jadwal').hidden = !list.length;
+    if (!list.length) return;
+    q('jdCount').textContent = `${list.length} jadwal terdekat`;
+    const grid = q('jdCards');
+    grid.classList.toggle('is-single', list.length === 1);
+    grid.innerHTML = list.map(drawCard).join('');
+    const x = current();
+    if (!x) return;
+    activeDate = x.date;
     q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
     q('jdNote').textContent = '';
-    q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" ${services(f).length ? '' : 'disabled'}>${services(f).length ? 'Booking ' + services(f).join(' / ') : 'Booking ditutup'}</button><div class="step" hidden></div></li>`).join('');
+    q('jdList').innerHTML = x.fg.map((f, k) => {
+      const sv = services(f);
+      if (sv.length === 1) {
+        const type = sv[0];
+        return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><div class="step" data-k="${k}"><p>Booking ${type}:</p><div class="opt"><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f, type))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" data-type="${type}" target="_blank" rel="noopener">IG</a>` : ''}</div></div></li>`;
+      }
+      return `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" ${sv.length ? '' : 'disabled'}>${sv.length ? 'Booking ' + sv.join(' / ') : 'Booking ditutup'}</button><div class="step" hidden></div></li>`;
+    }).join('');
   }
-  q('jdPrev').onclick = () => { i--; draw(); };
-  q('jdNext').onclick = () => { i++; draw(); };
   q('jdList').onclick = e => {
     const t = e.target.closest('button, [data-ig]');
     if (!t) return;
+    const x = current();
+    if (!x) return;
     const card = t.closest('li'), go = card.querySelector('.go'), step = card.querySelector('.step');
-    const k = +go.dataset.k, f = items[i].fg[k];
+    const k = +(go ? go.dataset.k : step.dataset.k), f = x.fg[k];
     if (t.dataset.ig) {
       navigator.clipboard?.writeText(message(f, t.dataset.type)).then(() => q('jdNote').textContent = 'Pesan booking disalin, tempel di DM Instagram.').catch(() => {});
       return;
     }
     if (t === go) {
-      q('jdList').querySelectorAll('li').forEach(li => { li.querySelector('.go').hidden = false; li.querySelector('.step').hidden = true; });
+      q('jdList').querySelectorAll('li').forEach(li => { const g = li.querySelector('.go'); if (g) { g.hidden = false; li.querySelector('.step').hidden = true; } });
       go.hidden = true; step.hidden = false; step.innerHTML = pick(f);
     } else if (t.hasAttribute('data-pick')) step.innerHTML = pick(f);
     else step.innerHTML = link(f, k, t.dataset.type);
@@ -2742,9 +2835,10 @@ html.jd-book #jdPage{display:block}
     const d = wanted();
     document.documentElement.classList.toggle('jd-book', !!d);
     if (!d) return requestAnimationFrame(() => dispatchEvent(new Event('resize')));
-    const k = items.findIndex(x => x.date === d);
-    if (k >= 0) { i = k; draw(); }
-    else if (items.length || loaded) { q('jdSub').textContent = 'Jadwal ini sudah tidak tersedia.'; q('jdList').innerHTML = ''; }
+    const list = visibleItems();
+    const x = list.find(v => v.date === d);
+    if (x) { activeDate = x.date; draw(); }
+    else if (items.length || loaded) { q('jdSub').textContent = 'Jadwal ini sudah lewat atau tidak tersedia.'; q('jdList').innerHTML = ''; }
     scrollTo(0, 0);
   };
   addEventListener('hashchange', route);
@@ -2752,15 +2846,23 @@ html.jd-book #jdPage{display:block}
     try {
       const r = await fetch(api + '/api/schedule', { cache: 'no-cache' });
       if (!r.ok) return;
-      const keep = wanted() || items[i]?.date;
-      items = (await r.json()).items;
-      i = Math.max(0, items.findIndex(x => x.date === keep));
-      q('jadwal').hidden = !items.length;
-      if (items.length) draw();
+      const keep = wanted() || activeDate;
+      items = ((await r.json()).items || []).filter(isActive).slice(0, 2);
+      activeDate = items.some(x => x.date === keep) ? keep : (items[0]?.date || '');
+      draw();
       loaded = true;
       route();
-    } catch {}
+    } catch {
+      q('jadwal').hidden = true;
+    }
   };
+  // Otomatis perbarui status hitung mundur & sembunyikan jadwal jika sudah melewati jam selesai
+  setInterval(() => {
+    if (!items.length) return;
+    items = visibleItems();
+    draw();
+    if (wanted()) route();
+  }, 30000);
   // Tinggi area di atas beranda, agar beranda HP pas satu layar
   const fit = () => {
     const home = q('view-home');
