@@ -509,6 +509,8 @@
   </div>
 </header>
 
+<div id="jdPage"><a href="/" class="jd-back">← Beranda</a><h2>FG yang akan hadir</h2><p id="jdSub">Memuat jadwal…</p><p id="jdNote" role="status"></p><ul id="jdList"></ul></div>
+
 <main id="view-home" class="shell home">
   <section class="hero-plate" aria-labelledby="hero-title">
     <span class="checker-flag" aria-hidden="true"></span>
@@ -555,16 +557,10 @@
       <div class="jd-who"><span id="jdFaces"></span><span id="jdInfo"></span></div>
     </div>
     <div class="jd-act">
-      <button type="button" id="jdOpen">Booking Disini →</button>
+      <a id="jdOpen" target="_blank" rel="noopener">Booking Disini →</a>
       <div class="jd-step"><button type="button" id="jdPrev" aria-label="Tanggal sebelumnya">‹</button><span id="jdStep"></span><button type="button" id="jdNext" aria-label="Tanggal berikutnya">›</button></div>
     </div>
   </section>
-  <dialog id="jdDlg" aria-labelledby="jdDlgTitle">
-    <header><div><h2 id="jdDlgTitle">FG yang akan hadir</h2><p id="jdSub"></p></div><button type="button" id="jdClose" aria-label="Tutup">✕</button></header>
-    <p id="jdNote" role="status"></p>
-    <ul id="jdList"></ul>
-  </dialog>
-
   <section id="albums" class="albums" aria-labelledby="albums-title">
     <div class="section-head">
       <div>
@@ -2217,9 +2213,9 @@ function dashboard(tab = 'sesi') {
   const list = () => {
     const dir = $('#mSort').value === 'old' ? -1 : 1;
     mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
-    $('#mine').innerHTML = mine.map((x, i) => (day() && x.date !== day()) ? '' : `<div class="row">${img(x.cover, 'w-9 h-9 rounded')}
-      <div class="flex-1 min-w-0 leading-tight"><p class="text-xs font-semibold">${esc(fmtDate(x.date))}</p><p class="text-xs text-slate-400">${esc(x.start)}–${esc(x.end)}</p></div>
-      <button class="btn sm" data-hide="${i}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>${x.hidden ? '<span class="text-xs text-rose-300">Tersembunyi</span>' : ''}<button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('')
+    $('#mine').innerHTML = mine.map((x, i) => (day() && x.date !== day()) ? '' : `<div class="row sesi">
+      <div class="s1">${img(x.cover, 'w-8 h-8 rounded')}<b>${esc(fmtDate(x.date))}</b><span>${esc(x.start)}–${esc(x.end)}</span>${x.hidden ? '<em>Tersembunyi</em>' : ''}</div>
+      <div class="s2"><button class="btn sm" data-hide="${i}">${x.hidden ? 'Tampil' : 'Sembunyi'}</button><button class="btn sm" data-edit="${i}">Edit</button><button class="btn sm text-rose-300" data-del="${i}">Hapus</button><button type="button" class="btn sm" data-copy="${esc(x.link)}">Salin</button>${/^https:\/\//.test(x.link) ? `<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">Buka</a>` : ''}</div></div>`).join('')
       || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi di bulan ini. Pilih bulan lain atau tekan "Tambah sesi".'}</p>`;
   };
   run(null, async () => {
@@ -2573,17 +2569,18 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 #jdFaces{display:flex;padding-left:8px}
 #jdFaces img{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #22d3ee;object-fit:cover;background:#0f172a}
 .jd-act{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
-#jdOpen{padding:.75rem 1.6rem;border-radius:999px;background:linear-gradient(90deg,#67e8f9,#22d3ee);color:#06141b;font-weight:700;box-shadow:0 0 20px rgba(34,211,238,.45)}
+#jdOpen{text-align:center;padding:.75rem 1.6rem;border-radius:999px;background:linear-gradient(90deg,#67e8f9,#22d3ee);color:#06141b;font-weight:700;box-shadow:0 0 20px rgba(34,211,238,.45)}
 .jd-step{display:flex;justify-content:center;align-items:center;gap:.75rem;font-size:.8rem;color:#94a3b8}
-.jd-step button,#jdClose{width:2rem;height:2rem;flex:none;border-radius:50%;border:1px solid rgba(34,211,238,.45)}
-.jd-step button,#jdClose{background:transparent;color:#e2e8f0;cursor:pointer}
+.jd-step button{width:2rem;height:2rem;flex:none;border-radius:50%;border:1px solid rgba(34,211,238,.45)}
+.jd-step button{background:transparent;color:#e2e8f0;cursor:pointer}
 #jdOpen,#jdList .go{border:0;cursor:pointer}
 .jd-step button:disabled{opacity:.3}
-#jdDlg{width:min(94vw,760px);max-height:86vh;max-height:86dvh;margin:auto;padding:0 1rem 1rem;border:1px solid rgba(34,211,238,.45);border-radius:18px;background:#0b1525;color:#e2e8f0;overflow:auto}
-#jdDlg::backdrop{background:rgba(2,6,12,.8);backdrop-filter:blur(4px)}
-#jdDlg header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 0;background:#0b1525}
-#jdDlg h2{font:italic 700 1.2rem 'Chakra Petch',sans-serif;text-transform:uppercase}
-#jdSub,#jdNote{font-size:.8rem;color:#67e8f9}
+#jdPage{display:none;max-width:760px;margin:0 auto;padding:1rem}
+html.jd-book main,html.jd-book footer{display:none!important}
+html.jd-book #jdPage{display:block}
+.jd-back{color:#67e8f9;font-size:.9rem}
+#jdPage h2{font:italic 700 1.4rem 'Chakra Petch',sans-serif;text-transform:uppercase;margin-top:.6rem}
+#jdSub,#jdNote{font-size:.85rem;color:#67e8f9;margin-bottom:.6rem}
 #jdList{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
 #jdList li{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.75rem .5rem;border:1px solid rgba(34,211,238,.25);border-radius:14px;background:rgba(15,30,50,.8);text-align:center}
 #jdList img,#jdList i{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#0f172a}
@@ -2606,6 +2603,43 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
 #jdForm>*{grid-column:2;margin:0!important}
 #jdForm>#jdCal{grid-column:1;grid-row:1/span 5}
 }
+#dlg .fgbar{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.6fr)!important}
+.sesi .s1 img{width:32px;height:32px;flex:none}
+#dlg .tabs [data-pane]{white-space:nowrap;padding-left:.2rem;padding-right:.2rem;font-size:.7rem}
+#dlg .fgbar>*{grid-column:auto!important;min-width:0}
+#dlg .fgbar .dd-btn,#dlg .fgbar>#pickDay{width:100%;white-space:nowrap;overflow:hidden;gap:.25rem;padding-left:.4rem;padding-right:.4rem;font-size:.75rem}
+#dlg .row.sesi{display:block}
+.sesi .s1{display:flex;align-items:center;gap:.5rem;font-size:.8rem;white-space:nowrap}
+.sesi .s1 span{color:#94a3b8}
+.sesi .s1 em{margin-left:auto;color:#fda4af;font-size:.7rem;overflow:hidden;text-overflow:ellipsis}
+.sesi .s2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;margin-top:.35rem}
+#dlg .sesi .s2 .btn{display:flex;align-items:center;justify-content:center;padding-left:0;padding-right:0;white-space:nowrap;font-size:.72rem}
+@media (max-width:640px){
+#view-home .hero-plate{margin:0;padding:.6rem .75rem}
+#view-home .hero-desc,#view-home .hero-free,#view-home .section-kicker{display:none}
+#view-home .hero-kicker{margin:0 0 .25rem;font-size:.6rem}
+#view-home .hero-title{margin:0}
+#view-home .hero-title img{max-height:11svh;width:auto;margin:auto;object-fit:contain}
+#view-home .hero-lead{margin:.25rem 0 .5rem;font-size:1rem;line-height:1.15}
+#view-home .hero-side,#view-home .hero-actions{margin:0;gap:.4rem}
+#view-home .hero-actions .btn,#view-home .hero-actions .field{min-height:0;height:2.4rem;margin:0}
+#view-home .hero-stats{margin:.4rem 0 0;padding:.25rem}
+#view-home .hero-stats>*{padding:.2rem}
+#view-home .hero-stats dd,#view-home .hero-stats b{font-size:1.15rem;line-height:1.1}
+#view-home .jd{margin:.5rem 0;padding:.6rem;gap:.5rem .75rem}
+#view-home .jd-date{min-width:4.2rem;padding:.3rem}
+#view-home .jd-date b{font-size:1.7rem}
+#view-home .jd h2{font-size:1rem}
+#view-home .jd-who{margin-top:.1rem;font-size:.85rem}
+#view-home #jdOpen{padding:.5rem}
+#view-home #albums{margin:0;padding:0}
+#view-home .section-head{margin:0 0 .35rem}
+#view-home .section-title{font-size:1rem}
+#view-home .album-grid{display:flex;gap:.5rem;overflow-x:auto;margin:0}
+#view-home .album-cell{flex:0 0 calc(50% - .25rem)}
+#view-home .album-tile{min-height:0;height:100%;padding:.5rem .6rem;gap:.2rem}
+#view-home .album-tile img{width:24px;height:24px}
+}
 </style>
 <script>
 (() => {
@@ -2618,6 +2652,8 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const logo = f => f.logo ? `<img src="${esc(cdn + '/' + f.logo)}" alt="" loading="lazy">` : '';
   let items = [], i = 0;
+  const wanted = new URLSearchParams(location.search).get('booking');
+  if (wanted) document.documentElement.classList.add('jd-book');
   const message = f => `Halo ${f.name}, saya mau Booking Foto/Video pada ${long(items[i].date)}. Apakah masih tersedia?`;
   function draw() {
     const x = items[i], n = x.fg.length;
@@ -2631,15 +2667,13 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     q('jdStep').textContent = `${i + 1} / ${items.length} jadwal`;
     q('jdStep').parentElement.hidden = items.length < 2;
     q('jdPrev').disabled = !i; q('jdNext').disabled = i === items.length - 1;
+    q('jdOpen').href = `/?booking=${x.date}`;
     q('jdSub').textContent = `${long(x.date)}${x.start ? ` · ${x.start}–${x.end} WIB` : ''}`;
     q('jdNote').textContent = '';
     q('jdList').innerHTML = x.fg.map((f, k) => `<li>${logo(f) || '<i></i>'}<b>${esc(f.name)}</b><button type="button" class="go" data-k="${k}" aria-expanded="false">Booking</button><div class="opt" hidden><a href="https://wa.me/${esc(f.wa)}?text=${encodeURIComponent(message(f))}" target="_blank" rel="noopener">WA</a>${f.ig ? `<a href="https://ig.me/m/${esc(f.ig)}" data-ig="${k}" target="_blank" rel="noopener">IG</a>` : ''}</div></li>`).join('');
   }
   q('jdPrev').onclick = () => { i--; draw(); };
   q('jdNext').onclick = () => { i++; draw(); };
-  q('jdOpen').onclick = () => q('jdDlg').showModal();
-  q('jdClose').onclick = () => q('jdDlg').close();
-  q('jdDlg').onclick = e => { if (e.target === q('jdDlg')) q('jdDlg').close(); };
   q('jdList').onclick = e => {
     const go = e.target.closest('.go'), ig = e.target.closest('[data-ig]');
     if (go) {
@@ -2655,11 +2689,12 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     try {
       const r = await fetch(api + '/api/schedule', { cache: 'no-cache' });
       if (!r.ok) return;
-      const keep = items[i]?.date;
+      const keep = wanted || items[i]?.date;
       items = (await r.json()).items;
       i = Math.max(0, items.findIndex(x => x.date === keep));
       q('jadwal').hidden = !items.length;
       if (items.length) draw();
+      if (wanted && !items.some(x => x.date === wanted)) { q('jdSub').textContent = 'Jadwal ini sudah tidak tersedia.'; q('jdList').innerHTML = ''; }
     } catch {}
   };
   window.loadJadwal();
