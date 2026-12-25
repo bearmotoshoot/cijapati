@@ -53,28 +53,36 @@ const json = (d, status = 200) => new Response(JSON.stringify(d), {
 
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-const hmacKey = env => crypto.subtle.importKey('raw', enc.encode(env.WORKER_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-const hmac = async (env, s) => b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(s)));
-// Catatan: mengganti WORKER_SECRET membuat semua password fotografer harus di-reset
-const hashPw = async (env, pw, salt) => 'h1.' + await hmac(env, 'user:' + salt + ':' + pw);
+const tokenSecret = env => env.TOKEN_SECRET || env.WORKER_SECRET;
+const hmacKey = (env, secret = env.WORKER_SECRET) => crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+const hmac = async (env, s, secret = env.WORKER_SECRET) => b64(await crypto.subtle.sign('HMAC', await hmacKey(env, secret), enc.encode(s)));
+// Password baru memakai PBKDF2-SHA256 (per-user salt, tidak bergantung pada WORKER_SECRET/TOKEN_SECRET).
+// Format lama (h1. dan SHA-256) tetap didukung agar 41 akun fotografer yang ada tidak perlu reset password.
+const pbkdf2 = async (pw, salt, iter = 100000) => {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('cijapati:' + salt), iterations: iter, hash: 'SHA-256' }, key, 256);
+  return 'p2.' + b64(bits);
+};
+const hashPw = async (env, pw, salt) => pbkdf2(pw, salt);
 async function matchPw(env, pw, u) {
-  if (u.hash.startsWith('h1.')) return u.hash === await hashPw(env, pw, u.salt);
+  if (u.hash.startsWith('p2.')) return u.hash === await pbkdf2(pw, u.salt);
+  if (u.hash.startsWith('h1.')) return u.hash === ('h1.' + await hmac(env, 'user:' + u.salt + ':' + pw, env.WORKER_SECRET));
   return u.hash === b64(await crypto.subtle.digest('SHA-256', enc.encode(u.salt + ':' + pw))); // format lama
 }
 // Berubah otomatis saat password diganti, sehingga sesi lama langsung tidak berlaku
-const stamp = async (env, u) => (await hmac(env, 'sesi:' + u.hash)).slice(0, 16);
+const stamp = async (env, u) => (await hmac(env, 'sesi:' + u.hash, tokenSecret(env))).slice(0, 16);
 
 async function sign(env, u, expiresAt = Date.now() + SESSION) {
   // Saat profil disimpan atau password diganti, token baru tetap memakai batas sesi login awal.
   const body = b64(enc.encode(JSON.stringify({ username: u.username, v: await stamp(env, u), sv: 2, iat: expiresAt - SESSION, exp: expiresAt })));
-  return body + '.' + b64(await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(body)));
+  return body + '.' + b64(await crypto.subtle.sign('HMAC', await hmacKey(env, tokenSecret(env)), enc.encode(body)));
 }
 async function verify(env, req) {
   try {
     const header = req.headers.get('Authorization') || '';
     if (!header.startsWith('Bearer ')) throw 0;
     const [body, sig] = header.slice(7).split('.');
-    if (!body || !sig || !await crypto.subtle.verify('HMAC', await hmacKey(env), unb64(sig), enc.encode(body))) throw 0;
+    if (!body || !sig || !await crypto.subtle.verify('HMAC', await hmacKey(env, tokenSecret(env)), unb64(sig), enc.encode(body))) throw 0;
     const p = JSON.parse(new TextDecoder().decode(unb64(body)));
     if (p.sv !== 2 || !Number.isFinite(p.iat) || p.iat > Date.now() || !Number.isFinite(p.exp) || p.exp - p.iat !== SESSION || p.exp <= Date.now()) throw 0;
     return p;
