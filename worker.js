@@ -145,6 +145,15 @@ async function d1WriteConfig(env, data) {
     "INSERT OR REPLACE INTO config (key, value, updated_at) VALUES ('app', ?, datetime('now'))"
   ).bind(JSON.stringify(data)).run();
 }
+async function d1UpsertSession(env, s, month) {
+  if (!env.DB || !s) return;
+  await env.DB.prepare(
+    'INSERT OR REPLACE INTO sessions (id,owner,name,date,month,start,end,spot,link,cover) VALUES (?,?,?,?,?,?,?,?,?,?)'
+  ).bind(
+    s.id, s.owner || '', s.name || '', s.date || '', month,
+    s.start || '', s.end || '', s.spot || 'Cijapati', s.link || '', s.cover || ''
+  ).run();
+}
 async function d1SyncMonth(env, month, items) {
   if (!env.DB || !Array.isArray(items)) return;
   const stmts = [env.DB.prepare('DELETE FROM sessions WHERE month = ?').bind(month)];
@@ -370,6 +379,7 @@ async function saveSession(env, ctx, req, username, id) {
     const i = d.items.findIndex(x => x.id === item.id);
     if (i >= 0) d.items[i] = item; else d.items.push(item);
   });
+  if (env.DB) await d1UpsertSession(env, item, month).catch(e => console.error('D1 upsert session:', e?.message));
   await mutate(env, ctx, req, DIR + 'index.json', { months: [] }, d => {
     d.months = [...new Set([...d.months, month])].sort().reverse();
   });
