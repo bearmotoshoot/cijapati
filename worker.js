@@ -256,7 +256,7 @@ const months = async env => (await read(env, DIR + 'index.json', { months: [] })
 const allItems = async env => (await Promise.all((await months(env)).map(async m =>
   (await read(env, monthFile(m), { items: [] })).items.map(x => ({ ...x, month: m }))))).flat();
 const delCover = (env, key) => key && !key.startsWith(LOGO) && env.R2_BUCKET.delete(key);
-const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, role: u.username === OWNER_USERNAME ? 'owner' : 'photographer', pinned: !!u.pinned, pending: !!u.pending, disabled: !!u.disabled, logo: u.logo || '' });
+const profile = u => ({ username: u.username, name: u.name, wa: u.wa, ig: u.ig, role: u.username === OWNER_USERNAME ? 'owner' : 'photographer', pinned: !!u.pinned, pending: !!u.pending, disabled: !!u.disabled, logo: u.logo || '', foto: !u.noFoto, video: !u.noVideo });
 
 function cleanWa(v) {
   let n = String(v || '').replace(/\D/g, '');
@@ -661,7 +661,7 @@ async function api(req, env, ctx, path) {
     const active = new Map(d.users.filter(u => !u.pending && !u.disabled).map(u => [u.username, u]));
     const res = json({ items: list.filter(x => !x.hidden).map(x => ({
       date: x.date, start: x.start, end: x.end,
-      fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '' }; })
+      fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '', foto: !u.noFoto, video: !u.noVideo }; })
     })) });
     res.headers.set('Cache-Control', 'public, max-age=60');
     return res;
@@ -783,6 +783,17 @@ async function api(req, env, ctx, path) {
       if (b.hadir) x.users.push(username);
     });
     return json({ ok: true });
+  }
+  // Layanan booking yang dibuka FG (bawaan: foto dan video aktif)
+  if (path === 'me/services' && method === 'PUT') {
+    const b = await body();
+    const u = await mutate(env, ctx, req, USERS, { users: [] }, d => {
+      const x = d.users.find(x => x.username === username);
+      if (!x) throw new Fail('Akun tidak ditemukan', 401);
+      x.noFoto = !b.foto; x.noVideo = !b.video;
+      return x;
+    });
+    return json({ user: profile(u) });
   }
   if (path === 'sessions' && method === 'GET') {
     const r = await listSessions(env, req);
