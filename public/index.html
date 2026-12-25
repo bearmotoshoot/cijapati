@@ -3557,6 +3557,74 @@ html.jd-book #jdPage{display:block}
 }
 
 /* Hemat ruang vertikal halaman awal agar copyright pas 1 layar tanpa scroll */
+#view-home .jd-wrap {
+  margin: .4rem 0 .35rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: .6rem !important;
+  flex-wrap: nowrap !important;
+}
+#view-home .jd-head {
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  gap: .35rem !important;
+}
+#view-home .jd-head h2 {
+  font-size: .82rem !important;
+  white-space: nowrap !important;
+}
+#view-home .jd-count {
+  display: none !important;
+}
+#view-home .jd-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: .45rem !important;
+  overflow-x: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  scrollbar-width: none;
+}
+#view-home .jd-grid::-webkit-scrollbar { display: none; }
+#view-home .jd-skel {
+  height: 2.35rem !important;
+  min-width: 11rem !important;
+  flex: 0 0 auto !important;
+  border-radius: 999px !important;
+}
+#view-home .jd-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: .55rem !important;
+  padding: .35rem .45rem .35rem .75rem !important;
+  border-radius: 999px !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  white-space: nowrap !important;
+}
+#view-home .jd-grid.is-single .jd-card {
+  flex: 1 1 auto !important;
+}
+#view-home .jd-card h3,
+#view-home .jd-card b,
+#view-home .jd-card strong,
+#view-home .jd-card p,
+#view-home .jd-card span {
+  font-size: .76rem !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+#view-home .jd-open {
+  width: auto !important;
+  min-height: 28px !important;
+  padding: .22rem .65rem !important;
+  font-size: .72rem !important;
+  border-radius: 999px !important;
+  flex: 0 0 auto !important;
+}
+
 #view-home.home {
   padding-bottom: .35rem !important;
 }
@@ -3609,18 +3677,19 @@ html.jd-book #jdPage{display:block}
     font-size: .62rem !important;
     padding: .15rem 0 .2rem !important;
   }
-  /* Booking / Jadwal di Beranda */
-  #view-home .jd-wrap { margin: .65rem 0 .5rem !important; }
-  #view-home .jd-head { margin-bottom: .45rem; gap: .5rem; }
-  #view-home .jd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-  #view-home .jd-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  /* Booking / Jadwal di Beranda (tetap strip 1 baris geser horizontal di HP) */
+  #view-home .jd-wrap {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: .3rem !important;
+    margin: .35rem 0 .3rem !important;
+  }
+  #view-home .jd-grid { gap: .4rem !important; }
   #view-home .jd-open {
-    width: 100%;
-    min-height: 36px;
-    padding: .4rem .6rem;
-    font-size: .74rem;
-    border-radius: 999px;
-    justify-content: center;
+    width: auto !important;
+    min-height: 28px !important;
+    padding: .2rem .6rem !important;
+    font-size: .72rem !important;
   }
 
   /* Halaman List Booking / FG yang akan hadir */
