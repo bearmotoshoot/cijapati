@@ -111,11 +111,66 @@ async function requireOwner(env, req) {
   return { session, account };
 }
 
+// ===== D1 Database Helpers (aktif otomatis bila binding env.DB dipasang) =====
+const rowToUser = r => ({
+  username: r.username, name: r.name, wa: r.wa || '', ig: r.ig || '', logo: r.logo || '',
+  salt: r.salt, hash: r.hash, role: r.role || 'fg',
+  pending: !!r.pending, disabled: !!r.disabled
+});
+async function d1ReadUsers(env) {
+  const { results } = await env.DB.prepare('SELECT username,name,wa,ig,logo,salt,hash,role,pending,disabled FROM users').all();
+  return results && results.length ? { users: results.map(rowToUser) } : null;
+}
+async function d1SyncUsers(env, users) {
+  if (!env.DB || !Array.isArray(users)) return;
+  const stmts = [env.DB.prepare('DELETE FROM users')];
+  for (const u of users) {
+    stmts.push(env.DB.prepare(
+      'INSERT OR REPLACE INTO users (username,name,wa,ig,logo,salt,hash,role,pending,disabled) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).bind(
+      u.username, u.name || u.username, u.wa || '', u.ig || '', u.logo || '',
+      u.salt || '', u.hash || '', u.role || 'fg', u.pending ? 1 : 0, u.disabled ? 1 : 0
+    ));
+  }
+  await env.DB.batch(stmts);
+}
+async function d1ReadConfig(env) {
+  const row = await env.DB.prepare("SELECT value FROM config WHERE key = 'app'").first();
+  if (!row || !row.value) return null;
+  try { return JSON.parse(row.value); } catch { return null; }
+}
+async function d1WriteConfig(env, data) {
+  if (!env.DB) return;
+  await env.DB.prepare(
+    "INSERT OR REPLACE INTO config (key, value, updated_at) VALUES ('app', ?, datetime('now'))"
+  ).bind(JSON.stringify(data)).run();
+}
+async function d1SyncMonth(env, month, items) {
+  if (!env.DB || !Array.isArray(items)) return;
+  const stmts = [env.DB.prepare('DELETE FROM sessions WHERE month = ?').bind(month)];
+  for (const s of items) {
+    stmts.push(env.DB.prepare(
+      'INSERT OR REPLACE INTO sessions (id,owner,name,date,month,start,end,spot,link,cover) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).bind(
+      s.id, s.owner || '', s.name || '', s.date || '', month,
+      s.start || '', s.end || '', s.spot || 'Cijapati', s.link || '', s.cover || ''
+    ));
+  }
+  await env.DB.batch(stmts);
+}
+
 async function read(env, key, fallback) {
+  if (env.DB) {
+    try {
+      if (key === USERS) { const d = await d1ReadUsers(env); if (d) return d; }
+      if (key === CONF) { const c = await d1ReadConfig(env); if (c) return c; }
+    } catch (e) { console.error('D1 read fallback:', key, e?.message); }
+  }
   const o = await env.R2_BUCKET.get(key);
   return o ? o.json() : fallback;
 }
 // Baca-ubah-tulis dengan cek etag agar unggahan bersamaan tidak saling menimpa
+// Bila env.DB terpasang, perubahan users/sessions ikut disinkronkan ke D1.
 async function mutate(env, ctx, req, key, fallback, fn) {
   for (let i = 0; i < 5; i++) {
     const o = await env.R2_BUCKET.get(key);
@@ -126,6 +181,11 @@ async function mutate(env, ctx, req, key, fallback, fn) {
       httpMetadata: { contentType: 'application/json' }
     });
     if (ok) {
+      if (env.DB) {
+        const m = key.match(/^cijapati-dir\/(\d{4}-\d{2})\.json$/);
+        if (key === USERS) ctx.waitUntil(d1SyncUsers(env, data.users).catch(e => console.error('D1 sync users:', e?.message)));
+        else if (m) ctx.waitUntil(d1SyncMonth(env, m[1], data.items).catch(e => console.error('D1 sync month:', e?.message)));
+      }
       if (key.startsWith(DIR)) ctx.waitUntil(purge(key));
       return result;
     }
@@ -223,7 +283,9 @@ async function saveConfig(env, req, b) {
   const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
   const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
   const lapor = b.lapor === undefined ? old.lapor || '' : String(b.lapor).trim() ? cleanWa(b.lapor) : '';
-  await env.R2_BUCKET.put(CONF, JSON.stringify({ spots, qris, supports, lapor }));
+  const conf = { spots, qris, supports, lapor };
+  await env.R2_BUCKET.put(CONF, JSON.stringify(conf));
+  if (env.DB) await d1WriteConfig(env, conf).catch(e => console.error('D1 write config:', e?.message));
   await purge(CONF);
   // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
   if (old.qris) {
