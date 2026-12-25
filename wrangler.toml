@@ -33,6 +33,12 @@ bucket_name = "cijapati"
 binding = "BACKUP_BUCKET"
 bucket_name = "cijapati-backup"
 
+# Database D1 untuk akun, sesi, dan konfigurasi
+[[d1_databases]]
+binding = "DB"
+database_name = "cijapati-db"
+database_id = "a31184a0-5a13-464b-9c36-149f72d4f664"
+
 # Log error bisa dilihat di dashboard Worker
 [observability]
 enabled = true
