@@ -227,6 +227,10 @@ async function cached(env, ctx, key, fallback) {
 }
 const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => caches.default.delete(u)));
 
+// Jadwal kehadiran FG: diatur admin, disimpan privat
+const SCHED = '_private/schedule.json';
+const todayWib = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+
 // Sesi per bulan: month = 'latest', 'all', atau YYYY-MM. Tanpa month = semua (halaman versi lama)
 // Hanya untuk admin dan fotografer: dibaca langsung dari R2 agar selalu terbaru
 async function listSessions(env, req) {
@@ -386,7 +390,7 @@ async function saveSession(env, ctx, req, username, id) {
   if (!cover) throw new Fail('Unggah logo di tab Profil dulu');
 
   const item = { id: id || crypto.randomUUID(), owner: username, name: u.name, wa: u.wa, ig: u.ig,
-    pinned: !!u.pinned, date, start, end, spot, link: link.href, cover, created: old?.created || Date.now() };
+    pinned: !!u.pinned, ...(old?.hidden && { hidden: true }), date, start, end, spot, link: link.href, cover, created: old?.created || Date.now() };
   await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
     const i = d.items.findIndex(x => x.id === item.id);
     if (i >= 0) d.items[i] = item; else d.items.push(item);
@@ -643,6 +647,18 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
+  // Publik: jadwal hari ini ke depan, hanya FG aktif, tanpa username
+  if (path === 'schedule' && method === 'GET') {
+    const [s, d] = await Promise.all([read(env, SCHED, { items: [] }), read(env, USERS, { users: [] })]);
+    const active = new Map(d.users.filter(u => !u.pending && !u.disabled).map(u => [u.username, u]));
+    const res = json({ items: s.items.filter(x => x.date >= todayWib()).sort((a, b) => a.date.localeCompare(b.date)).map(x => ({
+      date: x.date, spot: x.spot, note: x.note,
+      fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '' }; })
+    })) });
+    res.headers.set('Cache-Control', 'public, max-age=60');
+    return res;
+  }
+
   if (path.startsWith('admin')) {
     await requireOwner(env, req);
     if (path === 'admin/backup' && method === 'GET') {
@@ -651,6 +667,19 @@ async function api(req, env, ctx, path) {
     }
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
+    // users kosong = hapus jadwal tanggal + lokasi tersebut
+    if (path === 'admin/schedule' && method === 'GET') return json(await read(env, SCHED, { items: [] }));
+    if (path === 'admin/schedule' && method === 'POST') {
+      const b = await body(), date = String(b.date || ''), spot = text(b.spot, 60, 'Lokasi');
+      if (!/^20\d\d-\d\d-\d\d$/.test(date) || isNaN(Date.parse(date))) throw new Fail('Tanggal tidak valid');
+      const users = [...new Set(Array.isArray(b.users) ? b.users.map(String) : [])].slice(0, 200);
+      if (users.length && date < todayWib()) throw new Fail('Tanggal sudah lewat');
+      await mutate(env, ctx, req, SCHED, { items: [] }, d => {
+        d.items = d.items.filter(x => x.date >= todayWib() && !(x.date === date && x.spot === spot));
+        if (users.length) d.items.push({ date, spot, note: clean(b.note, 120), users });
+      });
+      return json({ ok: true });
+    }
     if (method === 'GET') {
       const d = await read(env, USERS, { users: [] });
       const conf = await read(env, CONF, {});
@@ -738,6 +767,17 @@ async function api(req, env, ctx, path) {
     return json({ ...r, items: r.items.filter(x => x.owner === username) });
   }
   if (path === 'sessions' && method === 'POST') return json(await saveSession(env, ctx, req, username));
+  const h = path.match(/^sessions\/([\w-]+)\/visibility$/);
+  if (h && method === 'PUT') {
+    const b = await body(), month = String(b.month || '');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Fail('Bulan tidak valid');
+    await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
+      const x = d.items.find(x => x.id === h[1] && x.owner === username);
+      if (!x) throw new Fail('Sesi tidak ditemukan', 404);
+      if (b.hidden) x.hidden = true; else delete x.hidden;
+    });
+    return json({ ok: true });
+  }
   const m = path.match(/^sessions\/([\w-]+)$/);
   if (m && method === 'PUT') return json(await saveSession(env, ctx, req, username, m[1]));
   if (m && method === 'DELETE') {
@@ -756,7 +796,13 @@ async function publicFile(req, env, ctx, key) {
   const o = await env.R2_BUCKET.get(key);
   if (!o && key !== DIR + 'index.json') return new Response('Not found', { status: 404, headers: CORS });
   // Hanya header yang relevan untuk file publik; tidak bergantung pada Origin pemanggil
-  const res = new Response(o ? o.body : '{"months":[]}', { headers: {
+  // Sesi tersembunyi tidak boleh ikut di file publik
+  let content = o ? o.body : '{"months":[]}';
+  if (o && /\d{4}-\d{2}\.json$/.test(key)) {
+    const d = await o.json();
+    content = JSON.stringify({ ...d, items: d.items.filter(x => !x.hidden) });
+  }
+  const res = new Response(content, { headers: {
     'Access-Control-Allow-Origin': '*',
     'Content-Type': o?.httpMetadata?.contentType || 'application/json',
     'Cache-Control': cacheControl(key)
