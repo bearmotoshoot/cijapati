@@ -766,6 +766,7 @@
     <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih album, lalu buka galeri fotografernya.</p>
 
     <div class="hero-side">
+    <dl class="hero-stats" id="heroStats" hidden></dl>
     <div class="hero-actions">
       <a href="#semua-album" id="latestCta" class="btn btn-primary hero-cta">
         <svg class="ico cam" aria-hidden="true"><use href="#i-gallery"/></svg>
@@ -783,8 +784,6 @@
         Gratis untuk semua rider
       </span>
     </div>
-
-    <dl class="hero-stats" id="heroStats" hidden></dl>
     </div>
   </section>
 
@@ -3530,6 +3529,19 @@ html.jd-book #jdPage{display:block}
 })();
 </script>
 <style id="cijapati-mobile-booking-fix">
+/* Paksa statistik (FG aktif, Sesi, Tanggal) tepat di atas tombol Jelajahi album terbaru (HP & PC) */
+#view-home .hero-side {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#view-home .hero-stats {
+  order: -1 !important;
+  margin: 0 0 .65rem !important;
+}
+#view-home .hero-actions {
+  order: 1 !important;
+  margin-top: 0 !important;
+}
 @media(max-width:640px){
   /* Booking / Jadwal di Beranda */
   #view-home .jd-wrap { margin: .65rem 0 .5rem !important; }
