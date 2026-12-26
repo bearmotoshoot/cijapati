@@ -673,7 +673,7 @@
     renderFgList();
     if (!window._allFgLoaded) {
       window._allFgLoaded = true;
-      fetch(`${API}/api/photographers`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((data) => {
+      fetch(`${API}/api/photographers`).then((r) => r.ok ? r.json() : null).then((data) => {
         if (!data || !Array.isArray(data.items)) { window._allFgLoaded = false; return; }
         window._allFgItems = data.items;
         data.items.forEach((u) => {
@@ -2523,7 +2523,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   addEventListener('hashchange', route);
   window.loadJadwal = async () => {
     try {
-      const r = await fetch(api + '/api/schedule', { cache: 'no-cache' });
+      const r = await fetch(api + '/api/schedule');
       if (!r.ok) return;
       const keep = wanted() || activeDate;
       items = ((await r.json()).items || []).filter(isActive).slice(0, 2);
@@ -2603,7 +2603,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   const spCard = x => `<a class="sp-card" href="${esc(x.url)}" data-sp="${esc(x.name)}" target="_blank" rel="noopener">${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy">` : ''}<div><strong>${esc(x.name)}</strong>${x.promo ? `<span>${esc(x.promo)}</span>` : ''}</div></a>`;
   window.loadSponsors = async () => {
     try {
-      const r = await fetch(api + '/api/sponsors', { cache: 'no-cache' });
+      const r = await fetch(api + '/api/sponsors');
       if (!r.ok) return;
       const data = await r.json();
       const list = data.items || [];
