@@ -168,14 +168,14 @@
   /* Story IG */
   #fgStory { background: #0b4f5c; border: 1px solid #22d3ee; border-radius: .65rem; color: #cffafe; }
   @media (min-width: 641px) { #fgStory { grid-column: 2; } }
-  #storyDlg { --w: min(300px, calc(100vw - 2.5rem), calc((100vh - 16.5rem) * .5625)); --w: min(300px, calc(100vw - 2.5rem), calc((100dvh - 16.5rem) * .5625)); box-sizing: border-box; width: fit-content; max-width: 100vw; max-height: 100dvh; margin: auto; padding: .7rem; overflow: auto; background: #071318; color: #e2f8fc; border: 1px solid rgba(34,211,238,.45); border-radius: 1rem; }
+  #storyDlg { --w: min(300px, calc(100vw - 2.5rem), calc((100vh - 19rem) * .5625)); --w: min(300px, calc(100vw - 2.5rem), calc((100dvh - 19rem) * .5625)); box-sizing: border-box; width: fit-content; max-width: 100vw; max-height: 100dvh; margin: auto; padding: .7rem; overflow: auto; background: #071318; color: #e2f8fc; border: 1px solid rgba(34,211,238,.45); border-radius: 1rem; }
   #storyDlg::backdrop { background: rgba(2,10,14,.88); }
   #storyDlg .st-head, #storyDlg .st-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: var(--w); min-width: 230px; margin: 0 auto .5rem; }
   #storyDlg button { min-height: 2.5rem; padding: 0 .7rem; border-radius: .65rem; border: 1px solid rgba(34,211,238,.5); background: #0b2a33; color: #cffafe; font-weight: 700; font-size: .78rem; cursor: pointer; }
   #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; }
   #storyDlg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #storyDlg .st-photo { touch-action: none; cursor: grab; }
-  #storyDlg .st-themes { display: flex; justify-content: center; gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
+  #storyDlg .st-themes { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
   #storyDlg .st-themes button { flex: 1 0 auto; min-height: 2.25rem; padding: 0 .4rem; border-radius: 999px; font-size: .7rem; white-space: nowrap; }
   #storyDlg .st-themes button[aria-pressed=true] { background: #22d3ee; color: #071318; }
   #storyDlg input[type=range] { flex: 1; min-width: 0; accent-color: #22d3ee; }
@@ -2480,6 +2480,36 @@ function storyOverlay(g, theme, { session, name }) {
     g.fillStyle = line; g.fillRect(72, 1521, 778, 4);
     text(fg, 72, 1580, 54, white, { ...left, ...head });
     text(`${tanggal} • ${waktu}`, 72, 1646, 34, grey, left);
+  } else if (theme === 'rute') {
+    storyShade(g, 0, SH * 0.16, 'rgba(3,10,20,0.75)', 'rgba(3,10,20,0)');
+    storyShade(g, SH * 0.58, SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.94)');
+    soft();
+    g.letterSpacing = '6px';
+    text(brand, 540, 200, 32, white, head);
+    g.letterSpacing = '0px';
+    const road = () => { g.beginPath(); g.moveTo(90, 1340); g.bezierCurveTo(350, 1230, 730, 1450, 990, 1340); g.stroke(); };
+    g.save();
+    g.lineCap = 'round'; g.shadowOffsetY = 0; g.shadowColor = cyan; g.shadowBlur = 28;
+    g.strokeStyle = cyan; g.lineWidth = 18; road();
+    g.shadowColor = 'transparent'; g.strokeStyle = '#061016'; g.lineWidth = 3; g.setLineDash([20, 18]); road();
+    g.setLineDash([]);
+    [90, 990].forEach(x => {
+      g.beginPath(); g.arc(x, 1340, 17, 0, Math.PI * 2); g.fillStyle = white; g.fill();
+    });
+    // Pin lokasi di tengah rute
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 16;
+    g.beginPath(); g.moveTo(540, 1340); g.bezierCurveTo(470, 1262, 488, 1208, 540, 1208); g.bezierCurveTo(592, 1208, 610, 1262, 540, 1340);
+    g.fillStyle = cyan; g.fill();
+    g.beginPath(); g.arc(540, 1255, 17, 0, Math.PI * 2); g.fillStyle = '#061016'; g.fill();
+    g.restore();
+    text('BANDUNG', 72, 1394, 28, grey, { align: 'left', weight: '700' });
+    text('GARUT', 1008, 1394, 28, grey, { align: 'right', weight: '700' });
+    g.letterSpacing = '8px';
+    text('CIJAPATI', 540, 1394, 30, cyan, { weight: '700' });
+    g.letterSpacing = '0px';
+    text(`${event} CIJAPATI`, 540, 1490, 96, white, { font: display, weight: 'italic 700' });
+    text(fg, 540, 1582, 52, cyan, head);
+    text(`${tanggal} • ${waktu}`, 540, 1648, 34, grey);
   } else if (theme === 'telemetry') {
     shade(0.24, 0.26);
     g.strokeStyle = cyan; g.lineWidth = 4; g.beginPath();
@@ -2567,7 +2597,7 @@ async function openStory(file, session, name, input) {
   dlg.setAttribute('aria-label', 'Editor Story IG');
   dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
     <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas></div>
-    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">📰 Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">🎯 Telemetry</button><button type="button" data-theme-id="cyber" aria-pressed="false">⚡ Cyber</button></div>
+    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">📰 Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">🎯 Telemetry</button><button type="button" data-theme-id="cyber" aria-pressed="false">⚡ Cyber</button><button type="button" data-theme-id="rute" aria-pressed="false">📍 Rute</button></div>
     <div class="st-tools"><input type="range" min="0.8" max="2.5" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
     <button type="button" class="st-save">Download Story (1080×1920)</button>`;
   document.body.append(dlg);
