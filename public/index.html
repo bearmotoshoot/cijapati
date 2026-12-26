@@ -1065,6 +1065,7 @@
   function route() {
     const hash = location.hash;
     if (hash !== '#tentang' && $('#aboutDialog').open) $('#aboutDialog').close();
+    if (hash.startsWith('#booking=')) return;
     // #album=YYYY-MM, #album=YYYY-MM-DD, atau #album=YYYY-MM&fg=Nama
     const match = /^#album=(\d{4}-\d{2})(-\d{2})?(?:&fg=(.+))?$/.exec(hash);
     if (match && isValidMonth(match[1])) {
@@ -2749,10 +2750,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     q('jdFilter').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
     draw();
   };
-  // Prefetch saat hover kartu jadwal & catat statistik klik album/galeri
-  document.addEventListener('pointerenter', e => {
-    if (e.target.closest?.('.jd-open') && typeof window.loadJadwal === 'function') window.loadJadwal();
-  }, true);
+  // Catat statistik klik album/galeri
   document.addEventListener('click', e => {
     const alb = e.target.closest?.('.album-tile');
     if (alb) track('album', alb.getAttribute('href') || 'album');
