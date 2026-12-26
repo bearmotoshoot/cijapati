@@ -190,7 +190,7 @@
   #storyDlg::backdrop { background: rgba(2,10,14,.88); }
   #storyDlg .st-head, #storyDlg .st-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: var(--w); min-width: 230px; margin: 0 auto .5rem; }
   #storyDlg button { min-height: 2.5rem; padding: 0 .7rem; border-radius: .65rem; border: 1px solid rgba(34,211,238,.5); background: #0b2a33; color: #cffafe; font-weight: 700; font-size: .78rem; cursor: pointer; }
-  #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; }
+  #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; box-shadow: 0 0 0 2px #22d3ee; }
   #storyDlg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #storyDlg .st-photo { touch-action: none; cursor: grab; }
   #storyDlg .st-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
@@ -200,12 +200,12 @@
   #storyDlg .st-save { display: block; width: var(--w); min-width: 230px; margin: 0 auto; background: #22d3ee; color: #071318; }
   /* HP: pratinjau di kiri, pilihan tema di kanan */
   @media (max-width: 899px) {
-    #storyDlg { --side: 6.5rem; --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100vh - 11rem) * .5625)); --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100dvh - 11rem) * .5625)); }
+    #storyDlg { --side: 5.5rem; --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100vh - 11rem) * .5625)); --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100dvh - 11rem) * .5625)); }
     #storyDlg[open] { display: grid; grid-template-columns: var(--w) var(--side); column-gap: .5rem; align-content: start; }
     #storyDlg .st-head, #storyDlg .st-tools, #storyDlg .st-save { grid-column: 1 / -1; width: 100%; min-width: 0; }
     #storyDlg .st-frame { grid-column: 1; margin: 0 0 .5rem; align-self: start; }
     #storyDlg .st-themes { grid-column: 2; grid-template-columns: 1fr; align-content: space-between; width: 100%; min-width: 0; margin: 0 0 .5rem; }
-    #storyDlg .st-themes button { min-height: 2rem; border-radius: .65rem; font-size: .72rem; }
+    #storyDlg .st-themes button { min-height: 2rem; border-radius: .65rem; font-size: .68rem; }
   }
   @media (min-width: 900px) {
     #storyDlg { --w: min(420px, calc((100vh - 4rem) * .5625)); --w: min(420px, calc((100dvh - 4rem) * .5625)); }
@@ -2309,7 +2309,7 @@ function dashboard(tab = 'sesi') {
         <div class="fg-share-bar">
           <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
           <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG Sesi terbaru</button>
-          <button type="button" id="fgStory" class="btn">🖼️ Buat Story IG (9:16)</button>
+          <button type="button" id="fgStory" class="btn">🖼️ Buat Story IG sesi terbaru</button>
           <input type="file" id="fgStoryFile" accept="image/*" hidden>
         </div>
       </section>
