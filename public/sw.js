@@ -1,5 +1,5 @@
-const CACHE = 'fc-static-v5';
-const ASSETS = ['/', '/index.html', '/styles.css', '/site.webmanifest', '/logo.webp'];
+const CACHE = 'fc-static-v6';
+const ASSETS = ['/', '/index.html', '/styles.css?v=kalem2', '/site.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(
