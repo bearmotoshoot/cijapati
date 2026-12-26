@@ -56,12 +56,17 @@
   .session-card.is-checked .card-go .arrow-mark { display: none; }
   .fg-share-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
   .fg-share-bar .btn { font-size: .75rem; padding: .48rem .75rem; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; }
+  .fg-session-form #dBtn,
+  .fg-session-form .dd-btn { text-align: center !important; justify-content: center !important; display: flex; align-items: center; gap: .4rem; width: 100%; }
+  .fg-session-form #dBtn .cal-ico { width: 15px; height: 15px; flex: none; opacity: .85; }
+  .fg-session-form .dd-btn span { width: 100%; text-align: center; }
+  #heroStats .stat { padding: .45rem .65rem; }
+  #heroStats .stat dt { font-size: .68rem; }
+  #heroStats .stat dd { font-size: 1.15rem; }
+  .hero-cta#latestCta { font-size: 1rem; padding: .85rem 1.25rem; box-shadow: 0 8px 28px rgba(34, 211, 238, .32); }
   @media (max-width: 640px) {
     .fg-share-bar { grid-template-columns: 1fr; }
     .fg-share-bar .btn { width: 100%; }
-    .fg-session-form #dBtn,
-    .fg-session-form .dd-btn { text-align: center !important; justify-content: center !important; display: flex; align-items: center; width: 100%; }
-    .fg-session-form .dd-btn span { width: 100%; text-align: center; }
   }
 </style>
 </head>
@@ -127,11 +132,6 @@
     <div>
       <h2>FG yang akan hadir</h2>
       <p id="jdSub">Memuat jadwal…</p>
-    </div>
-    <div class="jd-actions-bar" style="margin:0">
-      <button type="button" id="jdCalBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Simpan ke Kalender</button>
-      <button type="button" id="jdIcsBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Unduh .ics</button>
-      <button type="button" id="jdShareBtn" class="jd-pill-btn"><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>Bagikan</button>
     </div>
   </div>
   <div class="jd-tools">
@@ -667,7 +667,9 @@
       people.set(key, fg);
     }
     $('#homeDateBox').hidden = homeStatus !== 'loading' && !counts.size;
-    $('#homeDateList').innerHTML = Array.from(counts.keys()).sort().reverse()
+    const allHomeDates = Array.from(counts.keys()).sort().reverse();
+    const recentMonths = new Set(Array.from(new Set(allHomeDates.map((d) => d.slice(0, 7)))).slice(0, 2));
+    $('#homeDateList').innerHTML = allHomeDates.filter((d) => recentMonths.has(d.slice(0, 7)))
       .map((d) => `<button type="button" role="option" aria-selected="false" data-date="${esc(d)}">${esc(dayLabel(d))} ${d.slice(0, 4)} (${counts.get(d)})${icon('check')}</button>`).join('');
     if (Array.isArray(window._allFgItems)) {
       window._allFgItems.forEach((u) => {
@@ -1548,22 +1550,23 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const dmy = d => d.split('-').reverse().join('/');
 const fmtDate = d => { const t = new Date(d + 'T00:00'); return t.toLocaleDateString('id-ID', { weekday: 'short' }) + ', ' + t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const pad = n => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const TIMES = Array.from({ length: 27 }, (_, i) => `${pad((i + 10) >> 1)}:${i % 2 ? '30' : '00'}`); // 05:00 - 18:00
 const SESSION_START_TIMES = ['06:00', '07:00', '08:00', '09:00', '10:00'];
 const SESSION_END_TIMES = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
-const timeField = (name, label, v) => { const options = name === 'start' ? SESSION_START_TIMES : SESSION_END_TIMES; return `<label class="block text-sm">${label}<select class="inp mt-1" name="${name}" required><option value="">--:--</option>${options.map(t => `<option ${t === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`; };
+const timeField = (name, label, v) => { const options = name === 'start' ? SESSION_START_TIMES : SESSION_END_TIMES; const def = options.includes(v) ? v : options[0]; return `<label class="block text-sm">${label}<select class="inp mt-1" name="${name}" required>${options.map(t => `<option ${t === def ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`; };
 // Mini kalender (Senin di kolom pertama). marks = tanggal yang punya sesi
-function calendar(box, { view, selected, marks, onPick, onNav, all }) {
+function calendar(box, { view, selected, marks, onPick, onNav, all, maxDate }) {
   const [y, m] = view.split('-').map(Number);
   const gap = (new Date(y, m - 1, 1).getDay() + 6) % 7, len = new Date(y, m, 0).getDate();
   box.innerHTML = `<div class="flex items-center justify-between mb-1"><button type="button" class="btn !py-1" data-nav="-1" aria-label="Bulan sebelumnya">‹</button><b>${fmtMonth(view)}</b><button type="button" class="btn !py-1" data-nav="1" aria-label="Bulan berikutnya">›</button></div>
     <div class="grid grid-cols-7 text-center">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<span class="text-xs text-slate-400">${d}</span>`).join('')}${'<span></span>'.repeat(gap)}${Array.from({ length: len }, (_, i) => {
       const d = `${view}-${pad(i + 1)}`;
-      return `<button type="button" data-day="${d}" class="day ${d === selected ? '!bg-cyan-400 text-slate-950 font-bold' : d === today() ? 'ring-1 ring-cyan-500' : ''}">${i + 1}${marks?.has(d) ? '<i class="absolute bottom-1 left-1/2 -ml-0.5 w-1 h-1 rounded-full bg-cyan-300"></i>' : ''}</button>`;
+      const dis = maxDate && d > maxDate;
+      return `<button type="button" data-day="${d}" ${dis ? 'disabled aria-disabled="true"' : ''} class="day ${dis ? 'opacity-30 cursor-not-allowed pointer-events-none' : d === selected ? '!bg-cyan-400 text-slate-950 font-bold' : d === today() ? 'ring-1 ring-cyan-500' : ''}">${i + 1}${marks?.has(d) ? '<i class="absolute bottom-1 left-1/2 -ml-0.5 w-1 h-1 rounded-full bg-cyan-300"></i>' : ''}</button>`;
     }).join('')}</div>${all ? '<button type="button" data-day="" class="btn w-full mt-2">Semua tanggal bulan ini</button>' : ''}`;
   box.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
     e.stopPropagation();
     if (b.dataset.nav) { const n = new Date(y, m - 1 + +b.dataset.nav, 1); onNav(`${n.getFullYear()}-${pad(n.getMonth() + 1)}`); }
     else onPick(b.dataset.day);
@@ -2106,23 +2109,48 @@ async function sessionForm(x, inline = false) {
   let last = {};
   try { last = JSON.parse(localStorage.getItem('cjLast:' + me.username)) || {}; } catch {}
   const pre = x || last;
+    const calIco = '<svg class="cal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const formMarkup = `<form id="fs" class="fg-session-form">
-    <div class="fg-date-field"><label>Tanggal jepret</label><button type="button" id="dBtn" class="inp mt-1 text-left">${x ? dmy(x.date) : 'DD/MM/YYYY'}</button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><input type="hidden" name="spot" value="${esc(x?.spot || SPOTS[0] || 'Cijapati')}">
+    <div class="fg-date-field"><label>Tanggal jepret</label><button type="button" id="dBtn" class="inp mt-1">${calIco}<span>${x ? dmy(x.date) : 'DD/MM/YYYY'}</span></button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><input type="hidden" name="spot" value="${esc(x?.spot || SPOTS[0] || 'Cijapati')}">
     <div class="fg-time-field">${timeField('start', 'Jam mulai', pre.start)}</div><div class="fg-time-field">${timeField('end', 'Jam selesai', pre.end)}</div>
     <div class="linkrow">${field('link', 'Link album/galeri', 'url', x?.link, 'required pattern="https://.*" placeholder="https://"')}<button type="button" id="paste" class="btn">Tempel</button></div>
     <button class="btn cta fg-save">${x ? 'Simpan perubahan' : 'Simpan sesi'}</button>${x ? '<button type="button" id="back" class="btn fg-cancel">Batal</button>' : ''}</form>`;
   if (inline) $('#addSessionForm').innerHTML = formMarkup;
   else { open('Edit sesi', formMarkup); $('#back').onclick = () => dashboard(); }
   const linkIn = $('#fs').elements.link;
-  const useLink = t => { const url = t.match(/https:\/\/\S+/)?.[0]; if (url) linkIn.value = url; return !!url; };
+  const formatSessionLink = raw => {
+    const extracted = String(raw || '').trim().match(/https?:\/\/\S+/)?.[0] || String(raw || '').trim();
+    let u;
+    try { u = new URL(extracted); } catch { return null; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (u.protocol === 'http:') u.protocol = 'https:';
+    // Hapus parameter pelacakan umum
+    ['fbclid', 'igshid', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(k => u.searchParams.delete(k));
+    // Auto-format khusus folder Google Drive
+    if (u.hostname.toLowerCase() === 'drive.google.com') {
+      const mFolder = u.pathname.match(/\/drive(?:\/u\/\d+)?\/folders\/([a-zA-Z0-9_-]+)/);
+      if (mFolder) {
+        u.pathname = `/drive/folders/${mFolder[1]}`;
+        u.search = '?usp=sharing';
+        u.hash = '';
+      }
+    }
+    return u.toString();
+  };
+  const useLink = t => {
+    const cleaned = formatSessionLink(t);
+    if (cleaned) { linkIn.value = cleaned; return true; }
+    return false;
+  };
   linkIn.onpaste = e => { if (useLink(e.clipboardData.getData('text'))) e.preventDefault(); };
+  linkIn.onblur = () => { if (linkIn.value.trim()) useLink(linkIn.value); };
   $('#paste').onclick = async () => {
     try { say(useLink(await navigator.clipboard.readText()) ? '' : 'Tidak ada link https di clipboard'); }
     catch { linkIn.focus(); say('Tekan lama atau Ctrl+V di kolom link untuk menempel'); }
   };
   ['start', 'end'].forEach(n => { const el = $('#fs').elements[n]; el.setAttribute('aria-label', { start: 'Jam mulai', end: 'Jam selesai' }[n]); dropdown(el); });
   const dIn = $('#fs').elements.date, dBox = $('#dCal');
-  const draw = view => calendar(dBox, { view, selected: dIn.value, onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').textContent = dmy(d); dBox.classList.add('hidden'); } });
+  const draw = view => calendar(dBox, { view, selected: dIn.value, maxDate: today(), onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').innerHTML = `${calIco}<span>${dmy(d)}</span>`; dBox.classList.add('hidden'); } });
   $('#dBtn').onclick = () => { draw((dIn.value || today()).slice(0, 7)); dBox.classList.toggle('hidden'); };
   $('#fs').onsubmit = async e => {
     e.preventDefault();
@@ -2130,7 +2158,16 @@ async function sessionForm(x, inline = false) {
     if (!dIn.value) return say('Pilih tanggal jepret dulu');
     if (!form.elements.start.value || !form.elements.end.value) return say('Pilih jam mulai dan selesai');
     if (e.target.elements.end.value <= e.target.elements.start.value) return say('Jam selesai harus setelah jam mulai');
+    const nowMs = Date.now();
+    const startMs = new Date(`${dIn.value}T${form.elements.start.value}:00+07:00`).getTime();
+    if (!Number.isFinite(startMs) || startMs > nowMs) {
+      return say('Tanggal atau jam mulai sesi tidak boleh melebihi waktu sekarang (WIB).');
+    }
+    const cleanLink = formatSessionLink(linkIn.value);
+    if (!cleanLink) return say('Format link tidak valid. Gunakan URL lengkap (https://...)');
+    linkIn.value = cleanLink;
     const fd = new FormData(form);
+    fd.set('link', cleanLink);
     if (editing) fd.set('month', editing.month);
     run(button, async () => {
       const norm = u => String(u || '').trim().replace(/\/+$/, '');
@@ -2682,23 +2719,6 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     const s = (x.start || '06:00').replace(':', '') + '00';
     const e = (x.end || '12:00').replace(':', '') + '00';
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Foto Cijapati - Jadwal & Booking')}&dates=${d}T${s}/${d}T${e}&ctz=Asia/Jakarta&details=${encodeURIComponent(location.href)}`;
-  };
-  q('jdCalBtn').onclick = () => { const x = current(); if (x) window.open(gcalUrl(x), '_blank', 'noopener'); };
-  q('jdIcsBtn').onclick = () => {
-    const x = current();
-    if (!x) return;
-    const d = x.date.replace(/-/g, ''), s = (x.start || '06:00').replace(':', '') + '00', e = (x.end || '12:00').replace(':', '') + '00';
-    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Asia/Jakarta:${d}T${s}\r\nDTEND;TZID=Asia/Jakarta:${d}T${e}\r\nSUMMARY:Foto Cijapati - Jadwal & Booking\r\nURL:${location.href}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = `foto-cijapati-${x.date}.ics`;
-    a.click();
-    showToast('File kalender (.ics) diunduh');
-  };
-  q('jdShareBtn').onclick = async () => {
-    const url = location.href;
-    if (navigator.share) { try { await navigator.share({ title: 'Jadwal & Booking · Foto Cijapati', url }); return; } catch {} }
-    navigator.clipboard?.writeText(url).then(() => showToast('Tautan jadwal disalin')).catch(() => {});
   };
   // Prefetch saat hover kartu jadwal & catat statistik klik album/galeri
   document.addEventListener('pointerenter', e => {
