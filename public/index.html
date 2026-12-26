@@ -180,6 +180,12 @@
   #storyDlg .st-themes button[aria-pressed=true] { background: #22d3ee; color: #071318; }
   #storyDlg input[type=range] { flex: 1; min-width: 0; accent-color: #22d3ee; }
   #storyDlg .st-save { display: block; width: var(--w); min-width: 230px; margin: 0 auto; background: #22d3ee; color: #071318; }
+  @media (min-width: 900px) {
+    #storyDlg { --w: min(420px, calc((100vh - 4rem) * .5625)); --w: min(420px, calc((100dvh - 4rem) * .5625)); }
+    #storyDlg[open] { display: grid; grid-template-columns: var(--w) 300px; grid-template-rows: auto auto auto auto 1fr; column-gap: 1rem; align-content: start; }
+    #storyDlg .st-frame { grid-column: 1; grid-row: 1 / -1; margin: 0; }
+    #storyDlg .st-head, #storyDlg .st-themes, #storyDlg .st-tools, #storyDlg .st-save { grid-column: 2; width: 100%; margin: 0 0 .75rem; }
+  }
 </style>
 </head>
 <body>
@@ -2410,8 +2416,12 @@ function storyText(g, text, x, y, size, color, { max = 880, font = '"Chakra Petc
   do { g.font = `${weight} ${size}px ${font}`; } while (g.measureText(text).width > max && (size -= 2) > 20);
   g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, x, y);
 }
-// Semua tema memakai kanvas penuh 9:16
-const storyArea = () => ({ x: 0, y: 0, w: SW, h: SH, r: 0 });
+// Polaroid: jendela foto mengikuti rasio foto. Tema lain memakai kanvas penuh
+function storyArea(theme, img) {
+  if (theme !== 'polaroid') return { x: 0, y: 0, w: SW, h: SH, r: 0 };
+  const k = Math.min(860 / img.width, 1160 / img.height), w = img.width * k, h = img.height * k;
+  return { x: (SW - w) / 2, y: 250, w, h, r: 0 };
+}
 function storyShade(g, y0, y1, a, b) {
   const gr = g.createLinearGradient(0, y0, 0, y1);
   gr.addColorStop(0, a); gr.addColorStop(1, b);
@@ -2440,7 +2450,7 @@ function storyBackdrop(img, blur = 24, light = 0.35) {
   }
   return out;
 }
-function storyOverlay(g, theme, { session, name }) {
+function storyOverlay(g, theme, { session, name, img }) {
   const date = new Date(session.date + 'T00:00'), day = date.getDay();
   const event = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
   const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
@@ -2480,32 +2490,19 @@ function storyOverlay(g, theme, { session, name }) {
     g.fillStyle = line; g.fillRect(72, 1521, 778, 4);
     text(fg, 72, 1580, 54, white, { ...left, ...head });
     text(`${tanggal} • ${waktu}`, 72, 1646, 34, grey, left);
-  } else if (theme === 'plat') {
-    storyShade(g, 0, SH * 0.16, 'rgba(3,10,20,0.75)', 'rgba(3,10,20,0)');
-    storyShade(g, SH * 0.64, SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.85)');
-    soft();
-    g.letterSpacing = '6px';
-    text('FOTOCIJAPATI.MY.ID', 540, 200, 32, white, head);
-    g.letterSpacing = '0px';
-    // Bendera finis di atas plat
-    for (let row = 0; row < 2; row++) for (let col = 0; col < 39; col++) {
-      g.fillStyle = (row + col) % 2 ? '#061016' : white;
-      g.fillRect(72 + col * 24, 1348 + row * 24, 24, 24);
-    }
-    storyBox(g, 72, 1412, 936, 268, 36); g.fillStyle = '#f4f7fa'; g.fill();
+  } else if (theme === 'polaroid') {
+    const a = storyArea(theme, img), w = Math.max(a.w + 80, 760), end = a.y + a.h;
+    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+    g.fillStyle = '#f7f5ef'; g.fillRect((SW - w) / 2, a.y - 40, w, a.h + 310);
     g.shadowColor = 'transparent';
-    storyBox(g, 92, 1432, 260, 228, 24); g.fillStyle = '#061016'; g.fill();
-    const num = { font: display, weight: 'italic 700', max: 230 };
-    text(String(date.getDate()), 222, 1525, 150, cyan, num);
-    text(tanggal.split(' ')[2].toUpperCase(), 222, 1624, 36, white, { ...num, weight: '700' });
-    const info = { align: 'left', max: 580 };
-    text(`${event} CIJAPATI`, 386, 1481, 64, '#061016', { ...info, font: display, weight: 'italic 700' });
-    text(fg, 386, 1553, 46, '#0e7490', { ...info, ...head });
-    text(tanggal, 386, 1609, 30, '#334155', { ...info, weight: '600' });
-    text(waktu, 386, 1648, 30, '#334155', { ...info, weight: '600' });
-    // Baut plat
-    g.fillStyle = '#94a3b8';
-    [1436, 1656].forEach(y => { g.beginPath(); g.arc(980, y, 9, 0, Math.PI * 2); g.fill(); });
+    g.clearRect(a.x, a.y, a.w, a.h); // lubang tempat foto
+    const max = w - 80;
+    text(`${event} CIJAPATI`, 540, end + 68, 68, '#111827', { font: display, weight: 'italic 700', max });
+    text(fg, 540, end + 134, 44, '#0e7490', { ...head, max });
+    text(`${tanggal} • ${waktu}`, 540, end + 188, 30, '#475569', { max });
+    g.letterSpacing = '5px';
+    text('FOTOCIJAPATI.MY.ID', 540, end + 238, 24, '#64748b', { weight: '700', max });
+    g.letterSpacing = '0px';
   } else if (theme === 'telemetry') {
     shade(0.24, 0.26);
     g.strokeStyle = cyan; g.lineWidth = 4; g.beginPath();
@@ -2593,7 +2590,7 @@ async function openStory(file, session, name, input) {
   dlg.setAttribute('aria-label', 'Editor Story IG');
   dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
     <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas></div>
-    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">📰 Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">🎯 Telemetry</button><button type="button" data-theme-id="cyber" aria-pressed="false">⚡ Cyber</button><button type="button" data-theme-id="plat" aria-pressed="false">🏷️ Plat Start</button></div>
+    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">📰 Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">🎯 Telemetry</button><button type="button" data-theme-id="cyber" aria-pressed="false">⚡ Cyber</button><button type="button" data-theme-id="polaroid" aria-pressed="false">📸 Polaroid</button></div>
     <div class="st-tools"><input type="range" min="0.8" max="2.5" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
     <button type="button" class="st-save">Download Story (1080×1920)</button>`;
   document.body.append(dlg);
