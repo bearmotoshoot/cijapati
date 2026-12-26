@@ -208,7 +208,7 @@ async function mutate(env, ctx, req, key, fallback, fn) {
         if (key === USERS) await d1SaveUsers(env, before.users, data.users).catch(e => console.error('D1 sync users:', e?.message));
         else if (m) await d1SaveMonth(env, m[1], before.items, data.items).catch(e => console.error('D1 sync month:', e?.message));
       }
-      if (key.startsWith(DIR)) ctx.waitUntil(purge(key));
+      if (key.startsWith(DIR) || key === USERS) ctx.waitUntil(purge(key));
       return result;
     }
   }
@@ -693,7 +693,7 @@ async function api(req, env, ctx, path) {
 
   // Publik: daftar semua FG aktif (tanpa username/kontak privat)
   if (path === 'photographers' && method === 'GET') {
-    const d = await read(env, USERS, { users: [] });
+    const d = await cached(env, ctx, USERS, { users: [] });
     const res = json({ items: d.users.filter(u => !u.pending && !u.disabled).map(u => ({ name: u.name, logo: u.logo || '' })) });
     res.headers.set('Cache-Control', 'public, max-age=120');
     return res;
