@@ -124,6 +124,10 @@
   .home-tight #view-home .site-copy { margin: .3rem 0 0; padding: 0; }
   .home-tight .fav-home h2 { font-size: .8rem; }
   .home-tight .fav-home-list a { width: 2.25rem; height: 2.25rem; }
+  /* Indikator filter link fotografer */
+  .fg-active { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: .6rem 0; padding: .55rem .75rem; border: 1px solid #22d3ee; border-radius: .7rem; background: rgba(34,211,238,.12); color: #e2e8f0; font-size: .85rem; }
+  .fg-active[hidden] { display: none; }
+  .fg-active button { flex: none; background: none; border: 0; color: #67e8f9; font: inherit; font-weight: 700; cursor: pointer; }
   /* Rapikan bar filter: khusus HP */
   @media (max-width: 639px) {
     .filter-bar .date-tabs { padding-inline: 0; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
@@ -609,6 +613,8 @@
     spot: '',
     query: '',
     favOnly: false,
+    fgSlug: '',
+    fgName: '',
     sort: (() => { try { const s = localStorage.getItem('cjSort'); return s && SORTERS[s] ? s : 'az'; } catch (e) { return 'az'; } })(),
   };
   let months = null;          // daftar bulan (terbaru dulu) atau null bila gagal
@@ -906,7 +912,7 @@
     const activeDate = date === '' ? '' : counts.has(date) ? date : (dateOptions[0] || '');
     const term = query.trim().toLowerCase();
     const filtered = items
-      .filter((item) => (!activeDate || item.date === activeDate) && (!activeSpot || item.spot === activeSpot) && (!term || item.name.toLowerCase().includes(term)) && (!state.favOnly || favSet.has(favKey(item.name))))
+      .filter((item) => (!activeDate || item.date === activeDate) && (!activeSpot || item.spot === activeSpot) && (!term || item.name.toLowerCase().includes(term)) && (!state.fgSlug || toSlug(item.name) === state.fgSlug) && (!state.favOnly || favSet.has(favKey(item.name))))
       .sort((a, b) => SORTERS[sort](a, b));
     return { spots, activeSpot, counts, dateOptions, activeDate, filtered };
   }
@@ -918,6 +924,60 @@
   function saveCheckedSet(set) {
     try { localStorage.setItem(CHECKED_KEY, JSON.stringify([...set])); } catch {}
   }
+  /* ---------- Link khusus fotografer: #/fg/<slug> ---------- */
+  window.toSlug = function toSlug(text) {
+    return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  };
+  let fgLinkToken = 0;
+  async function openFg(slug) {
+    const token = ++fgLinkToken;
+    const current = location.hash;
+    const stale = () => token !== fgLinkToken || location.hash !== current;
+    openHome('');
+    showToast('Memuat galeri fotografer…');
+    do { await new Promise((done) => setTimeout(done, 100)); } while (!stale() && homeStatus === 'loading');
+    if (stale()) return;
+    const mine = allItems.filter((item) => toSlug(item.name) === slug).sort((a, b) => b.date.localeCompare(a.date));
+    if (!mine.length) {
+      showToast(homeStatus === 'error' ? 'Data gagal dimuat. Muat ulang halaman.' : 'Sesi fotografer ini belum ditemukan.');
+      return;
+    }
+    const loading = openAlbum(mine[0].date.slice(0, 7));
+    const album = albumToken;
+    await loading;
+    if (stale() || album !== albumToken) return;
+    state.fgSlug = slug;
+    state.fgName = mine[0].name;
+    state.date = '';
+    renderCatalog();
+    requestAnimationFrame(() => {
+      const target = $('#fgActive');
+      if (!target || target.hidden) return;
+      const bar = $('#view-album .filter-bar');
+      const stuck = bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0;
+      target.style.scrollMarginTop = `${stuck + 8}px`;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  function renderFgActive() {
+    let box = $('#fgActive');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'fgActive';
+      box.className = 'fg-active';
+      $('#sessionArea').before(box);
+      box.addEventListener('click', (event) => {
+        if (!event.target.closest('button')) return;
+        state.fgSlug = '';
+        history.replaceState(null, '', `#album=${state.month}`);
+        renderCatalog();
+      });
+    }
+    box.hidden = !state.fgSlug;
+    if (state.fgSlug) box.innerHTML = `<span>Sesi <b>${esc(state.fgName)}</b></span><button type="button" aria-label="Hapus filter fotografer">✕ Lihat semua</button>`;
+  }
+
   const FAV_KEY = 'cijapati_fav_fg';
   const favKey = (name) => String(name || '').trim().toLowerCase();
   const favSet = (() => {
@@ -1025,6 +1085,7 @@
 
   function renderCatalog() {
     updateFavFilter();
+    renderFgActive();
     const derived = catalogDerived();
 
     const dateSelect = $('#fDate');
@@ -1168,6 +1229,7 @@
     state.spot = '';
     state.query = pendingQuery;
     state.favOnly = false;
+    state.fgSlug = '';
     pendingQuery = '';
     showMain('album');
     document.title = `Album ${formatMonth(month)} | FOTO CIJAPATI`;
@@ -1199,6 +1261,17 @@
     const hash = location.hash;
     if (hash !== '#tentang' && $('#aboutDialog').open) $('#aboutDialog').close();
     if (hash.startsWith('#booking=')) return;
+    fgLinkToken++;
+    // #/fg/<slug>, serta link lama ?fg=Nama
+    const legacy = new URLSearchParams(location.search).get('fg');
+    if (legacy && !hash) history.replaceState(null, '', `${location.pathname}#/fg/${toSlug(legacy)}`);
+    const fgLink = /^#\/fg\/([^/?&]+)/.exec(location.hash);
+    if (fgLink) {
+      let raw = fgLink[1];
+      try { raw = decodeURIComponent(raw); } catch (e) { /* biarkan apa adanya */ }
+      openFg(toSlug(raw));
+      return;
+    }
     // #album=YYYY-MM, #album=YYYY-MM-DD, atau #album=YYYY-MM&fg=Nama
     const match = /^#album=(\d{4}-\d{2})(-\d{2})?(?:&fg=(.+))?$/.exec(hash);
     if (match && isValidMonth(match[1])) {
@@ -1412,6 +1485,7 @@
     state.spot = '';
     state.query = '';
     state.favOnly = false;
+    state.fgSlug = '';
     $('#fQuery').value = '';
     renderCatalog();
   }
@@ -2221,6 +2295,7 @@ function dashboard(tab = 'sesi') {
   $('#fs2').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     saveToken((await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) })).token); e.target.reset(); say('Password diganti');
   }); };
+  wireShare();
   const list = () => {
     const dir = $('#mSort').value === 'old' ? -1 : 1;
     mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
@@ -2242,19 +2317,6 @@ function dashboard(tab = 'sesi') {
     dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
     $('#mMonth').onchange = () => { myMonth = $('#mMonth').value; dashboard(); };
     $('#mSort').onchange = () => { mySort = $('#mSort').value; list(); }; list();
-    const latestMonth = (mine[0]?.date || today()).slice(0, 7);
-    const myDeepLink = `${location.origin}/#album=${latestMonth}&fg=${encodeURIComponent(me.name)}`;
-    if ($('#fgCopyDeepLink')) $('#fgCopyDeepLink').onclick = () => copyText(myDeepLink);
-    if ($('#fgCopyCaption')) $('#fgCopyCaption').onclick = () => {
-      const latestDate = mine[0]?.date || today();
-      const todaySessions = mine.filter(s => s.date === latestDate && !s.hidden);
-      const hoursText = todaySessions.length
-        ? todaySessions.map(s => `• ${s.start}–${s.end} WIB (${s.spot || 'Cijapati'})`).join('\n')
-        : '• Cek jadwal terbaru langsung di web';
-      const caption = `Foto riding di Cijapati (${fmtDate(latestDate)}) sudah upload! 📸🏍️\n\nJam motret ${me.name}:\n${hoursText}\n\nCek & cari foto kalian langsung di:\n${myDeepLink}\n\n#FotoCijapati #Cijapati #SunmoriCijapati`;
-      copyText(caption);
-      toast('Caption IG/TikTok disalin!');
-    };
     $('#mine').onclick = e => {
       const action = e.target.closest('[data-edit],[data-del],[data-hide]');
       if (!action) return;
@@ -2270,6 +2332,66 @@ function dashboard(tab = 'sesi') {
     };
   });
 }
+/* ---------- Bagikan: link khusus & caption IG ---------- */
+// Teks disiapkan sebelum tombol diklik, agar salin tetap diizinkan di Safari & browser Instagram
+function wireShare() {
+  const link = `https://fotocijapati.my.id/#/fg/${toSlug(me.name)}`;
+  let latest; // undefined: memuat, null: belum ada sesi, false: gagal
+  const load = () => call('sessions').then(r => {
+    latest = r.items.filter(s => !s.hidden).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))[0] || null;
+  }).catch(() => { latest = false; });
+  load();
+  $('#fgCopyDeepLink').onclick = () => copyShare(link, 'Link khusus profil berhasil disalin!');
+  $('#fgCopyCaption').onclick = () => {
+    if (latest === undefined) return toast('Sesi sedang dimuat, coba lagi sebentar.');
+    if (latest === false) { latest = undefined; load(); return toast('Gagal memuat sesi, coba lagi.'); }
+    if (!latest) return toast('Tambahkan minimal 1 sesi dulu untuk menyalin caption.');
+    copyShare(buildCaption(latest, link), 'Caption IG siap paste berhasil disalin!');
+  };
+}
+function buildCaption(x, link) {
+  const date = new Date(x.date + 'T00:00');
+  const day = date.getDay();
+  const title = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
+  const tags = day === 6
+    ? '#fotocijapati #ridingcijapati #satmoricijapati #satmori #cijapati #sunmori'
+    : day === 0
+      ? '#fotocijapati #ridingcijapati #sunmoricijapati #sunmori #cijapati #ridingindonesia'
+      : '#fotocijapati #ridingcijapati #sunmoricijapati #sunmori #cijapati #ridingindonesia';
+  const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const jam = t => String(t || '').replace(':', '.');
+  return [
+    `📸 FOTO ${title} CIJAPATI SUDAH DIUPLOAD!`, '',
+    'Yang tadi gaspol lewat jalur Cijapati, buruan cek muka & motor kalian! Siapa tahu jepretan terbaikmu hari ini ada di sini 👇', '',
+    `📅 ${tanggal} | ⏰ ${jam(x.start)} – ${jam(x.end)} WIB`,
+    `🔗 ${link}`,
+    '(atau klik link di bio)', '',
+    '🔥 Mau file FULL HD tajam & bersih tanpa watermark buat dipajang? Langsung tebus fotonya via DM / WA! 🏍️💨', '',
+    tags,
+  ].join('\n');
+}
+function legacyCopy(text) {
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.readOnly = true;
+  box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  ($('#dlg').open ? $('#dlg') : document.body).append(box); // di luar dialog modal tidak bisa difokus
+  box.focus({ preventScroll: true });
+  box.select();
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  box.remove();
+  return ok;
+}
+async function copyShare(text, message) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch { ok = legacyCopy(text); }
+  if (ok) toast(message);
+  else prompt('Salin teks berikut:', text);
+}
+
 async function sessionForm(x, inline = false) {
   if (!SPOTS.length) await loadSpots();
   if (!x && !me.logo) {
