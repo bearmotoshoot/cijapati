@@ -90,7 +90,8 @@
   #jdList li > b { text-transform: uppercase; }
   /* Rapikan bar filter: khusus HP */
   @media (max-width: 639px) {
-    .filter-bar .date-tabs { padding-inline: 0; gap: .5rem; }
+    .filter-bar .date-tabs { padding-inline: 0; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .filter-bar .date-tabs button { white-space: nowrap; }
     .filter-bar .date-tabs button { flex: 1 0 auto; justify-content: center; height: 2.5rem; min-height: 0; }
     .filter-bar .filters { gap: .5rem; align-items: stretch; }
     .filter-bar .filters .search-wrap { gap: .5rem; }
