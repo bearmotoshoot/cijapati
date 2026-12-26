@@ -163,6 +163,17 @@
   .fav-filter:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
   .fav-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; padding: .65rem 1rem; border-radius: 10px; background: #0b1424; border: 1px solid #22d3ee; color: #e2e8f0; font: 600 .85rem/1.3 Barlow, system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   .fav-toast[hidden] { display: none; }
+  /* Tanggal (mis. 20 Des) di kiri jam, ukurannya sama dengan jam */
+  #view-album .session-card .card-meta .chip-date { display: inline-flex !important; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 500; color: #c3d0e0; }
+  /* HP: tanggal dan jam di bawah nama agar nama FG tidak terpotong; bar filter lebih rendah */
+  @media (max-width: 639px) {
+    #view-album .session-card .card-body>div:first-child { flex-direction: column !important; align-items: flex-start !important; gap: .2rem !important; }
+    #view-album .session-card .card-body>div:first-child>h2 { max-width: 100%; }
+    #view-album .filter-bar { padding-top: .3rem; padding-bottom: .3rem; }
+    #view-album .filter-bar .date-tabs { margin-bottom: .25rem; }
+    #view-album .filter-bar .date-tabs button { height: 2.1rem; }
+    #view-album .filter-bar .filters #fQuery, #view-album .filter-bar .filters #sortBtn, #view-album .filter-bar .filters .fav-filter { height: 2.2rem !important; }
+  }
 </style>
 <style>
   /* Story IG */
@@ -579,6 +590,10 @@
     const [y, m, d] = String(date).split('-').map(Number);
     if (!y || !m || !d) return date;
     return new Date(y, m - 1, d).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function shortDate(date) {
+    const [, m, d] = String(date).split('-').map(Number);
+    return SHORT_MONTH_NAMES[m - 1] ? `${d} ${SHORT_MONTH_NAMES[m - 1]}` : date;
   }
   function fullDate(date) {
     const [y, m, d] = String(date).split('-').map(Number);
@@ -1092,7 +1107,7 @@
             <a href="${esc(galleryUrl)}">${esc(item.name)}</a>
           </h2>
           <div class="card-meta">
-            <span class="chip-date">${icon('calendar')}${esc(dayLabel(item.date))}</span>
+            <span class="chip-date">${esc(shortDate(item.date))}</span>
             ${timeLabel ? `<span class="card-time">${icon('clock')}${esc(timeLabel)}</span>` : ''}
             ${new Set(state.items.map((i) => i.spot)).size > 1 ? `<span class="card-spot">${icon('pin')}${esc(item.spot)}</span>` : ''}
           </div>
@@ -2180,6 +2195,13 @@ function panes(active, onShow) {
   show(active);
 }
 
+// Nama FG wajib diawali huruf (bukan simbol, angka, emoji, atau spasi)
+function letterFirst(input) {
+  const check = () => input.setCustomValidity(!input.value || /^\p{L}/u.test(input.value) ? '' : 'Nama harus diawali huruf, bukan simbol atau angka.');
+  input.addEventListener('input', () => { check(); input.reportValidity(); });
+  check();
+}
+
 /* ---------- Login & daftar ---------- */
 const field = (name, label, type = 'text', value = '', extra = 'required') =>
   `<label class="block text-sm">${label}<input class="inp mt-1" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
@@ -2191,6 +2213,7 @@ function auth(reg) {
     <button class="btn cta w-full">${reg ? 'Daftar' : 'Masuk'}</button></form>
     <button id="swap" class="text-sm text-cyan-300 underline">${reg ? 'Sudah punya akun? Masuk' : 'Daftar Akun Fotografer'}</button>`);
   $('#swap').onclick = () => auth(!reg);
+  if (reg) letterFirst($('#fa [name=name]'));
   if (reg) $('#fa [name=username]').oninput = e => {
     const bad = /\s/.test(e.target.value.trim()) || e.target.value.startsWith(' ');
     e.target.setCustomValidity(bad ? 'Username tidak boleh pakai spasi' : '');
@@ -2314,6 +2337,7 @@ function dashboard(tab = 'sesi') {
   sessionForm(null, true);
   $('#dOut').classList.remove('hidden');
   $('#dOut').onclick = logout;
+  letterFirst($('#fp [name=name]'));
   $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
     const res = await call('me', 'PUT', data(e.target)); saveToken(res.token); saveMe(res.user); loadIndex(true); $('#dTitle').textContent = 'Halo, ' + me.name.toUpperCase(); say('Profil tersimpan');
   }); };
@@ -2755,7 +2779,7 @@ async function sessionForm(x, inline = false) {
     try { say(useLink(await navigator.clipboard.readText()) ? '' : 'Tidak ada link https di clipboard'); }
     catch { linkIn.focus(); say('Tekan lama atau Ctrl+V di kolom link untuk menempel'); }
   };
-  ['start', 'end'].forEach(n => { const el = $('#fs').elements[n]; el.setAttribute('aria-label', { start: 'Jam mulai', end: 'Jam selesai' }[n]); dropdown(el); });
+  ['start', 'end'].forEach(n => { const el = $('#fs').elements[n]; el.setAttribute('aria-label', { start: 'Jam mulai', end: 'Jam selesai' }[n]); dropdown(el); if (!x) el.addEventListener('change', () => toast('jangan bohong, dosa.')); });
   const dIn = $('#fs').elements.date, dBox = $('#dCal');
   const draw = view => calendar(dBox, { view, selected: dIn.value, maxDate: today(), onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').innerHTML = `${calIco}<span>${dmy(d)}</span>`; dBox.classList.add('hidden'); } });
   $('#dBtn').onclick = () => { draw((dIn.value || today()).slice(0, 7)); dBox.classList.toggle('hidden'); };
