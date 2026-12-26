@@ -217,16 +217,18 @@ async function mutate(env, ctx, req, key, fallback, fn) {
 
 // Cache edge untuk daftar/tampilan agar tidak membaca R2 berulang. Jangan dipakai untuk akun atau proses simpan.
 const inner = key => CACHE_HOST + '/__cache/' + key;
-async function cached(env, ctx, key, fallback) {
-  const hit = await caches.default.match(inner(key));
+async function cached(env, ctx, key, fallback, name = key, pick = d => d) {
+  const hit = await caches.default.match(inner(name));
   if (hit) return hit.json();
-  const data = await read(env, key, fallback);
-  ctx.waitUntil(caches.default.put(inner(key), new Response(JSON.stringify(data), {
+  const data = pick(await read(env, key, fallback)); // hanya hasil saringan yang masuk cache
+  ctx.waitUntil(caches.default.put(inner(name), new Response(JSON.stringify(data), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' }
   })));
   return data;
 }
-const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key)].map(u => caches.default.delete(u)));
+const FG_LIST = 'fg-list'; // cache daftar FG publik: hanya nama dan logo
+const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key), ...(key === USERS ? [inner(FG_LIST)] : [])]
+  .map(u => caches.default.delete(u)));
 
 // Jadwal kehadiran FG: diatur admin, disimpan privat
 const SCHED = '_private/schedule.json';
@@ -693,8 +695,9 @@ async function api(req, env, ctx, path) {
 
   // Publik: daftar semua FG aktif (tanpa username/kontak privat)
   if (path === 'photographers' && method === 'GET') {
-    const d = await cached(env, ctx, USERS, { users: [] });
-    const res = json({ items: d.users.filter(u => !u.pending && !u.disabled).map(u => ({ name: u.name, logo: u.logo || '' })) });
+    const items = await cached(env, ctx, USERS, { users: [] }, FG_LIST,
+      d => d.users.filter(u => !u.pending && !u.disabled).map(u => ({ name: u.name, logo: u.logo || '' })));
+    const res = json({ items });
     res.headers.set('Cache-Control', 'public, max-age=120');
     return res;
   }
