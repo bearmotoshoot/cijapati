@@ -213,6 +213,12 @@ const httpsUrl = v => {
   } catch {}
   throw new Fail('URL QRIS harus diawali https://');
 };
+// Nama FG wajib diawali huruf (bukan simbol, angka, atau emoji)
+const fgName = v => {
+  const s = text(v, 40, 'Nama brand');
+  if (!/^\p{L}/u.test(s)) throw new Fail('Nama harus diawali huruf, bukan simbol atau angka');
+  return s;
+};
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
 function cleanSupports(list) {
   if (!Array.isArray(list)) throw new Fail('Daftar metode support tidak valid');
@@ -547,7 +553,7 @@ async function api(req, env, ctx, path) {
     if (!/^[a-z][a-z0-9_.]{2,23}$/.test(username)) throw new Fail('Username 3–24 karakter, diawali huruf');
     if (String(b.password || '').length < MINPW) throw new Fail(`Password minimal ${MINPW} karakter`);
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-    const u = { username, name: text(b.name, 40, 'Nama brand'), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(env, String(b.password), salt), pending: true, created: Date.now() };
+    const u = { username, name: fgName(b.name), wa: cleanWa(b.wa), ig: cleanIg(b.ig), salt, hash: await hashPw(env, String(b.password), salt), pending: true, created: Date.now() };
     await mutate(env, ctx, req, USERS, { users: [] }, d => {
       if (d.users.some(x => x.username === username || x.wa === u.wa)) throw new Fail('Username atau nomor WA sudah terdaftar');
       if (d.users.filter(x => x.pending).length >= 30) throw new Fail('Antrean pendaftaran penuh, coba lagi nanti', 429);
@@ -784,7 +790,9 @@ async function api(req, env, ctx, path) {
         if (!await matchPw(env, String(b.oldPassword), x)) throw new Fail('Password lama salah');
         x.hash = await hashPw(env, String(b.password), x.salt);
       }
-      Object.assign(x, { name: text(b.name, 40, 'Nama brand'), wa, ig: cleanIg(b.ig) });
+      // Aturan hanya diperiksa saat nama diganti, agar FG lama tetap bisa ganti password
+      const name = text(b.name, 40, 'Nama brand') === x.name ? x.name : fgName(b.name);
+      Object.assign(x, { name, wa, ig: cleanIg(b.ig) });
       return x;
     });
     await syncProfile(env, ctx, req, u);
