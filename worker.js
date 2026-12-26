@@ -105,7 +105,7 @@ async function limit(env, req, scope, check, message) {
 async function requireOwner(env, req) {
   const session = await verify(env, req);
   const account = (await read(env, USERS, { users: [] })).users.find(x => x.username === session.username);
-  if (!account || account.pending || session.v !== await stamp(env, account))
+  if (!account || account.pending || account.disabled || session.v !== await stamp(env, account))
     throw new Fail('Sesi habis atau akun tidak aktif, silakan login lagi', 401);
   if (account.username !== OWNER_USERNAME) throw new Fail('Panel admin hanya dapat diakses owner Bear Motoshoot', 403);
   return { session, account };
@@ -197,6 +197,7 @@ async function mutate(env, ctx, req, key, fallback, fn) {
     const data = o ? await o.json() : structuredClone(fallback);
     const before = structuredClone(data);
     const result = await fn(data);
+    if (JSON.stringify(before) === JSON.stringify(data)) return result;
     const ok = await env.R2_BUCKET.put(key, JSON.stringify(data), {
       onlyIf: o ? { etagMatches: o.etag } : { etagDoesNotMatch: '*' },
       httpMetadata: { contentType: 'application/json' }
@@ -308,38 +309,43 @@ async function uploadQris(env, req) {
   if (!file?.size) throw new Fail('Pilih gambar QRIS');
   if (file.size > 1e6) throw tooBig();
   const buf = await file.arrayBuffer(), h = new Uint8Array(buf, 0, Math.min(12, buf.byteLength));
-  const type = h[0] === 0x89 && h[1] === 0x50 ? 'png' : h[0] === 0xff && h[1] === 0xd8 ? 'jpeg'
-    : String.fromCharCode(...h.slice(8, 12)) === 'WEBP' ? 'webp' : '';
+  const type = h.length >= 4 && h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47 ? 'png'
+    : h.length >= 3 && h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff ? 'jpeg'
+    : h.length >= 12 && String.fromCharCode(...h.slice(0, 4)) === 'RIFF' && String.fromCharCode(...h.slice(8, 12)) === 'WEBP' ? 'webp' : '';
   if (!type) throw new Fail('Format QRIS harus PNG, JPG, atau WebP');
   const key = `${QRIS}${crypto.randomUUID()}.${type === 'jpeg' ? 'jpg' : type}`;
   await env.R2_BUCKET.put(key, buf, { httpMetadata: { contentType: 'image/' + type } });
   return json({ url: new URL('/' + key, env.CDN_URL || req.url).href });
 }
 
-async function saveConfig(env, req, b) {
-  const old = await read(env, CONF, {});
-  const spots = [...new Set(String(b.spots || '').split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 50);
-  // Field yang tidak dikirim (halaman admin versi lama) tidak ikut terhapus
-  const qris = b.qris === undefined ? old.qris || '' : httpsUrl(b.qris);
-  const supports = b.supports === undefined ? old.supports || [] : cleanSupports(b.supports);
-  const lapor = b.lapor === undefined ? old.lapor || '' : String(b.lapor).trim() ? cleanWa(b.lapor) : '';
-  const conf = { spots, qris, supports, lapor };
-  await env.R2_BUCKET.put(CONF, JSON.stringify(conf));
+async function saveConfig(env, ctx, req, b) {
+  let oldQris = '';
+  const conf = await mutate(env, ctx, req, CONF, {}, d => {
+    oldQris = d.qris || '';
+    const spots = [...new Set(String(b.spots || '').split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 50);
+    // Field yang tidak dikirim (halaman admin versi lama) tidak ikut terhapus
+    d.spots = spots;
+    d.qris = b.qris === undefined ? d.qris || '' : httpsUrl(b.qris);
+    d.supports = b.supports === undefined ? d.supports || [] : cleanSupports(b.supports);
+    d.lapor = b.lapor === undefined ? d.lapor || '' : String(b.lapor).trim() ? cleanWa(b.lapor) : '';
+    return { spots: d.spots, qris: d.qris, supports: d.supports, lapor: d.lapor };
+  });
   if (env.DB) await d1WriteConfig(env, conf).catch(e => console.error('D1 write config:', e?.message));
   await purge(CONF);
   // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
-  if (old.qris) {
-    const key = new URL(old.qris).pathname.slice(1);
-    const kept = qris ? new URL(qris).pathname.slice(1) : '';
-    if (key.startsWith(QRIS) && key !== kept) await env.R2_BUCKET.delete(key);
+  if (oldQris) {
+    try {
+      const key = new URL(oldQris).pathname.slice(1);
+      const kept = conf.qris ? new URL(conf.qris).pathname.slice(1) : '';
+      if (key.startsWith(QRIS) && key !== kept) await env.R2_BUCKET.delete(key);
+    } catch {}
   }
-  return { qris, supports };
+  return { qris: conf.qris, supports: conf.supports };
 }
 
 async function syncProfile(env, ctx, req, u) {
   for (const m of await months(env)) {
-    const has = (await read(env, monthFile(m), { items: [] })).items.some(x => x.owner === u.username);
-    if (has) await mutate(env, ctx, req, monthFile(m), { items: [] }, d => d.items.forEach(x => {
+    await mutate(env, ctx, req, monthFile(m), { items: [] }, d => d.items.forEach(x => {
       if (x.owner !== u.username) return;
       Object.assign(x, { name: u.name, wa: u.wa, ig: u.ig, pinned: !!u.pinned });
       if (u.logo && x.cover?.startsWith(LOGO)) x.cover = u.logo;
@@ -664,12 +670,14 @@ async function api(req, env, ctx, path) {
 
   // Publik: catat klik sederhana untuk evaluasi album, galeri FG, booking, dan sponsor
   if (path === 'stat' && method === 'POST') {
+    await throttle(env.RL_ADMIN, req);
     const b = await body().catch(() => ({}));
     const type = ['album', 'gallery', 'booking', 'sponsor'].includes(b.type) ? b.type : '';
     const key = String(b.key || '').trim().slice(0, 80);
     if (!type || !key) return json({ ok: false }, 400);
     await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {} }, d => {
       d[type] ||= {};
+      if (!(key in d[type]) && Object.keys(d[type]).length >= 200) return;
       d[type][key] = (d[type][key] || 0) + 1;
     });
     return json({ ok: true });
@@ -677,7 +685,7 @@ async function api(req, env, ctx, path) {
 
   // Publik: daftar sponsor aktif + nomor WA ajukan sponsor
   if (path === 'sponsors' && method === 'GET') {
-    const d = await read(env, '_private/sponsors.json', { wa: '', items: [] });
+    const d = await cached(env, ctx, '_private/sponsors.json', { wa: '', items: [] });
     const res = json({ wa: d.wa || '', items: (d.items || []).filter(x => !x.hidden) });
     res.headers.set('Cache-Control', 'public, max-age=60');
     return res;
@@ -718,6 +726,7 @@ async function api(req, env, ctx, path) {
       if (b.setWa) {
         const wa = String(b.wa || '').replace(/\D+/g, '').replace(/^0/, '62').slice(0, 20);
         await mutate(env, ctx, req, '_private/sponsors.json', { wa: '', items: [] }, d => { d.wa = wa; });
+        ctx.waitUntil(purge('_private/sponsors.json'));
         return json({ ok: true, wa });
       }
       const id = String(b.id || '').trim() || ('sp-' + Date.now().toString(36));
@@ -730,20 +739,21 @@ async function api(req, env, ctx, path) {
         }
         const name = String(b.name || '').trim().slice(0, 50);
         const promo = String(b.promo || '').trim().slice(0, 90);
-        const url = String(b.url || '').trim().slice(0, 240);
-        const logo = String(b.logo || '').trim().slice(0, 240);
+        const url = httpsUrl(String(b.url || '').trim().slice(0, 240));
+        const logo = httpsUrl(String(b.logo || '').trim().slice(0, 240));
         const place = ['all', 'home', 'booking'].includes(b.place) ? b.place : 'all';
-        if (!name || !url || !/^https?:\/\//.test(url)) throw new Fail('Nama dan URL https:// wajib diisi');
+        if (!name || !url) throw new Fail('Nama dan URL https:// wajib diisi');
         const next = { id, name, promo, url, logo, place, hidden: !!b.hidden };
         const idx = list.findIndex(x => x.id === id);
         d.items = idx >= 0 ? list.map((x, i) => i === idx ? next : x) : [...list, next];
       });
+      ctx.waitUntil(purge('_private/sponsors.json'));
       return json({ ok: true });
     }
     if (path === 'admin/schedule' && method === 'GET') return json({ items: await schedules(env) });
     if (path === 'admin/schedule' && method === 'POST') {
       const b = await body(), date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
-      if (!/^20\d\d-\d\d-\d\d$/.test(date) || isNaN(Date.parse(date))) throw new Fail('Tanggal tidak valid');
+      if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) || new Date(date + 'T00:00Z').toISOString().slice(0, 10) !== date) throw new Fail('Tanggal tidak valid');
       if (!b.remove && ![start, end].every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Fail('Jam tidak valid');
       if (!b.remove && date < todayWib()) throw new Fail('Tanggal sudah lewat');
       await mutate(env, ctx, req, SCHED, { items: [] }, d => {
@@ -775,7 +785,7 @@ async function api(req, env, ctx, path) {
     }
     if (path === 'admin/restore') return json(await restore(env, ctx, req, String(b.name)));
     if (path === 'admin/config') {
-      return json({ ok: true, ...await saveConfig(env, req, b) });
+      return json({ ok: true, ...await saveConfig(env, ctx, req, b) });
     } else if (path === 'admin/reset') {
       if (String(b.password || '').length < MINPW) throw new Fail(`Password minimal ${MINPW} karakter`);
       await mutate(env, ctx, req, USERS, { users: [] }, async d => {
