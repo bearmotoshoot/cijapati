@@ -48,13 +48,12 @@
 @media (min-width:1024px){#view-home #jdCards:has(.jd-skel){min-height:85px}}
 </style>
 <style>
-  .session-card.is-checked { opacity: .68; border-color: rgba(52, 211, 153, .45) !important; }
-  .session-card.is-checked .card-cover img { filter: grayscale(.35); }
+  .session-card.is-checked { opacity: .78; }
   .session-card.fg-highlight { outline: 2px solid #22d3ee; outline-offset: 2px; box-shadow: 0 0 24px rgba(34, 211, 238, .35); }
-  .card-check { display: inline-flex; align-items: center; gap: .25rem; height: 2rem; padding: 0 .55rem; border-radius: .6rem; border: 1px solid rgba(148, 163, 184, .28); background: rgba(15, 23, 42, .65); color: #cbd5e1; font-size: .72rem; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
-  .card-check:hover { border-color: rgba(52, 211, 153, .6); color: #6ee7b7; }
-  .card-check[aria-pressed="true"] { background: rgba(16, 185, 129, .2); border-color: rgba(52, 211, 153, .7); color: #6ee7b7; }
-  .card-check svg { width: 14px; height: 14px; flex: none; }
+  .card-go { position: relative; }
+  .card-go .checked-mark { display: none; width: 14px; height: 14px; margin-left: .15rem; opacity: .7; color: #d1fae5; flex: none; }
+  .session-card.is-checked .card-go .checked-mark { display: inline-flex; }
+  .session-card.is-checked .card-go .arrow-mark { display: none; }
   .fg-share-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
   .fg-share-bar .btn { font-size: .75rem; padding: .42rem .7rem; }
 </style>
@@ -862,10 +861,9 @@
           </div>
         </div>
         <div class="card-actions">
-          <button type="button" class="card-check" data-check="${esc(checkKey)}" aria-pressed="${isChecked}" title="${isChecked ? 'Batal tandai sudah dicek' : 'Tandai sudah dicek'}">${icon('check')}<span>${isChecked ? 'Sudah dicek' : 'Cek'}</span></button>
           ${waUrl ? `<a class="icon-btn card-icon wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
           ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
-          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}" title="Buka di ${esc(src.label)}">${src.icon}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
+          <a class="btn btn-primary card-go" data-check-link="${esc(checkKey)}" href="${esc(galleryUrl)}" title="Buka di ${esc(src.label)}${isChecked ? ' (Sudah dicek)' : ''}">${src.icon}<span class="lihat">Lihat</span> galeri<span class="arrow-mark">${icon('arrow-right')}</span><span class="checked-mark" aria-label="Sudah dicek">${icon('check')}</span></a>
         </div>
       </div>
     </article>`;
@@ -944,19 +942,16 @@
     if (!area.dataset.checkBound) {
       area.dataset.checkBound = '1';
       area.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-check]');
-        if (!btn) return;
-        const key = btn.dataset.check;
+        const link = e.target.closest('[data-check-link]');
+        if (!link) return;
+        const key = link.dataset.checkLink;
         const set = getCheckedSet();
-        const next = !set.has(key);
-        if (next) set.add(key); else set.delete(key);
-        saveCheckedSet(set);
-        btn.setAttribute('aria-pressed', String(next));
-        btn.title = next ? 'Batal tandai sudah dicek' : 'Tandai sudah dicek';
-        const span = btn.querySelector('span');
-        if (span) span.textContent = next ? 'Sudah dicek' : 'Cek';
-        const card = btn.closest('.session-card');
-        if (card) card.classList.toggle('is-checked', next);
+        if (!set.has(key)) {
+          set.add(key);
+          saveCheckedSet(set);
+        }
+        const card = link.closest('.session-card');
+        if (card) card.classList.add('is-checked');
       });
     }
     const hash = location.hash;
