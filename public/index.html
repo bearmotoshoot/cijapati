@@ -2202,7 +2202,11 @@ async function sessionForm(x, inline = false) {
     if (editing) fd.set('month', editing.month);
     run(button, async () => {
       const norm = u => String(u || '').trim().replace(/\/+$/, '');
-      const twin = (await call('sessions')).items.find(y => y.id !== editing?.id && norm(y.link) === norm(fd.get('link')));
+      const allMine = (await call('sessions')).items;
+      if (allMine.some(y => y.id !== editing?.id && y.date === fd.get('date'))) {
+        return say(`Anda sudah memiliki sesi pada tanggal ${fmtDate(fd.get('date'))}. Maksimal 1 sesi per tanggal.`);
+      }
+      const twin = allMine.find(y => y.id !== editing?.id && norm(y.link) === norm(fd.get('link')));
       if (twin && !confirm(`Link ini sudah dipakai di sesi ${fmtDate(twin.date)}. Tetap simpan?`)) return say('');
       await call(editing ? 'sessions/' + editing.id : 'sessions', editing ? 'PUT' : 'POST', fd);
       try { localStorage.setItem('cjLast:' + me.username, JSON.stringify({ start: fd.get('start'), end: fd.get('end') })); } catch {}
@@ -2745,15 +2749,9 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     q('jdFilter').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
     draw();
   };
-  const gcalUrl = x => {
-    const d = x.date.replace(/-/g, '');
-    const s = (x.start || '06:00').replace(':', '') + '00';
-    const e = (x.end || '12:00').replace(':', '') + '00';
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Foto Cijapati - Jadwal & Booking')}&dates=${d}T${s}/${d}T${e}&ctz=Asia/Jakarta&details=${encodeURIComponent(location.href)}`;
-  };
   // Prefetch saat hover kartu jadwal & catat statistik klik album/galeri
   document.addEventListener('pointerenter', e => {
-    if (e.target.closest?.('.jd-open')) window.loadJadwal();
+    if (e.target.closest?.('.jd-open') && typeof window.loadJadwal === 'function') window.loadJadwal();
   }, true);
   document.addEventListener('click', e => {
     const alb = e.target.closest?.('.album-tile');
