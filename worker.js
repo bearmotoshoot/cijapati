@@ -163,8 +163,8 @@ const isScheduleActive = x => {
   return !x.end || x.end > time;
 };
 
-// Satu jadwal per tanggal (data versi lama per lokasi digabung), yang lewat dibuang
-const byDate = items => Object.values(items.filter(x => x.date >= todayWib()).reduce((m, x) => {
+// Satu jadwal per tanggal (data versi lama per lokasi digabung), yang lewat waktu aktual WIB dibuang
+const byDate = items => Object.values(items.filter(isScheduleActive).reduce((m, x) => {
   const o = m[x.date] ||= { date: x.date, start: x.start || '', end: x.end || '', hidden: !!x.hidden, users: [] };
   o.users = [...new Set([...o.users, ...(x.users || [])])];
   return m;
