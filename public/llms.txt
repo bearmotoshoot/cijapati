@@ -1,0 +1,9 @@
+# FOTO CIJAPATI
+
+> Galeri foto riding di Cijapati: rekap link galeri dari para fotografer, gratis untuk semua rider.
+
+Pengunjung memilih album bulanan atau tanggal, lalu membuka galeri milik fotografernya. Jadwal fotografer dan booking tersedia di halaman utama.
+
+## Halaman
+
+- [Beranda](https://fotocijapati.my.id/): album, jadwal, dan booking fotografer
