@@ -88,6 +88,11 @@
   .fav-wrap { position: relative; display: grid; flex: none; align-self: center; width: max-content; height: max-content; }
   .session-card > .fav-wrap { grid-row: 1 / span 2; grid-column: 1; place-self: center; }
   #jdList li > b { text-transform: uppercase; }
+  /* Beranda: kotak statistik lebih ringkas, tombol album lebih tinggi */
+  #view-home #heroStats .stat { padding-top: .2rem; padding-bottom: .2rem; gap: 0; }
+  #view-home #heroStats .stat dd { font-size: 1.05rem; line-height: 1.15; }
+  #view-home .hero-actions #latestCta { height: 2.9rem; }
+  @media (min-width: 1024px) { #view-home .hero-actions #latestCta { height: 3.1rem; } }
   /* Rapikan bar filter: khusus HP */
   @media (max-width: 639px) {
     .filter-bar .date-tabs { padding-inline: 0; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
