@@ -47,6 +47,17 @@
 @media (min-width:720px){#view-home #jdCards:has(.jd-skel){min-height:105px}#albumsBody{min-height:106px}#view-home #albumsBody:has(.album-grid:is([data-count="1"],[data-count="2"])){height:106px}#spCards:empty{min-height:44px}}
 @media (min-width:1024px){#view-home #jdCards:has(.jd-skel){min-height:85px}}
 </style>
+<style>
+  .session-card.is-checked { opacity: .68; border-color: rgba(52, 211, 153, .45) !important; }
+  .session-card.is-checked .card-cover img { filter: grayscale(.35); }
+  .session-card.fg-highlight { outline: 2px solid #22d3ee; outline-offset: 2px; box-shadow: 0 0 24px rgba(34, 211, 238, .35); }
+  .card-check { display: inline-flex; align-items: center; gap: .25rem; height: 2rem; padding: 0 .55rem; border-radius: .6rem; border: 1px solid rgba(148, 163, 184, .28); background: rgba(15, 23, 42, .65); color: #cbd5e1; font-size: .72rem; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
+  .card-check:hover { border-color: rgba(52, 211, 153, .6); color: #6ee7b7; }
+  .card-check[aria-pressed="true"] { background: rgba(16, 185, 129, .2); border-color: rgba(52, 211, 153, .7); color: #6ee7b7; }
+  .card-check svg { width: 14px; height: 14px; flex: none; }
+  .fg-share-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+  .fg-share-bar .btn { font-size: .75rem; padding: .42rem .7rem; }
+</style>
 </head>
 <body>
 
@@ -786,13 +797,56 @@
     return { spots, activeSpot, counts, dateOptions, activeDate, filtered };
   }
 
+  const CHECKED_KEY = 'cjChecked';
+  function getCheckedSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(CHECKED_KEY) || '[]')); } catch { return new Set(); }
+  }
+  function saveCheckedSet(set) {
+    try { localStorage.setItem(CHECKED_KEY, JSON.stringify([...set])); } catch {}
+  }
+  function linkSource(url) {
+    const u = String(url || '').toLowerCase();
+    if (u.includes('drive.google.com') || u.includes('docs.google.com') || u.includes('google.com/drive')) {
+      return {
+        label: 'Google Drive',
+        icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8.5 3.5h7l5.5 9.5-3.5 6h-11l-3.5-6 5.5-9.5Z"/><path d="M8.5 3.5 15 15M3 13h18M15.5 3.5 9 15"/></svg>'
+      };
+    }
+    if (u.includes('pixieset.com')) {
+      return {
+        label: 'Pixieset',
+        icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 16V8h4a2.5 2.5 0 0 1 0 5H9"/></svg>'
+      };
+    }
+    if (u.includes('photos.google.com')) {
+      return {
+        label: 'Google Photos',
+        icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 12V3a4.5 4.5 0 0 1 4.5 4.5V12H12Zm0 0h9a4.5 4.5 0 0 1-4.5 4.5H12V12Zm0 0v9a4.5 4.5 0 0 1-4.5-4.5V12H12Zm0 0H3a4.5 4.5 0 0 1 4.5-4.5H12V12Z"/></svg>'
+      };
+    }
+    if (u.includes('dropbox.com')) {
+      return {
+        label: 'Dropbox',
+        icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m7 4 5 3.5L7 11 2 7.5 7 4Zm10 0 5 3.5-5 3.5-5-3.5L17 4ZM2 13.5 7 10l5 3.5-5 3.5-5-3.5Zm10 0 5-3.5 5 3.5-5 3.5-5-3.5Zm-5 4.5 5-3.5 5 3.5-5 3.5L7 18Z"/></svg>'
+      };
+    }
+    return {
+      label: 'Web Galeri',
+      icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+    };
+  }
+
   function sessionCardHtml(item) {
     const galleryUrl = safeUrl(item.link);
     const igUrl = item.ig ? instagramHref(item.ig) : '';
     const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} dari Foto Cijapati.`);
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
-    return `<article class="session-card">
+    const src = linkSource(galleryUrl);
+    const checkKey = item.id || galleryUrl;
+    const isChecked = getCheckedSet().has(checkKey);
+    const slug = String(item.owner || item.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `<article class="session-card${isChecked ? ' is-checked' : ''}" id="fg-${esc(slug)}" data-check-card="${esc(checkKey)}">
       <a class="card-cover" href="${esc(galleryUrl)}" tabindex="-1" aria-hidden="true">
         <img src="${esc(cover)}" alt="" width="78" height="78" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>
       </a>
@@ -808,9 +862,10 @@
           </div>
         </div>
         <div class="card-actions">
+          <button type="button" class="card-check" data-check="${esc(checkKey)}" aria-pressed="${isChecked}" title="${isChecked ? 'Batal tandai sudah dicek' : 'Tandai sudah dicek'}">${icon('check')}<span>${isChecked ? 'Sudah dicek' : 'Cek'}</span></button>
           ${waUrl ? `<a class="icon-btn card-icon wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ${esc(item.name)}" title="WhatsApp">${icon('wa')}</a>` : ''}
           ${igUrl ? `<a class="icon-btn card-icon ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram ${esc(item.name)}" title="Instagram">${icon('ig')}</a>` : ''}
-          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}">${icon('gallery')}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
+          <a class="btn btn-primary card-go" href="${esc(galleryUrl)}" title="Buka di ${esc(src.label)}">${src.icon}<span class="lihat">Lihat</span> galeri${icon('arrow-right')}</a>
         </div>
       </div>
     </article>`;
@@ -886,6 +941,32 @@
       return;
     }
     area.innerHTML = `<div class="session-grid${derived.activeDate ? ' one-date' : ''}">${derived.filtered.map(sessionCardHtml).join('')}</div>`;
+    if (!area.dataset.checkBound) {
+      area.dataset.checkBound = '1';
+      area.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-check]');
+        if (!btn) return;
+        const key = btn.dataset.check;
+        const set = getCheckedSet();
+        const next = !set.has(key);
+        if (next) set.add(key); else set.delete(key);
+        saveCheckedSet(set);
+        btn.setAttribute('aria-pressed', String(next));
+        btn.title = next ? 'Batal tandai sudah dicek' : 'Tandai sudah dicek';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = next ? 'Sudah dicek' : 'Cek';
+        const card = btn.closest('.session-card');
+        if (card) card.classList.toggle('is-checked', next);
+      });
+    }
+    const hash = location.hash;
+    if (/^#fg-[a-z0-9-]+$/i.test(hash)) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.classList.add('fg-highlight');
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      }
+    }
   }
 
   /* ---------- Routing ---------- */
@@ -1910,7 +1991,12 @@ function dashboard(tab = 'sesi') {
   const save = label => `<button class="btn cta w-full">${label}</button>`;
   open('Halo, ' + me.name.toUpperCase(), `<div class="phead">${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `</div>
     <div data-panel="sesi" class="space-y-3">
-      <section class="fg-add"><h3>Tambah sesi</h3><div id="addSessionForm"></div></section>
+      <section class="fg-add"><h3>Tambah sesi</h3><div id="addSessionForm"></div>
+        <div class="fg-share-bar">
+          <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
+          <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG/TikTok</button>
+        </div>
+      </section>
       <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
       <div id="mine" class="list">Memuat sesi…</div></div>
     <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
@@ -1967,6 +2053,19 @@ function dashboard(tab = 'sesi') {
     dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
     $('#mMonth').onchange = () => { myMonth = $('#mMonth').value; dashboard(); };
     $('#mSort').onchange = () => { mySort = $('#mSort').value; list(); }; list();
+    const mySlug = String(me.username || me.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const myDeepLink = `${location.origin}/#fg-${mySlug}`;
+    if ($('#fgCopyDeepLink')) $('#fgCopyDeepLink').onclick = () => copyText(myDeepLink);
+    if ($('#fgCopyCaption')) $('#fgCopyCaption').onclick = () => {
+      const latestDate = mine[0]?.date || today();
+      const todaySessions = mine.filter(s => s.date === latestDate && !s.hidden);
+      const hoursText = todaySessions.length
+        ? todaySessions.map(s => `• ${s.start}–${s.end} WIB (${s.spot || 'Cijapati'})`).join('\n')
+        : '• Cek jadwal terbaru langsung di web';
+      const caption = `Foto riding di Cijapati (${fmtDate(latestDate)}) sudah upload! 📸🏍️\n\nJam motret ${me.name}:\n${hoursText}\n\nCek & cari foto kalian langsung di:\n${myDeepLink}\n\n#FotoCijapati #Cijapati #SunmoriCijapati`;
+      copyText(caption);
+      toast('Caption IG/TikTok disalin!');
+    };
     $('#mine').onclick = e => {
       const action = e.target.closest('[data-edit],[data-del],[data-hide]');
       if (!action) return;
@@ -2112,7 +2211,7 @@ async function adminPanel() {
     <div data-panel="jadwal" class="space-y-2"><form id="jdForm"><div class="jd-box jd-side"><div class="jd-line"><div class="jd-time jd-datewrap">Tanggal<button type="button" id="jdOpen" class="sel jd-datebtn" aria-expanded="false" aria-controls="jdCal"><span id="jdPick">DD/MM/YYYY</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4m10-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></button><div id="jdCal" class="hidden"></div></div><div class="jd-times"><div class="jd-time">Mulai<select class="sel w-full" name="start" aria-label="Jam mulai">${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="jd-time">Selesai<select class="sel w-full" name="end" aria-label="Jam selesai">${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div></div><label class="jd-show"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></div></form><div id="jdAdmin" class="list"></div></div>
     <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
     <div data-panel="akun" class="space-y-2"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center">${find('lAkun', 'Cari akun')}<select id="aStatus" class="sel" style="width:auto!important;flex:none" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn adm-ic" data-reset="${i}" title="Reset password" aria-label="Reset password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.2 4"/></svg><span>Reset</span></button>${u.role === 'owner' ? '' : `<button class="btn adm-ic" data-off="${i}" title="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}" aria-label="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}">${u.disabled ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12"/></svg>'}<span>${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</span></button><button class="btn adm-ic text-rose-300" data-del="${i}" title="Hapus akun" aria-label="Hapus akun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span>Hapus</span></button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
-    <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}</p></a><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
+    <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}${x.hidden ? ' · <em class="text-amber-300">Tersembunyi</em>' : ''}</p></a><button class="btn sm" data-adm-hide="${i}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
     <form id="fc" novalidate data-panel="support" class="space-y-2">
       <textarea class="hidden" name="spots">${esc(d.spots.join('\n'))}</textarea>
       <div data-panel="support" class="space-y-2">
@@ -2295,7 +2394,11 @@ async function adminPanel() {
   };
   $('#dBody').onclick = e => {
     if (e.target.closest('[data-back-fg]')) return dashboard();
-    const { rm, reset, ok, no, copy, off, del } = e.target.dataset;
+    const { rm, admHide, reset, ok, no, copy, off, del } = e.target.dataset;
+    if (admHide !== undefined) {
+      const x = d.items[admHide];
+      act(e.target, 'admin/visibility', { id: x.id, month: x.month, hidden: !x.hidden });
+    }
     if (off) {
       const u = users[off];
       if (u.disabled || confirm(`Nonaktifkan akun ${u.username}? Ia tidak bisa login, tetapi sesinya tetap tampil.`)) act(e.target, 'admin/disable', { username: u.username, disabled: !u.disabled });
