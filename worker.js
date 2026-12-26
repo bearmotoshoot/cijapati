@@ -336,6 +336,9 @@ async function saveSession(env, ctx, req, username, id) {
   const item = { id: id || crypto.randomUUID(), owner: username, name: u.name, wa: u.wa, ig: u.ig,
     pinned: !!u.pinned, ...(old?.hidden && { hidden: true }), date, start, end, spot, link: link.href, cover, created: old?.created || Date.now() };
   await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
+    if (d.items.some(x => x.owner === username && x.date === date && x.id !== item.id)) {
+      throw new Fail('Anda sudah menambahkan sesi pada tanggal tersebut (maksimal 1 sesi per tanggal).', 409);
+    }
     const i = d.items.findIndex(x => x.id === item.id);
     if (i >= 0) d.items[i] = item; else d.items.push(item);
   });
