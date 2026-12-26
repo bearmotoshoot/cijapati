@@ -193,8 +193,8 @@
   #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; }
   #storyDlg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #storyDlg .st-photo { touch-action: none; cursor: grab; }
-  #storyDlg .st-themes { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
-  #storyDlg .st-themes button { flex: 1 0 auto; min-height: 2.25rem; padding: 0 .4rem; border-radius: 999px; font-size: .7rem; white-space: nowrap; }
+  #storyDlg .st-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
+  #storyDlg .st-themes button { min-width: 0; min-height: 2.25rem; padding: 0 .15rem; border-radius: 999px; font-size: .64rem; white-space: nowrap; }
   #storyDlg .st-themes button[aria-pressed=true] { background: #22d3ee; color: #071318; }
   #storyDlg input[type=range] { flex: 1; min-width: 0; accent-color: #22d3ee; }
   #storyDlg .st-save { display: block; width: var(--w); min-width: 230px; margin: 0 auto; background: #22d3ee; color: #071318; }
@@ -2481,6 +2481,114 @@ function storyBackdrop(img, blur = 24, light = 0.35) {
   }
   return out;
 }
+// Lima tema balap: susunan teks sama, warna dan ornamen berbeda
+const RACE_THEMES = {
+  motorsport: { label: 'Motorsport', color: '#22d3ee' },
+  gauge: { label: 'Red Gauge', color: '#ff2d3d' },
+  lime: { label: 'Lime Speed', color: '#a6ff1a' },
+  stealth: { label: 'Stealth', color: '#3ddc3a' },
+  redmini: { label: 'Red Mini', color: '#e5383b' }
+};
+function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, display }) {
+  const c = RACE_THEMES[theme].color, white = '#ffffff', dark = '#06121a';
+  const bold = { align: 'left', font: display, weight: 'italic 700' };
+  const flat = () => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
+  const poly = (pts, fill) => {
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+    g.fillStyle = fill; g.fill();
+  };
+  const line = (pts, width, color = c) => {
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.strokeStyle = color; g.lineWidth = width; g.stroke();
+  };
+  const slashes = (x, y, n, w, h, gap, color = c) => {
+    for (let i = 0; i < n; i++) {
+      const a = x + i * (w + gap);
+      poly([[a + h * .6, y], [a + h * .6 + w, y], [a + w, y + h], [a, y + h]], color);
+    }
+  };
+  const chevrons = (x, y, n, h, step) => {
+    for (let i = 0; i < n; i++) line([[x + i * step, y], [x + i * step + h / 2, y + h / 2], [x + i * step, y + h]], 9);
+  };
+  const corners = (m, len, width) => [[m, m, 1, 1], [SW - m, m, -1, 1], [m, SH - m, 1, -1], [SW - m, SH - m, -1, -1]]
+    .forEach(([x, y, dx, dy]) => line([[x + len * dx, y], [x, y], [x, y + len * dy]], width));
+  const dial = (x, y, r, from, to) => {
+    g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, from, to); g.stroke();
+    for (let i = 0; i <= 24; i++) {
+      const a = from + (to - from) * i / 24, inner = r - (i % 4 ? 14 : 30);
+      line([[x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(a) * inner, y + Math.sin(a) * inner]], i % 4 ? 2 : 4);
+    }
+  };
+
+  flat();
+  shade(0.24, 0.28);
+
+  // Ornamen
+  if (theme === 'motorsport') {
+    storyBox(g, 28, 28, SW - 56, SH - 56, 36); g.strokeStyle = c; g.lineWidth = 6; g.stroke();
+    line([[40, 1595], [SW - 40, 1595]], 4);
+    slashes(48, 1610, 9, 14, 24, 12);
+    slashes(790, 1610, 9, 14, 24, 12);
+    poly([[28, 285], [760, 285], [720, 370], [28, 370]], c);
+    chevrons(790, 298, 5, 58, 42);
+  } else if (theme === 'gauge') {
+    corners(36, 130, 9);
+    g.save(); g.globalAlpha = .55;
+    dial(540, 330, 290, Math.PI * 1.22, Math.PI * 1.78);
+    dial(1010, 370, 190, Math.PI * .8, Math.PI * 1.45);
+    g.restore();
+    slashes(90, 372, 8, 30, 14, 10);
+    line([[90, 1600], [285, 1600], [320, 1570]], 3);
+    line([[990, 1600], [795, 1600], [760, 1570]], 3);
+  } else if (theme === 'lime') {
+    const frame = [[75, 28], [1005, 28], [1052, 75], [1052, 1845], [1005, 1892], [75, 1892], [28, 1845], [28, 75]];
+    line([...frame, frame[0], frame[1]], 8);
+    poly([[28, 75], [75, 28], [330, 28], [300, 52], [88, 52], [52, 88], [52, 330], [28, 360]], c);
+    poly([[1052, 1845], [1005, 1892], [750, 1892], [780, 1868], [992, 1868], [1028, 1832], [1028, 1590], [1052, 1560]], c);
+    slashes(900, 300, 4, 16, 90, 14);
+    slashes(52, 1540, 3, 16, 80, 14);
+    chevrons(92, 370, 7, 30, 32);
+  } else if (theme === 'stealth') {
+    poly([[0, 420], [330, 355], [330, 385], [0, 465]], 'rgba(4,8,6,0.9)');
+    poly([[0, 475], [300, 405], [255, 435], [0, 505]], c);
+    poly([[SW, 250], [860, 380], [925, 380], [SW, 320]], c);
+    poly([[0, 1600], [360, 1505], [330, 1545], [0, 1660]], c);
+    poly([[0, 1680], [250, 1600], [215, 1640], [0, 1730]], 'rgba(4,8,6,0.9)');
+    poly([[SW, 1470], [720, 1600], [800, 1600], [SW, 1540]], c);
+    poly([[SW, 1570], [830, 1650], [885, 1650], [SW, 1615]], 'rgba(4,8,6,0.9)');
+    slashes(590, 360, 8, 16, 34, 12);
+  } else {
+    corners(48, 84, 4);
+  }
+
+  // Kepala
+  soft();
+  g.fillStyle = c; g.beginPath(); g.arc(100, 120, 10, 0, Math.PI * 2); g.fill();
+  text('LIVE GALLERY', 124, 120, 30, c, { align: 'left', weight: '700', max: 380 });
+  text(brand, 980, 120, 30, white, { font: display, weight: '700', align: 'right', max: 440 });
+  text(`${event} CIJAPATI`, 90, 230, 92, white, { ...bold, max: 900 });
+  if (theme === 'motorsport') {
+    flat();
+    text('SUDAH DIUPLOAD //', 90, 329, 58, dark, { ...bold, max: 610 });
+  } else {
+    text('SUDAH DIUPLOAD //', 90, 320, 64, c, { ...bold, max: 780 });
+  }
+
+  // Penanda tempat stiker link Instagram
+  flat();
+  const py = 1558, px = 330, pw = 420, ph = 76;
+  const bracket = theme === 'stealth';
+  storyBox(g, px, py, pw, ph, theme === 'redmini' || bracket ? 14 : 38);
+  g.fillStyle = 'rgba(5,12,18,0.82)'; g.fill();
+  if (!bracket) { g.strokeStyle = c; g.lineWidth = theme === 'redmini' ? 2 : 4; g.stroke(); }
+  text(bracket ? '[ TEMPEL LINK FOTO ]' : '🔗 TEMPEL LINK FOTO', 540, py + ph / 2 + 2, 30, theme === 'redmini' ? white : c, { weight: '700', max: 380 });
+
+  // Kaki: nama FG dan jadwal
+  soft();
+  g.fillStyle = c; g.fillRect(92, 1692, theme === 'redmini' ? 5 : 12, 118);
+  text(fg, 130, 1722, 60, white, { font: display, weight: '700', align: 'left', max: 850 });
+  text(info, 130, 1788, 30, '#d5dee8', { align: 'left', max: 860 });
+}
 function storyOverlay(g, theme, { session, name, img }) {
   const date = new Date(session.date + 'T00:00'), day = date.getDay();
   const event = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
@@ -2498,29 +2606,9 @@ function storyOverlay(g, theme, { session, name, img }) {
   };
   g.save();
 
-  if (theme === 'cyber') {
-    storyShade(g, 0, SH * 0.18, 'rgba(3,10,20,0.75)', 'rgba(3,10,20,0)');
-    storyShade(g, SH * 0.66, SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.9)');
-    g.letterSpacing = '3px';
-    g.font = `700 30px ${display}`;
-    const w = g.measureText(brand).width + 64;
-    storyBox(g, (SW - w) / 2, 55, w, 60, 30);
-    g.fillStyle = 'rgba(6,16,22,0.7)'; g.fill();
-    g.strokeStyle = 'rgba(34,211,238,0.65)'; g.lineWidth = 2; g.stroke();
-    text(brand, 540, 86, 30, white, head);
-    g.letterSpacing = '0px';
-    g.save(); g.shadowColor = cyan; g.shadowBlur = 18; g.fillStyle = cyan;
-    g.beginPath(); g.arc(82, 1388, 9, 0, Math.PI * 2); g.fill();
-    text('GALLERY UPLOADED', 106, 1388, 28, cyan, { align: 'left', weight: '700' });
-    g.restore();
+  if (RACE_THEMES[theme]) {
     soft();
-    const left = { align: 'left', max: 936 };
-    text(`${event} CIJAPATI`, 72, 1460, 82, white, { ...left, ...head });
-    const line = g.createLinearGradient(72, 0, 850, 0);
-    line.addColorStop(0, cyan); line.addColorStop(1, 'rgba(34,211,238,0)');
-    g.fillStyle = line; g.fillRect(72, 1521, 778, 4);
-    text(fg, 72, 1580, 54, white, { ...left, ...head });
-    text(`${tanggal} • ${waktu}`, 72, 1646, 34, grey, left);
+    storyRace(g, theme, { text, shade, soft, event, fg, brand, info: `${tanggal} • ${waktu} • HD READY`, display });
   } else if (theme === 'polaroid') {
     const a = storyArea(theme, img), w = Math.max(a.w + 80, 760), end = a.y + a.h;
     g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
@@ -2621,7 +2709,7 @@ async function openStory(file, session, name, input) {
   dlg.setAttribute('aria-label', 'Editor Story IG');
   dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
     <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas></div>
-    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">📰 Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">🎯 Telemetry</button><button type="button" data-theme-id="cyber" aria-pressed="false">⚡ Cyber</button><button type="button" data-theme-id="polaroid" aria-pressed="false">📸 Polaroid</button></div>
+    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">Telemetry</button><button type="button" data-theme-id="polaroid" aria-pressed="false">Polaroid</button>${Object.entries(RACE_THEMES).map(([k, t]) => `<button type="button" data-theme-id="${k}" aria-pressed="false">${t.label}</button>`).join('')}</div>
     <div class="st-tools"><input type="range" min="0.8" max="2.5" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
     <button type="button" class="st-save">Download Story (1080×1920)</button>`;
   document.body.append(dlg);
