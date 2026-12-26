@@ -367,7 +367,9 @@
   'use strict';
 
   /* ---------- Konfigurasi & fallback ---------- */
-  const CDN = 'https://cdn.fotocijapati.my.id';
+  const CDN = 'https://cdn.fotocijapati.my.id'; // gambar langsung dari R2
+  // Daftar sesi (JSON) lewat Worker agar sesi tersembunyi disaring
+  const DATA = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://fotocijapati.my.id';
   const API = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://cijapati-api.beruang.workers.dev';
   const HOME_TITLE = 'FOTO CIJAPATI | Galeri Foto Riding Cijapati';
   const MOBILE_ALBUM_LIMIT = 2;
@@ -500,7 +502,7 @@
   }
 
   async function fetchMonths() {
-    const result = await fetchJson(`${CDN}/cijapati-dir/index.json`);
+    const result = await fetchJson(`${DATA}/cijapati-dir/index.json`);
     if (result.ok && result.data && Array.isArray(result.data.months)) {
       return result.data.months.filter(isValidMonth).slice().sort().reverse();
     }
@@ -509,7 +511,7 @@
 
   async function getMonthItems(month) {
     if (itemCache.has(month)) return itemCache.get(month);
-    const result = await fetchJson(`${CDN}/cijapati-dir/${month}.json`);
+    const result = await fetchJson(`${DATA}/cijapati-dir/${month}.json`);
     let items = null;
     if (result.ok) {
       const raw = result.data && Array.isArray(result.data.items) ? result.data.items : [];
@@ -1419,7 +1421,9 @@ const API = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.h
 let changed = false;
 const realFetch = window.fetch;
 const fetch = (url, opt) => { if (opt?.method && opt.method !== 'GET' && !/\/api\/(login|register)$/.test(url)) changed = true; return realFetch(url, opt); };
-const CDN = 'https://cdn.fotocijapati.my.id'; // file publik langsung dari R2, tanpa Worker
+const CDN = 'https://cdn.fotocijapati.my.id'; // gambar langsung dari R2
+// Daftar sesi (JSON) lewat Worker agar sesi tersembunyi disaring
+const DATA = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://fotocijapati.my.id';
 const $ = s => document.querySelector(s);
 // Nama selalu satu baris: huruf diperkecil bila tidak muat
 const fitText = el => {
@@ -1535,7 +1539,7 @@ function open(title, html) {
 let MONTHS = [];
 async function loadIndex(fresh) {
   try {
-    const res = await fetch(CDN + '/cijapati-dir/index.json', { cache: fresh ? 'reload' : 'no-cache' });
+    const res = await fetch(DATA + '/cijapati-dir/index.json', { cache: fresh ? 'reload' : 'no-cache' });
     if (!res.ok) throw new Error();
     const { months } = await res.json(), keep = $('#fMonth').value;
     MONTHS = months;
@@ -1551,7 +1555,7 @@ function renderAlbums(fresh) {
   $('#albumGrid').innerHTML = MONTHS.map(m => `<a class="album" href="#album=${esc(m)}"><img src="/fc.webp" alt="" width="520" height="520" loading="lazy"><span><b>${esc(fmtMonth(m))}</b><small data-m="${esc(m)}">Buka album</small></span></a>`).join('');
   MONTHS.forEach(async m => {
     try {
-      const r = await fetch(`${CDN}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
+      const r = await fetch(`${DATA}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
       if (!r.ok) return;
       const list = (await r.json()).items, el = document.querySelector(`[data-m="${m}"]`);
       if (el) el.textContent = `${new Set(list.map(x => x.name)).size} fotografer, ${new Set(list.map(x => x.date)).size} tanggal`;
@@ -1562,7 +1566,7 @@ async function loadMonth(fresh) {
   monthFailed = false;
   $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; queue = [];
   try {
-    const m = $('#fMonth').value, r = await fetch(`${CDN}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
+    const m = $('#fMonth').value, r = await fetch(`${DATA}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
     if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
     items = r.ok ? (await r.json()).items : [];
     date = '';
