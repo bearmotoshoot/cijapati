@@ -87,14 +87,13 @@
   /* FG Favorit */
   .fav-wrap { position: relative; display: grid; flex: none; align-self: center; width: max-content; height: max-content; }
   .session-card > .fav-wrap { grid-row: 1 / span 2; grid-column: 1; place-self: center; }
-  /* Tab sudut: semua ukuran relatif terhadap lebar logo (.fav-wrap) */
-  .btn-fav-fg { position: absolute; top: 0; right: 0; z-index: 2; width: 36%; aspect-ratio: 1; margin: 0; padding: 0; display: grid; place-items: center; background: rgba(11,20,36,.86); border: 0 solid rgba(34,211,238,.4); border-left-width: 1px; border-bottom-width: 1px; border-radius: 0 .75rem 0 40%; color: #64748b; cursor: pointer; touch-action: manipulation; }
-  @media (max-width: 639px) { .btn-fav-fg { border-top-right-radius: .85rem; } }
-  .btn-fav-fg::after { content: ""; position: absolute; top: 50%; left: 50%; width: 160%; height: 160%; transform: translate(-50%,-50%); }
-  .btn-fav-fg svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  /* Bintang polos: ukuran dan jarak relatif terhadap lebar logo (.fav-wrap) */
+  .btn-fav-fg { position: absolute; top: 4%; right: 4%; z-index: 2; width: 30%; aspect-ratio: 1; margin: 0; padding: 0; display: grid; place-items: center; background: none; border: 0; color: rgba(148,163,184,.85); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .btn-fav-fg::after { content: ""; position: absolute; top: 50%; left: 50%; width: 190%; height: 190%; transform: translate(-50%,-50%); }
+  .btn-fav-fg svg { width: 85%; height: 85%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 .1em #000) drop-shadow(0 .08em .2em rgba(0,0,0,.85)); }
   .btn-fav-fg[aria-pressed="true"] { color: #facc15; }
-  .btn-fav-fg[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 4px rgba(250,204,21,.8)); }
-  .btn-fav-fg:focus-visible { outline: 2px solid #22d3ee; outline-offset: -2px; }
+  .btn-fav-fg[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 .1em rgba(0,0,0,.9)) drop-shadow(0 0 .3em rgba(250,204,21,.75)); }
+  .btn-fav-fg:focus-visible { outline: .12em solid #22d3ee; }
   .filter-bar .search-wrap { display: flex; gap: .5rem; min-width: 0; }
   .filter-bar .search-wrap .field { flex: 1 1 0; min-width: 0; }
   .fav-filter { flex: none; align-self: stretch; padding: 0 .7rem; border-radius: 10px; border: 1px solid rgba(148,163,184,.2); background: #0b1424; color: #e2e8f0; font: 600 .82rem/1 Barlow, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
