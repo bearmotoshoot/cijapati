@@ -93,6 +93,37 @@
   #view-home #heroStats .stat dd { font-size: 1.05rem; line-height: 1.15; }
   #view-home .hero-actions #latestCta { height: 2.9rem; }
   @media (min-width: 1024px) { #view-home .hero-actions #latestCta { height: 3.1rem; } }
+  /* Booking: garis saja, kecuali H-1 dan hari H */
+  #view-home .jd-act a.jd-open.is-later { background: transparent; border: 1px solid #22d3ee; color: #67e8f9; box-shadow: none; animation: none; }
+  #view-home .jd-act a.jd-open.is-later::after { display: none; }
+  /* Baris Favoritmu di Beranda */
+  .fav-home { display: flex; align-items: center; gap: .7rem; min-width: 0; margin: .5rem 0 0; }
+  .fav-home[hidden] { display: none; }
+  .fav-home h2 { flex: none; margin: 0; font: italic 700 .9rem/1 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e9f1f9; }
+  .fav-home-list { display: flex; gap: .5rem; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .fav-home-list a { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; overflow: hidden; border: 1px solid rgba(250,204,21,.6); background: #0c1626; }
+  .fav-home-list img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* PC: hover hanya pada bagian yang bisa diklik */
+  @media (min-width: 1024px) and (hover: hover) {
+    #view-album .session-card:hover { transform: none; border-color: #94a3b847; box-shadow: 0 10px 26px -22px #000000d9; }
+    #view-album .session-card .card-cover:hover { border-color: #22d3ee; box-shadow: 0 0 14px rgba(34,211,238,.45); }
+    #view-album .session-card .card-actions .btn.card-go:hover { background: rgba(6,182,212,.42); border-color: #22d3ee; box-shadow: 0 0 14px rgba(34,211,238,.45); }
+  }
+  /* HP: teks kecil lebih terang untuk dibaca di luar ruangan */
+  @media (max-width: 639px) {
+    #view-album .session-card .card-time, #view-album .session-card .card-meta .ico { color: #c3d0e0; }
+    #view-home .hero-stats dt, #view-home .jd p, #view-home .album-tile small { color: #c3d0e0; }
+    .site-copy, .site-footer { color: #a9b8ca; opacity: 1; }
+  }
+  /* Beranda HP: mode rapat bila isi melebihi tinggi layar */
+  .home-tight #view-home .hero-title img { max-height: 3.6rem; width: auto; max-width: 100%; margin-inline: auto; }
+  .home-tight #view-home .hero-kicker { margin: 0; }
+  .home-tight #view-home .hero-lead, .home-tight #view-home .hero-actions, .home-tight #view-home .hero-title { margin-top: .25rem; }
+  .home-tight #view-home .hero-plate { padding-top: .5rem; padding-bottom: .5rem; }
+  .home-tight #view-home section { margin-top: .4rem; }
+  .home-tight #view-home .site-copy { margin: .3rem 0 0; padding: 0; }
+  .home-tight .fav-home h2 { font-size: .8rem; }
+  .home-tight .fav-home-list a { width: 2.25rem; height: 2.25rem; }
   /* Rapikan bar filter: khusus HP */
   @media (max-width: 639px) {
     .filter-bar .date-tabs { padding-inline: 0; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
@@ -251,6 +282,11 @@
       </span>
     </div>
     </div>
+  </section>
+
+  <section id="favHome" class="fav-home" aria-labelledby="favHomeTitle" hidden>
+    <h2 id="favHomeTitle">Favoritmu</h2>
+    <div id="favHomeList" class="fav-home-list"></div>
   </section>
 
   <section id="jadwal" class="jd-wrap" aria-labelledby="jd-title">
@@ -730,6 +766,12 @@
       if (item.date > fg.latest) { fg.latest = item.date; fg.cover = item.cover; }
       people.set(key, fg);
     }
+    const favs = Array.from(people.values()).filter((fg) => favSet.has(favKey(fg.name))).sort((a, b) => a.name.localeCompare(b.name, 'id'));
+    $('#favHome').hidden = !favs.length;
+    $('#favHomeList').innerHTML = favs.map((fg) => {
+      const cover = coverUrl(fg.cover);
+      return `<a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}" aria-label="${esc(fg.name)}" title="${esc(fg.name)}"><img src="${esc(cover)}" alt="" width="40" height="40" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}></a>`;
+    }).join('');
     $('#homeDateBox').hidden = homeStatus !== 'loading' && !counts.size;
     const allHomeDates = Array.from(counts.keys()).sort().reverse();
     const recentMonths = new Set(Array.from(new Set(allHomeDates.map((d) => d.slice(0, 7)))).slice(0, 2));
@@ -1433,6 +1475,10 @@
       if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) pendingQuery = link.dataset.fg;
     });
     wireDates();
+    $('#favHomeList').addEventListener('click', (event) => {
+      const link = event.target.closest('[data-fg]');
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) pendingQuery = link.dataset.fg;
+    });
     $('#favFilter').addEventListener('click', () => { state.favOnly = !state.favOnly; renderCatalog(); });
     $('#sessionArea').addEventListener('click', (e) => {
       const button = e.target.closest('.btn-fav-fg');
@@ -2701,8 +2747,8 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     const faces = x.fg.slice(0, 5).map(logo).join('');
     const info = n ? `<b>${n} FG</b> akan hadir` : 'Belum ada FG yang konfirmasi';
     const time = x.start ? `${x.start}–${x.end} WIB · Foto/Video` : 'Booking Foto/Video';
-    const cta = n ? `<a class="jd-open" href="#booking=${x.date}">Booking →</a>` : '<span class="jd-empty-cta">Segera dibuka</span>';
     const st = statusInfo(x);
+    const cta = n ? `<a class="jd-open${st.badge ? '' : ' is-later'}" href="#booking=${x.date}">Booking →</a>` : '<span class="jd-empty-cta">Segera dibuka</span>';
     return `<article class="jd">
       <div class="jd-date"><small>${esc(fmt(x.date, { weekday: 'long' }))}</small><b>${+x.date.slice(8)}</b><small>${esc(fmt(x.date, { month: 'short' }))}</small><small class="jd-yr">${x.date.slice(0, 4)}</small>${st.badge ? `<span class="jd-badge jd-badge-tab ${st.cls}">${st.badge}</span>` : ''}</div>
       <div class="jd-main">
@@ -2958,8 +3004,15 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     zoom('');
     const hh = document.querySelector('.site-header')?.offsetHeight || 0;
     document.documentElement.style.setProperty('--hh', hh + 'px');
-    if (!matchMedia('(min-width:1024px)').matches || home.hidden || document.documentElement.classList.contains('jd-book')) return;
-    for (let z = .97; home.offsetHeight > innerHeight - hh + 1 && z >= .65; z -= .03) zoom(z);
+    const root = document.documentElement;
+    root.classList.remove('home-tight');
+    if (home.hidden || root.classList.contains('jd-book')) return;
+    const phone = matchMedia('(max-width:639px)').matches;
+    if (!phone && !matchMedia('(min-width:1024px)').matches) return;
+    const over = () => phone ? root.scrollHeight > innerHeight + 1 : home.offsetHeight > innerHeight - hh + 1;
+    if (phone && over()) root.classList.add('home-tight');
+    // HP: rapatkan jarak dulu, baru perkecil (dibatasi agar tetap terbaca)
+    for (let z = .97; over() && z >= (phone ? .76 : .65); z -= .03) zoom(z);
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(fitHome, 80); };
   addEventListener('resize', later);
