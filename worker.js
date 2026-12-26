@@ -748,6 +748,14 @@ async function api(req, env, ctx, path) {
         if (i < 0) throw new Fail('Pendaftaran tidak ditemukan', 404);
         if (path === 'admin/approve') d.users[i].pending = false; else d.users.splice(i, 1);
       });
+    } else if (path === 'admin/visibility') {
+      const month = String(b.month || '');
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Fail('Bulan tidak valid');
+      await mutate(env, ctx, req, monthFile(month), { items: [] }, d => {
+        const x = d.items.find(x => x.id === b.id);
+        if (!x) throw new Fail('Sesi tidak ditemukan', 404);
+        if (b.hidden) x.hidden = true; else delete x.hidden;
+      });
     } else if (path === 'admin/delete') {
       const x = await removeEntry(env, ctx, req, String(b.month), b.id);
       await delCover(env, x.cover);
