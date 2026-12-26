@@ -57,3 +57,9 @@ simple = { limit = 10, period = 60 }
 name = "RL_ADMIN"
 namespace_id = "1002"
 simple = { limit = 60, period = 60 }
+
+# Klik statistik dari pengunjung, terpisah dari jatah admin
+[[ratelimits]]
+name = "RL_STAT"
+namespace_id = "1003"
+simple = { limit = 60, period = 60 }

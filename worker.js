@@ -208,7 +208,7 @@ async function mutate(env, ctx, req, key, fallback, fn) {
         if (key === USERS) await d1SaveUsers(env, before.users, data.users).catch(e => console.error('D1 sync users:', e?.message));
         else if (m) await d1SaveMonth(env, m[1], before.items, data.items).catch(e => console.error('D1 sync month:', e?.message));
       }
-      if (key.startsWith(DIR) || key === USERS) ctx.waitUntil(purge(key));
+      if (key.startsWith(DIR) || key === USERS || key === SCHED) ctx.waitUntil(purge(key));
       return result;
     }
   }
@@ -227,7 +227,9 @@ async function cached(env, ctx, key, fallback, name = key, pick = d => d) {
   return data;
 }
 const FG_LIST = 'fg-list'; // cache daftar FG publik: hanya nama dan logo
-const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key), ...(key === USERS ? [inner(FG_LIST)] : [])]
+const SCHED_PUB = 'schedule-publik'; // cache jadwal publik
+const purge = key => Promise.all([CACHE_HOST + '/' + key, inner(key), ...(key === USERS ? [inner(FG_LIST)] : []),
+  ...(key === USERS || key === SCHED ? [inner(SCHED_PUB)] : [])]
   .map(u => caches.default.delete(u)));
 
 // Jadwal kehadiran FG: diatur admin, disimpan privat
@@ -672,7 +674,7 @@ async function api(req, env, ctx, path) {
 
   // Publik: catat klik sederhana untuk evaluasi album, galeri FG, booking, dan sponsor
   if (path === 'stat' && method === 'POST') {
-    await throttle(env.RL_ADMIN, req);
+    await throttle(env.RL_STAT, req);
     const b = await body().catch(() => ({}));
     const type = ['album', 'gallery', 'booking', 'sponsor'].includes(b.type) ? b.type : '';
     const key = String(b.key || '').trim().slice(0, 80);
@@ -704,12 +706,22 @@ async function api(req, env, ctx, path) {
 
   // Publik: jadwal tampil yang belum lewat jam selesai (maks 2 jadwal), hanya FG aktif, tanpa username
   if (path === 'schedule' && method === 'GET') {
+    const hit = await caches.default.match(inner(SCHED_PUB));
+    if (hit) {
+      const res = json(await hit.json());
+      res.headers.set('Cache-Control', 'public, max-age=60');
+      return res;
+    }
     const [list, d] = await Promise.all([schedules(env), read(env, USERS, { users: [] })]);
     const active = new Map(d.users.filter(u => !u.pending && !u.disabled).map(u => [u.username, u]));
-    const res = json({ items: list.filter(x => !x.hidden && isScheduleActive(x)).slice(0, 2).map(x => ({
+    const data = { items: list.filter(x => !x.hidden && isScheduleActive(x)).slice(0, 2).map(x => ({
       date: x.date, start: x.start, end: x.end,
       fg: x.users.filter(n => active.has(n)).map(n => { const u = active.get(n); return { name: u.name, wa: u.wa, ig: u.ig, logo: u.logo || '', foto: !u.noFoto, video: !u.noVideo }; })
-    })) });
+    })) };
+    ctx.waitUntil(caches.default.put(inner(SCHED_PUB), new Response(JSON.stringify(data), {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
+    })));
+    const res = json(data);
     res.headers.set('Cache-Control', 'public, max-age=60');
     return res;
   }
@@ -718,7 +730,8 @@ async function api(req, env, ctx, path) {
     await requireOwner(env, req);
     if (path === 'admin/backup' && method === 'GET') {
       const d = await read(env, USERS, { users: [] });
-      return json({ created: new Date().toISOString(), users: d.users, config: await read(env, CONF, {}), sessions: await allItems(env) });
+      // Unduhan tanpa hash/salt; backup lengkap tetap ada di bucket privat
+      return json({ created: new Date().toISOString(), users: d.users.map(({ hash, salt, ...u }) => u), config: await read(env, CONF, {}), sessions: await allItems(env) });
     }
     if (path === 'admin/backups' && method === 'GET') return json({ backups: (await listKeys(bucket(env), 'data/')).map(k => k.slice(5, -5)).sort().reverse() });
     if (path === 'admin/backup-now' && method === 'POST') return json(await backup(env));
