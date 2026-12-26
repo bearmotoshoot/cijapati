@@ -2410,97 +2410,104 @@ function storyText(g, text, x, y, size, color, { max = 880, font = '"Chakra Petc
   do { g.font = `${weight} ${size}px ${font}`; } while (g.measureText(text).width > max && (size -= 2) > 20);
   g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, x, y);
 }
-// Area foto tiap tema: Card = bingkai, Cinematic = di antara bilah hitam, Racing = layar penuh
-const storyArea = theme => theme === 'card' ? { x: 44, y: 44, w: 992, h: 1320 } : theme === 'cinematic' ? { x: 0, y: 442, w: SW, h: 960 } : { x: 0, y: 0, w: SW, h: SH };
-function storyShape(g, x, y, w, h, r, fill, stroke, dash = []) {
-  storyBox(g, x, y, w, h, r);
-  if (fill) { g.fillStyle = fill; g.fill(); }
-  if (stroke) { g.setLineDash(dash); g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); g.setLineDash([]); }
-}
+// Semua tema memakai kanvas penuh 9:16
+const storyArea = () => ({ x: 0, y: 0, w: SW, h: SH, r: 0 });
 function storyShade(g, y0, y1, a, b) {
   const gr = g.createLinearGradient(0, y0, 0, y1);
   gr.addColorStop(0, a); gr.addColorStop(1, b);
   g.fillStyle = gr; g.fillRect(0, y0, SW, y1 - y0);
 }
-function storyDot(g, x, y, color) {
-  g.save(); g.shadowColor = color; g.shadowBlur = 18; g.fillStyle = color;
-  g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill(); g.restore();
+// Latar: foto yang sama, blur dan gelap (dibuat sekali per foto)
+function storyBackdrop(img) {
+  const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const out = canvas(SW, SH), g = out.getContext('2d');
+  const cover = (c, src) => {
+    const { width: w, height: h } = c.canvas, k = Math.max(w / src.width, h / src.height) * 1.12;
+    c.drawImage(src, (w - src.width * k) / 2, (h - src.height * k) / 2, src.width * k, src.height * k);
+  };
+  if (typeof g.filter === 'string') {
+    g.filter = 'blur(24px) brightness(0.35)';
+    cover(g, img);
+    g.filter = 'none';
+  } else {
+    // Safari tanpa ctx.filter: blur lewat perkecil bertahap lalu perbesar
+    const mid = canvas(216, 384), tiny = canvas(36, 64);
+    cover(mid.getContext('2d'), img);
+    tiny.getContext('2d').drawImage(mid, 0, 0, 36, 64);
+    mid.getContext('2d').drawImage(tiny, 0, 0, 216, 384);
+    g.drawImage(mid, 0, 0, SW, SH);
+    g.fillStyle = 'rgba(0,0,0,0.65)'; g.fillRect(0, 0, SW, SH);
+  }
+  return out;
 }
-function storyLink(g, y, slug, x = 100, w = 880) {
-  const body = 'Barlow, system-ui, sans-serif';
-  storyShape(g, x, y, w, 170, 40, 'rgba(6,16,22,0.7)', 'rgba(103,232,249,0.7)', [14, 12]);
-  storyText(g, 'Tempel Stiker Link IG di Sini', 540, y + 56, 38, '#ffffff', { max: w - 60, font: body, weight: '600' });
-  storyText(g, `fotocijapati.my.id/#/fg/${slug}`, 540, y + 118, 36, '#67e8f9', { max: w - 60, font: body, weight: '700' });
-}
-function storyOverlay(g, theme, { session, name, slug }) {
+function storyOverlay(g, theme, { session, name, img }) {
   const date = new Date(session.date + 'T00:00'), day = date.getDay();
-  const event = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
+  const title = `${day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING'} CIJAPATI`;
   const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
   const jam = t => String(t || '').replace(':', '.');
   const waktu = `${jam(session.start)} – ${jam(session.end)} WIB`, fg = String(name).toUpperCase();
   const body = 'Barlow, system-ui, sans-serif';
-  const cyan = '#22d3ee', white = '#ffffff';
+  const cyan = '#22d3ee', white = '#ffffff', grey = '#d5dee8';
+  const text = (t, x, y, size, color, o = {}) => storyText(g, t, x, y, size, color, { max: 940, font: body, weight: '500', ...o });
+  const head = { font: '"Chakra Petch", sans-serif', weight: '700' };
+  const soft = () => { g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 14; g.shadowOffsetY = 2; };
+  g.save();
 
-  if (theme === 'cinematic') {
-    const a = storyArea(theme), end = a.y + a.h;
-    g.fillStyle = '#050a0e'; g.fillRect(0, 0, SW, a.y); g.fillRect(0, end, SW, SH - end);
-    g.fillStyle = 'rgba(34,211,238,0.5)'; g.fillRect(0, a.y - 3, SW, 3); g.fillRect(0, end, SW, 3);
-    storyText(g, 'F O T O   C I J A P A T I', 540, 145, 30, cyan, { font: body, weight: '700' });
-    storyText(g, `${event} CIJAPATI`, 540, 232, 84, white, { max: 960, weight: '700' });
-    storyText(g, 'SUDAH DIUPLOAD', 540, 318, 72, white, { max: 960, weight: '700' });
-    storyText(g, `${tanggal.toUpperCase()} • ${waktu}`, 540, 396, 34, '#cbd5e1', { max: 960, font: body, weight: '600' });
-    storyText(g, 'PHOTOGRAPHED BY', 540, 1464, 28, cyan, { font: body, weight: '700' });
-    storyText(g, fg, 540, 1536, 76, white, { max: 960, weight: '700' });
-    storyLink(g, 1615, slug);
-  } else if (theme === 'card') {
-    // Latar pekat berlubang: foto hanya terlihat di dalam bingkai
-    const a = storyArea(theme);
-    g.save(); storyBox(g, a.x, a.y, a.w, a.h, 36); g.rect(SW, 0, -SW, SH); g.clip();
-    g.fillStyle = '#061016'; g.fillRect(0, 0, SW, SH); g.restore();
-    g.save(); storyBox(g, a.x, a.y, a.w, a.h, 36); g.clip(); storyShade(g, 44, 470, 'rgba(6,16,22,0.9)', 'rgba(6,16,22,0)'); g.restore();
-    g.save(); g.shadowColor = cyan; g.shadowBlur = 24; storyShape(g, a.x, a.y, a.w, a.h, 36, null, 'rgba(34,211,238,0.8)'); g.restore();
-    storyShape(g, 385, 92, 310, 64, 32, cyan);
-    storyText(g, 'FOTO CIJAPATI', 540, 126, 32, '#061016', { font: body, weight: '700' });
-    storyText(g, `FOTO ${event} CIJAPATI`, 540, 232, 74, white);
-    storyText(g, 'SUDAH DIUPLOAD!', 540, 322, 74, cyan);
-    storyText(g, fg, 540, 1430, 68, white, { max: 960 });
-    storyText(g, `${tanggal}  •  ${waktu}`, 540, 1505, 38, '#cfeff5', { max: 960, font: body, weight: '600' });
-    storyShape(g, 260, 1558, 560, 82, 41, cyan);
-    storyText(g, 'CEK & TEBUS FOTO HD ↗', 540, 1601, 36, '#061016', { max: 510, font: body, weight: '700' });
-    storyLink(g, 1680, slug, 44, 992);
+  // Gradient hanya di 25% atas & 28% bawah; 12% terbawah (y > 1690) kosong untuk stiker link
+  storyShade(g, 0, SH * 0.25, 'rgba(3,10,20,0.8)', 'rgba(3,10,20,0)');
+  storyShade(g, SH * 0.72, SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.82)');
+  soft();
+  const jadwal = `${tanggal}  •  ${waktu}`;
+
+  if (theme === 'racing') {
+    const left = { align: 'left', max: 920 }, bold = { ...left, font: head.font, weight: 'italic 700' };
+    text(title, 72, 200, 76, white, bold);
+    g.shadowColor = 'rgba(34,211,238,0.75)'; g.shadowBlur = 24;
+    text('SUDAH DIUPLOAD', 72, 290, 76, cyan, bold);
+    soft();
+    g.fillStyle = cyan; g.fillRect(72, 1545, 12, 118);
+    text(fg, 112, 1575, 60, white, { ...bold, max: 890 });
+    text(jadwal, 112, 1640, 34, grey, { ...left, max: 890 });
+  } else if (theme === 'minimal') {
+    g.letterSpacing = '8px';
+    text(title, 540, 210, 58, white, { ...head, weight: '600' });
+    g.letterSpacing = '6px';
+    text('SUDAH DIUPLOAD', 540, 280, 30, grey);
+    g.letterSpacing = '2px';
+    text(fg, 540, 1575, 56, white, head);
+    g.letterSpacing = '0px';
+    text(jadwal, 540, 1642, 33, grey, { weight: '400' });
   } else {
-    storyShade(g, 0, SH * .32, 'rgba(3,10,20,0.96)', 'rgba(3,10,20,0)');
-    storyShade(g, SH * .62, SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.96)');
-    const pill = 'GALLERY UPLOADED • FOTO CIJAPATI';
-    g.font = `700 28px ${body}`;
-    storyShape(g, 72, 105, g.measureText(pill).width + 92, 62, 31, 'rgba(3,10,20,0.75)', cyan);
-    storyDot(g, 110, 136, cyan);
-    const left = { align: 'left', max: 930 };
-    storyText(g, pill, 138, 138, 28, white, { font: body, weight: '700', align: 'left' });
-    g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 18;
-    storyText(g, event, 68, 272, 184, white, left);
-    g.shadowColor = 'rgba(34,211,238,0.7)'; g.shadowBlur = 28;
-    storyText(g, 'CIJAPATI', 68, 438, 184, cyan, left);
-    g.restore();
-    storyText(g, `SUDAH DIUPLOAD • ${tanggal.toUpperCase()}`, 74, 560, 38, white, { ...left, font: body, weight: '700' });
-    g.fillStyle = cyan; g.fillRect(72, 1472, 14, 148);
-    storyText(g, fg, 114, 1508, 72, white, { align: 'left', max: 890 });
-    storyText(g, `${waktu} • TEBUS FILE HD VIA DM/WA`, 116, 1590, 36, '#cfeff5', { align: 'left', max: 888, font: body, weight: '600' });
-    storyLink(g, 1665, slug);
+    text('FOTO CIJAPATI', 540, 165, 30, cyan, { weight: '700' });
+    text(`FOTO ${title}`, 540, 238, 70, white, head);
+    text('SUDAH DIUPLOAD', 540, 318, 46, cyan, head);
+    g.shadowColor = 'transparent';
+    storyBox(g, 120, 1510, 840, 168, 84);
+    g.fillStyle = 'rgba(6,16,22,0.55)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 2; g.stroke();
+    soft();
+    text(fg, 540, 1565, 54, white, { ...head, max: 740 });
+    text(jadwal, 540, 1630, 32, grey, { max: 760 });
   }
+  g.restore();
 }
+// Zoom 1 = foto utuh (contain) di dalam area tema
 function storyPhoto(g, st, area) {
-  const k = Math.max(area.w / st.img.width, area.h / st.img.height) * st.zoom, w = st.img.width * k, h = st.img.height * k;
-  // Batasi geser agar foto selalu menutupi area tema
-  const mx = Math.max(0, (w - area.w) / 2), my = Math.max(0, (h - area.h) / 2);
+  const k = Math.min(area.w / st.img.width, area.h / st.img.height) * st.zoom, w = st.img.width * k, h = st.img.height * k;
+  // Lebih besar dari area: tidak boleh bercelah. Lebih kecil: tidak boleh keluar area
+  const mx = Math.abs(w - area.w) / 2, my = Math.abs(h - area.h) / 2;
   st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y));
   g.imageSmoothingQuality = 'high';
   g.drawImage(st.img, area.x + (area.w - w) / 2 + st.x, area.y + (area.h - h) / 2 + st.y, w, h);
 }
 // Satu renderer untuk pratinjau dan unduhan
 function drawStoryCanvas(g, st, theme, overlay) {
-  g.fillStyle = '#061016'; g.fillRect(0, 0, SW, SH);
-  storyPhoto(g, st, storyArea(theme));
+  const a = storyArea(theme, st.img);
+  g.drawImage(st.backdrop, 0, 0);
+  g.save();
+  storyBox(g, a.x, a.y, a.w, a.h, a.r); g.clip();
+  storyPhoto(g, st, a);
+  g.restore();
   g.drawImage(overlay, 0, 0);
 }
 async function openStory(file, session, name, input) {
@@ -2517,7 +2524,7 @@ async function openStory(file, session, name, input) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     img = c;
   }
-  await Promise.all(['italic 700 80px "Chakra Petch"', '600 40px Barlow', '700 40px Barlow', '700 80px "Chakra Petch"']
+  await Promise.all(['italic 700 80px "Chakra Petch"', '600 40px Barlow', '700 40px Barlow', '500 40px Barlow', '400 40px Barlow', '700 80px "Chakra Petch"']
     .map(f => document.fonts.load(f))).catch(() => {});
 
   $('#storyDlg')?.remove();
@@ -2526,22 +2533,22 @@ async function openStory(file, session, name, input) {
   dlg.setAttribute('aria-label', 'Editor Story IG');
   dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
     <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas></div>
-    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="racing" aria-pressed="true">⚡ Racing</button><button type="button" data-theme-id="cinematic" aria-pressed="false">🎬 Cinematic</button><button type="button" data-theme-id="card" aria-pressed="false">🎴 Card Modern</button></div>
-    <div class="st-tools"><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
+    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="cyber" aria-pressed="true">⚡ Cyber Cyan</button><button type="button" data-theme-id="racing" aria-pressed="false">🏁 Racing Bold</button><button type="button" data-theme-id="minimal" aria-pressed="false">✨ Minimalis</button></div>
+    <div class="st-tools"><input type="range" min="0.8" max="2.5" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
     <button type="button" class="st-save">Download Story (1080×1920)</button>`;
   document.body.append(dlg);
 
   const slug = toSlug(name), q = s => dlg.querySelector(s);
   const photo = q('.st-photo'), slider = q('input'), g = photo.getContext('2d');
-  const st = { img, zoom: 1, x: 0, y: 0 };
+  const st = { img, backdrop: storyBackdrop(img), zoom: 1, x: 0, y: 0 };
   // Lapisan teks tiap tema digambar sekali saja agar geser tetap lancar
   const layers = {};
   const layer = id => layers[id] ||= (() => {
     const c = document.createElement('canvas'); c.width = SW; c.height = SH;
-    storyOverlay(c.getContext('2d'), id, { session, name, slug });
+    storyOverlay(c.getContext('2d'), id, { session, name, img });
     return c;
   })();
-  let theme = 'racing', frame = 0;
+  let theme = 'cyber', frame = 0;
   const render = () => drawStoryCanvas(g, st, theme, layer(theme));
   const draw = () => { frame ||= requestAnimationFrame(() => { frame = 0; render(); }); };
   render();
@@ -2556,11 +2563,11 @@ async function openStory(file, session, name, input) {
   // Titik layar -> koordinat kanvas, diukur dari tengah
   const point = e => {
     const r = photo.getBoundingClientRect(), k = SW / r.width;
-    const a = storyArea(theme);
+    const a = storyArea(theme, st.img);
     return { x: (e.clientX - r.left) * k - a.x - a.w / 2, y: (e.clientY - r.top) * k - a.y - a.h / 2 };
   };
   const zoomTo = (z, from = { x: 0, y: 0 }, to = from) => {
-    z = Math.min(3, Math.max(1, z));
+    z = Math.min(2.5, Math.max(0.8, z));
     const k = z / st.zoom;
     st.x = to.x - (from.x - st.x) * k; st.y = to.y - (from.y - st.y) * k;
     st.zoom = z; slider.value = z; draw();
