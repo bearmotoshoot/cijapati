@@ -54,8 +54,15 @@
   .card-go .checked-mark { display: none; width: 14px; height: 14px; margin-left: .15rem; opacity: .7; color: #d1fae5; flex: none; }
   .session-card.is-checked .card-go .checked-mark { display: inline-flex; }
   .session-card.is-checked .card-go .arrow-mark { display: none; }
-  .fg-share-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
-  .fg-share-bar .btn { font-size: .75rem; padding: .42rem .7rem; }
+  .fg-share-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+  .fg-share-bar .btn { font-size: .75rem; padding: .48rem .75rem; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .fg-share-bar { grid-template-columns: 1fr; }
+    .fg-share-bar .btn { width: 100%; }
+    .fg-session-form #dBtn,
+    .fg-session-form .dd-btn { text-align: center !important; justify-content: center !important; display: flex; align-items: center; width: 100%; }
+    .fg-session-form .dd-btn span { width: 100%; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -805,6 +812,12 @@
   }
   function linkSource(url) {
     const u = String(url || '').toLowerCase();
+    if (u.includes('rideframe.xyz') || u.includes('galeribear.web.id')) {
+      return {
+        label: 'Galeri AI',
+        icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>'
+      };
+    }
     if (u.includes('drive.google.com') || u.includes('docs.google.com') || u.includes('google.com/drive')) {
       return {
         label: 'Google Drive',
@@ -1988,8 +2001,8 @@ function dashboard(tab = 'sesi') {
     <div data-panel="sesi" class="space-y-3">
       <section class="fg-add"><h3>Tambah sesi</h3><div id="addSessionForm"></div>
         <div class="fg-share-bar">
-          <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
-          <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG/TikTok</button>
+          <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Saya</button>
+          <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG Sesi terbaru</button>
         </div>
       </section>
       <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
