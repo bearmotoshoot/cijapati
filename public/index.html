@@ -37,10 +37,12 @@
 /* Cadangan ruang selama data dimuat, agar tata letak tidak bergeser */
 #view-home #jdCards:has(.jd-skel){min-height:107px}
 #albumsBody{min-height:84px}
+/* Satu atau dua album: tinggi dikunci agar kartu tidak mendorong isi di bawahnya saat pertama digambar */
+#view-home #albumsBody:has(.album-grid:is([data-count="1"],[data-count="2"])){height:84px}
 #spCards:empty{min-height:71px}
 @media (max-width:380px){#view-home #jdCards:has(.jd-skel){min-height:118px}}
 @media (min-width:425px){#spCards:empty{min-height:41px}}
-@media (min-width:720px){#view-home #jdCards:has(.jd-skel){min-height:105px}#albumsBody{min-height:106px}#spCards:empty{min-height:44px}}
+@media (min-width:720px){#view-home #jdCards:has(.jd-skel){min-height:105px}#albumsBody{min-height:106px}#view-home #albumsBody:has(.album-grid:is([data-count="1"],[data-count="2"])){height:106px}#spCards:empty{min-height:44px}}
 @media (min-width:1024px){#view-home #jdCards:has(.jd-skel){min-height:85px}}
 </style>
 </head>
