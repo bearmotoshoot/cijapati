@@ -164,6 +164,21 @@
   .fav-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; padding: .65rem 1rem; border-radius: 10px; background: #0b1424; border: 1px solid #22d3ee; color: #e2e8f0; font: 600 .85rem/1.3 Barlow, system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   .fav-toast[hidden] { display: none; }
 </style>
+<style>
+  /* Story IG */
+  #fgStory { background: #0b4f5c; border: 1px solid #22d3ee; border-radius: .65rem; color: #cffafe; }
+  @media (min-width: 641px) { #fgStory { grid-column: 2; } }
+  #storyDlg { --w: min(300px, calc(100vw - 2.5rem), calc((100vh - 13rem) * .5625)); --w: min(300px, calc(100vw - 2.5rem), calc((100dvh - 13rem) * .5625)); box-sizing: border-box; width: fit-content; max-width: 100vw; max-height: 100dvh; margin: auto; padding: .7rem; overflow: auto; background: #071318; color: #e2f8fc; border: 1px solid rgba(34,211,238,.45); border-radius: 1rem; }
+  #storyDlg::backdrop { background: rgba(2,10,14,.88); }
+  #storyDlg .st-head, #storyDlg .st-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: var(--w); min-width: 230px; margin: 0 auto .5rem; }
+  #storyDlg button { min-height: 2.5rem; padding: 0 .7rem; border-radius: .65rem; border: 1px solid rgba(34,211,238,.5); background: #0b2a33; color: #cffafe; font-weight: 700; font-size: .78rem; cursor: pointer; }
+  #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; }
+  #storyDlg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #storyDlg .st-photo { touch-action: none; cursor: grab; }
+  #storyDlg .st-over { pointer-events: none; }
+  #storyDlg input[type=range] { flex: 1; min-width: 0; accent-color: #22d3ee; }
+  #storyDlg .st-save { display: block; width: var(--w); min-width: 230px; margin: 0 auto; background: #22d3ee; color: #071318; }
+</style>
 </head>
 <body>
 
@@ -2247,6 +2262,8 @@ function dashboard(tab = 'sesi') {
         <div class="fg-share-bar">
           <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
           <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG Sesi terbaru</button>
+          <button type="button" id="fgStory" class="btn">🖼️ Buat Story IG (9:16)</button>
+          <input type="file" id="fgStoryFile" accept="image/*" hidden>
         </div>
       </section>
       <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
@@ -2348,6 +2365,16 @@ function wireShare() {
     if (!latest) return toast('Tambahkan minimal 1 sesi dulu untuk menyalin caption.');
     copyShare(buildCaption(latest, link), 'Caption IG siap paste berhasil disalin!');
   };
+  $('#fgStory').onclick = () => {
+    if (latest === undefined) return toast('Sesi sedang dimuat, coba lagi sebentar.');
+    if (latest === false) { latest = undefined; load(); return toast('Gagal memuat sesi, coba lagi.'); }
+    if (!latest) return toast('Tambahkan minimal 1 sesi dulu untuk membuat Story IG.');
+    $('#fgStoryFile').click();
+  };
+  $('#fgStoryFile').onchange = e => {
+    const input = e.target, file = input.files[0];
+    if (file) openStory(file, latest, me.name, input);
+  };
 }
 function buildCaption(x, link) {
   const date = new Date(x.date + 'T00:00');
@@ -2369,6 +2396,155 @@ function buildCaption(x, link) {
     '🔥 Mau file FULL HD tajam & bersih tanpa watermark buat dipajang? Langsung tebus fotonya via DM / WA! 🏍️💨', '',
     tags,
   ].join('\n');
+}
+/* ---------- Story IG 9:16 (1080×1920) ---------- */
+const SW = 1080, SH = 1920;
+function storyBox(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function storyText(g, text, y, size, color, max = 960, family = '"Chakra Petch", sans-serif', weight = 'italic 700') {
+  do { g.font = `${weight} ${size}px ${family}`; } while (g.measureText(text).width > max && (size -= 2) > 20);
+  g.fillStyle = color; g.fillText(text, SW / 2, y);
+}
+function storyPhoto(g, st) {
+  const k = st.base * st.zoom, w = st.img.width * k, h = st.img.height * k;
+  // Batasi geser agar foto selalu menutupi seluruh kanvas
+  const mx = Math.max(0, (w - SW) / 2), my = Math.max(0, (h - SH) / 2);
+  st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y));
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(st.img, (SW - w) / 2 + st.x, (SH - h) / 2 + st.y, w, h);
+}
+function storyOverlay(g, session, name, slug) {
+  const shade = (y0, y1, a, b) => {
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, a); gr.addColorStop(1, b);
+    g.fillStyle = gr; g.fillRect(0, y0, SW, y1 - y0);
+  };
+  shade(0, SH * .35, 'rgba(7,19,24,0.92)', 'rgba(7,19,24,0)');
+  shade(SH * .6, SH, 'rgba(7,19,24,0)', 'rgba(7,19,24,0.95)');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const body = 'Barlow, system-ui, sans-serif';
+
+  g.font = `700 30px ${body}`;
+  const badge = 'FOTO CIJAPATI • OFFICIAL GALLERY', bw = g.measureText(badge).width + 64;
+  storyBox(g, (SW - bw) / 2, 110, bw, 66, 33); g.fillStyle = '#22d3ee'; g.fill();
+  g.fillStyle = '#071318'; g.fillText(badge, SW / 2, 145);
+
+  const date = new Date(session.date + 'T00:00'), day = date.getDay();
+  const event = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18;
+  storyText(g, `FOTO ${event} CIJAPATI`, 260, 86, '#ffffff');
+  storyText(g, 'SUDAH DIUPLOAD!', 365, 96, '#22d3ee');
+  g.shadowBlur = 0;
+
+  storyBox(g, 60, 1420, 960, 430, 40);
+  g.fillStyle = 'rgba(7,19,24,0.72)'; g.fill();
+  g.strokeStyle = 'rgba(34,211,238,0.55)'; g.lineWidth = 3; g.stroke();
+  storyText(g, String(name).toUpperCase(), 1495, 68, '#ffffff', 880);
+  const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const jam = t => String(t || '').replace(':', '.');
+  storyText(g, `📅 ${tanggal}  •  ⏰ ${jam(session.start)} – ${jam(session.end)} WIB`, 1578, 40, '#cfeff5', 880, body, '600');
+
+  storyBox(g, 100, 1638, 880, 178, 26);
+  g.setLineDash([14, 12]); g.strokeStyle = 'rgba(103,232,249,0.7)'; g.stroke(); g.setLineDash([]);
+  storyText(g, 'Tempel Stiker Link IG di Sini', 1695, 38, '#ffffff', 820, body, '600');
+  storyText(g, `fotocijapati.my.id/#/fg/${slug}`, 1762, 36, '#67e8f9', 820, body, '700');
+}
+async function openStory(file, session, name, input) {
+  const url = URL.createObjectURL(file);
+  let img = new Image();
+  try { img.src = url; await img.decode(); }
+  catch { input.value = ''; return toast('Foto tidak bisa dibaca. Pakai JPG atau PNG.'); }
+  finally { URL.revokeObjectURL(url); }
+  // Foto raksasa diperkecil dulu agar geser tetap lancar di HP
+  const shrinkBy = 4096 / Math.max(img.width, img.height);
+  if (shrinkBy < 1) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * shrinkBy); c.height = Math.round(img.height * shrinkBy);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    img = c;
+  }
+  await Promise.all(['italic 700 80px "Chakra Petch"', '600 40px Barlow', '700 40px Barlow']
+    .map(f => document.fonts.load(f))).catch(() => {});
+
+  $('#storyDlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.id = 'storyDlg';
+  dlg.setAttribute('aria-label', 'Editor Story IG');
+  dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
+    <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas><canvas width="${SW}" height="${SH}" class="st-over"></canvas></div>
+    <div class="st-tools"><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
+    <button type="button" class="st-save">Download Story (1080×1920)</button>`;
+  document.body.append(dlg);
+
+  const slug = toSlug(name), q = s => dlg.querySelector(s);
+  const photo = q('.st-photo'), slider = q('input'), g = photo.getContext('2d');
+  const st = { img, base: Math.max(SW / img.width, SH / img.height), zoom: 1, x: 0, y: 0 };
+  let frame = 0;
+  const draw = () => { frame ||= requestAnimationFrame(() => { frame = 0; storyPhoto(g, st); }); };
+  storyPhoto(g, st);
+  storyOverlay(q('.st-over').getContext('2d'), session, name, slug);
+
+  // Titik layar -> koordinat kanvas, diukur dari tengah
+  const point = e => {
+    const r = photo.getBoundingClientRect(), k = SW / r.width;
+    return { x: (e.clientX - r.left) * k - SW / 2, y: (e.clientY - r.top) * k - SH / 2 };
+  };
+  const zoomTo = (z, from = { x: 0, y: 0 }, to = from) => {
+    z = Math.min(3, Math.max(1, z));
+    const k = z / st.zoom;
+    st.x = to.x - (from.x - st.x) * k; st.y = to.y - (from.y - st.y) * k;
+    st.zoom = z; slider.value = z; draw();
+  };
+  // Pointer Events: satu kode untuk sentuhan (geser + cubit) dan mouse
+  const fingers = new Map();
+  photo.onpointerdown = e => {
+    if (e.button > 0 || fingers.size >= 2) return;
+    photo.setPointerCapture(e.pointerId); fingers.set(e.pointerId, point(e));
+  };
+  photo.onpointermove = e => {
+    const old = fingers.get(e.pointerId);
+    if (!old) return;
+    const now = point(e), other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
+    fingers.set(e.pointerId, now);
+    if (!other) { st.x += now.x - old.x; st.y += now.y - old.y; return draw(); }
+    const mid = p => ({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 });
+    const dist = p => Math.hypot(p.x - other.x, p.y - other.y) || 1;
+    zoomTo(st.zoom * dist(now) / dist(old), mid(old), mid(now));
+  };
+  photo.onpointerup = photo.onpointercancel = photo.onlostpointercapture = e => fingers.delete(e.pointerId);
+  photo.onwheel = e => { e.preventDefault(); zoomTo(st.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06), point(e)); };
+  slider.oninput = () => zoomTo(+slider.value);
+  q('.st-reset').onclick = () => { Object.assign(st, { zoom: 1, x: 0, y: 0 }); slider.value = 1; draw(); };
+  q('.st-x').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { cancelAnimationFrame(frame); input.value = ''; dlg.remove(); });
+
+  q('.st-save').onclick = async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      const out = document.createElement('canvas'); out.width = SW; out.height = SH;
+      const c = out.getContext('2d');
+      storyPhoto(c, st); storyOverlay(c, session, name, slug);
+      const jpeg = quality => new Promise((ok, fail) => out.toBlob(b => b ? ok(b) : fail(new Error()), 'image/jpeg', quality));
+      let quality = 0.88, blob = await jpeg(quality);
+      // Foto sangat detail: turunkan sedikit (paling rendah 0.80) agar mendekati 600 KB
+      while (blob.size > 600 * 1024 && quality > 0.805) blob = await jpeg(quality -= 0.02);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `story-fotocijapati-${slug}.jpg`;
+      dlg.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      dlg.close();
+      toast('Story IG 1080x1920 berhasil didownload!');
+    } catch {
+      button.disabled = false;
+      button.textContent = 'Gagal, ketuk untuk coba lagi';
+    }
+  };
+  dlg.showModal();
 }
 function legacyCopy(text) {
   const box = document.createElement('textarea');
