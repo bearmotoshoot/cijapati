@@ -19,7 +19,7 @@ const SESSION = 6 * 36e5; // semua sesi, termasuk owner/admin, maksimal 6 jam se
 const OWNER_USERNAME = 'bearmotoshoot'; // satu-satunya akun yang boleh mengakses panel admin
 const MINPW = 6; // hanya berlaku untuk password baru; akun lama tetap bisa login
 const CACHE_HOST = 'https://fotocijapati.my.id'; // satu kunci cache untuk domain dengan dan tanpa www
-const KEEP = 12, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
+const KEEP = 30, COPY_MAX = 300; // jumlah backup disimpan; maksimal foto disalin sekali jalan
 const PUB = 'public, max-age=300, s-maxage=300'; // 5 menit: hapus cache hanya berlaku di data center setempat
 // Satu-satunya file R2 yang boleh dibaca publik (selain ini, mis. _private/, ditolak)
 const PUBLIC_KEY = /^cijapati-dir\/(?:index\.json|\d{4}-(?:0[1-9]|1[0-2])\.json|(?:covers|qris)\/[\w-]+(?:\.[\w-]+)*\.(?:webp|jpe?g|png|WEBP|JPE?G|PNG))$/;
@@ -111,86 +111,11 @@ async function requireOwner(env, req) {
   return { session, account };
 }
 
-// ===== D1 Database Helpers (aktif otomatis bila binding env.DB dipasang) =====
-const rowToUser = r => ({
-  username: r.username, name: r.name, wa: r.wa || '', ig: r.ig || '', logo: r.logo || '',
-  salt: r.salt, hash: r.hash, role: r.role || 'fg',
-  pending: !!r.pending, disabled: !!r.disabled
-});
-async function d1ReadUsers(env) {
-  const { results } = await env.DB.prepare('SELECT username,name,wa,ig,logo,salt,hash,role,pending,disabled FROM users').all();
-  return results && results.length ? { users: results.map(rowToUser) } : null;
-}
-async function d1WriteConfig(env, data) {
-  if (!env.DB) return;
-  await env.DB.prepare(
-    "INSERT OR REPLACE INTO config (key, value, updated_at) VALUES ('app', ?, datetime('now'))"
-  ).bind(JSON.stringify(data)).run();
-}
-// Semua baris dikirim sebagai satu JSON, jadi jumlah query tetap kecil berapa pun datanya
-const USER_COLS = ['username','name','wa','ig','logo','salt','hash','role','pending','disabled'];
-const SESSION_COLS = ['id','owner','name','date','month','start','end','spot','link','cover'];
-const insertRows = (env, table, cols, rows) => env.DB.prepare(
-  `INSERT OR REPLACE INTO ${table} (${cols.map(c => `"${c}"`).join(',')}) ` +
-  `SELECT ${cols.map(c => `json_extract(value,'$.${c}')`).join(',')} FROM json_each(?)`
-).bind(JSON.stringify(rows));
-const userRow = u => ({
-  username: u.username, name: u.name || u.username, wa: u.wa || '', ig: u.ig || '', logo: u.logo || '',
-  salt: u.salt || '', hash: u.hash || '', role: u.role || 'fg', pending: u.pending ? 1 : 0, disabled: u.disabled ? 1 : 0
-});
-const sessionRow = (s, month) => ({
-  id: s.id, owner: s.owner || '', name: s.name || '', date: s.date || '', month,
-  start: s.start || '', end: s.end || '', spot: s.spot || 'Cijapati', link: s.link || '', cover: s.cover || ''
-});
-// Hanya baris yang berubah atau hilang
-function diff(before, after, key) {
-  const old = new Map(before.map(x => [x[key], JSON.stringify(x)]));
-  const keep = new Set(after.map(x => x[key]));
-  return {
-    changed: after.filter(x => old.get(x[key]) !== JSON.stringify(x)),
-    removed: before.filter(x => !keep.has(x[key])).map(x => x[key])
-  };
-}
-async function d1SaveUsers(env, before, after) {
-  const { changed, removed } = diff(before.map(userRow), after.map(userRow), 'username');
-  const stmts = [];
-  if (removed.length) stmts.push(env.DB.prepare('DELETE FROM users WHERE username IN (SELECT value FROM json_each(?))').bind(JSON.stringify(removed)));
-  if (changed.length) stmts.push(insertRows(env, 'users', USER_COLS, changed));
-  if (stmts.length) await env.DB.batch(stmts);
-}
-async function d1SaveMonth(env, month, before, after) {
-  const { changed, removed } = diff(before.map(s => sessionRow(s, month)), after.map(s => sessionRow(s, month)), 'id');
-  const stmts = [];
-  // "month = ?" menjaga sesi yang baru dipindah ke bulan lain agar tidak ikut terhapus
-  if (removed.length) stmts.push(env.DB.prepare('DELETE FROM sessions WHERE month = ? AND id IN (SELECT value FROM json_each(?))').bind(month, JSON.stringify(removed)));
-  if (changed.length) stmts.push(insertRows(env, 'sessions', SESSION_COLS, changed));
-  if (stmts.length) await env.DB.batch(stmts);
-}
-// Salin ulang seluruh isi R2 ke D1 (tombol di panel admin). Error sengaja diteruskan agar terlihat.
-async function d1Resync(env) {
-  if (!env.DB) throw new Fail('Binding DB belum terhubung', 500);
-  const users = (await read(env, USERS, { users: [] })).users;
-  const sessions = await allItems(env);
-  const confFile = await env.R2_BUCKET.get(CONF);
-  try {
-    const stmts = [env.DB.prepare('DELETE FROM users'), env.DB.prepare('DELETE FROM sessions')];
-    if (users.length) stmts.push(insertRows(env, 'users', USER_COLS, users.map(userRow)));
-    if (sessions.length) stmts.push(insertRows(env, 'sessions', SESSION_COLS, sessions.map(s => sessionRow(s, s.month))));
-    await env.DB.batch(stmts); // satu transaksi: bila gagal, data D1 lama tetap utuh
-    if (confFile) await d1WriteConfig(env, await confFile.json());
-  } catch (e) {
-    throw new Fail('D1 Error: ' + (e?.message || String(e)), 500);
-  }
-  const count = async t => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n;
-  return { users: await count('users'), r2Users: users.length, sessions: await count('sessions'), r2Sessions: sessions.length };
-}
-
 async function read(env, key, fallback) {
   const o = await env.R2_BUCKET.get(key);
   return o ? o.json() : fallback;
 }
 // Baca-ubah-tulis dengan cek etag agar unggahan bersamaan tidak saling menimpa
-// Bila env.DB terpasang, perubahan users/sessions ikut disinkronkan ke D1.
 async function mutate(env, ctx, req, key, fallback, fn) {
   for (let i = 0; i < 5; i++) {
     const o = await env.R2_BUCKET.get(key);
@@ -203,11 +128,6 @@ async function mutate(env, ctx, req, key, fallback, fn) {
       httpMetadata: { contentType: 'application/json' }
     });
     if (ok) {
-      if (env.DB) {
-        const m = key.match(/^cijapati-dir\/(\d{4}-\d{2})\.json$/);
-        if (key === USERS) await d1SaveUsers(env, before.users, data.users).catch(e => console.error('D1 sync users:', e?.message));
-        else if (m) await d1SaveMonth(env, m[1], before.items, data.items).catch(e => console.error('D1 sync month:', e?.message));
-      }
       if (key.startsWith(DIR) || key === USERS || key === SCHED) ctx.waitUntil(purge(key));
       return result;
     }
@@ -334,7 +254,6 @@ async function saveConfig(env, ctx, req, b) {
     d.lapor = b.lapor === undefined ? d.lapor || '' : String(b.lapor).trim() ? cleanWa(b.lapor) : '';
     return { spots: d.spots, qris: d.qris, supports: d.supports, lapor: d.lapor };
   });
-  if (env.DB) await d1WriteConfig(env, conf).catch(e => console.error('D1 write config:', e?.message));
   await purge(CONF);
   // Hapus gambar QRIS lama hanya bila filenya memang diganti (bukan sekadar ganti domain)
   if (oldQris) {
@@ -788,7 +707,6 @@ async function api(req, env, ctx, path) {
       for (const x of all) perOwner[x.owner] = (perOwner[x.owner] || 0) + 1;
       return json({ totalSessions: all.length, perOwner, spots: conf.spots || [], qris: qrisUrl(conf.qris, env.CDN_URL || req.url), supports: conf.supports || [], lapor: conf.lapor || '', users: d.users.map(profile), ...list });
     }
-    if (path === 'admin/sync-d1' && method === 'POST') return json(await d1Resync(env));
     if (path === 'admin/qris' && method === 'POST') return uploadQris(env, req);
     if (path === 'admin/shrink' && method === 'POST') return shrinkImage(env, ctx, req);
     const b = await body();
