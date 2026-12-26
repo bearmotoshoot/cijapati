@@ -87,6 +87,9 @@
   /* FG Favorit */
   .fav-wrap { position: relative; display: grid; flex: none; align-self: center; width: max-content; height: max-content; }
   .session-card > .fav-wrap { grid-row: 1 / span 2; grid-column: 1; place-self: center; }
+  #jdList li > b { text-transform: uppercase; }
+  @media (max-width: 639px) { .filter-bar #fQuery::placeholder { font-size: .72rem; } }
+  @media (max-width: 359px) { .filter-bar .search-wrap { gap: .3rem; } .fav-filter { padding: 0 .35rem; font-size: .7rem; } .filters .search-wrap #fQuery { padding-right: .2rem; } .filter-bar #fQuery::placeholder { font-size: .58rem; } }
   /* Bintang polos: ukuran dan jarak relatif terhadap lebar logo (.fav-wrap) */
   .btn-fav-fg { position: absolute; top: 4%; right: 4%; z-index: 2; width: 30%; aspect-ratio: 1; margin: 0; padding: 0; display: grid; place-items: center; background: none; border: 0; color: rgba(148,163,184,.85); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .btn-fav-fg::after { content: ""; position: absolute; top: 50%; left: 50%; width: 190%; height: 190%; transform: translate(-50%,-50%); }
@@ -334,7 +337,7 @@
 
       <div class="field-wrap search-wrap">
         <svg class="ico lead" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="fQuery" class="field" type="search" placeholder="Cari FG" aria-label="Cari nama fotografer" autocomplete="off" spellcheck="false">
+        <input id="fQuery" class="field" type="search" placeholder="Cari Fotografer" aria-label="Cari nama fotografer" autocomplete="off" spellcheck="false">
         <button type="button" id="favFilter" class="fav-filter" aria-pressed="false">⭐ Favorit (0)</button>
       </div>
 
