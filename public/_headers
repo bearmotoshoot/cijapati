@@ -6,6 +6,9 @@
 /styles.css
   Cache-Control: public, max-age=31536000, immutable
 
+/dashboard.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /*.webp
   Cache-Control: public, max-age=2592000, immutable
 
