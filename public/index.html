@@ -2458,7 +2458,7 @@ function storyText(g, text, x, y, size, color, { max = 880, font = '"Chakra Petc
 }
 // Polaroid: jendela foto mengikuti rasio foto. Tema lain memakai kanvas penuh
 function storyArea(theme, img) {
-  if (theme !== 'polaroid') return { x: 0, y: 0, w: SW, h: SH, r: 0 };
+  if (theme !== 'polaroid') return { x: 0, y: 0, w: SW, h: SH, r: 0, fill: theme === 'circuit' }; // Circuit: foto penuh tanpa bidang gelap
   const k = Math.min(860 / img.width, 1160 / img.height), w = img.width * k, h = img.height * k;
   return { x: (SW - w) / 2, y: 250, w, h, r: 0 };
 }
@@ -2495,7 +2495,7 @@ const RACE_THEMES = {
   motorsport: { label: 'Motorsport', color: '#22d3ee' },
   gauge: { label: 'Red Gauge', color: '#ff2d3d' },
   lime: { label: 'Lime Speed', color: '#a6ff1a' },
-  stealth: { label: 'Stealth', color: '#3ddc3a' },
+  circuit: { label: 'Circuit', color: '#22d3ee' },
   redmini: { label: 'Red Mini', color: '#e5383b' }
 };
 function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, display }) {
@@ -2530,7 +2530,39 @@ function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, displa
   };
 
   flat();
-  shade(0.24, 0.28);
+  if (theme !== 'circuit') shade(0.24, 0.28);
+
+  if (theme === 'circuit') {
+    const checker = (x, y, cols, rows, size, alpha) => {
+      g.fillStyle = `rgba(255,255,255,${alpha})`;
+      for (let r = 0; r < rows; r++) for (let i = r % 2; i < cols; i += 2) g.fillRect(x + i * size, y + r * size, size, size);
+    };
+    const mid = { align: 'center', font: display, weight: 'italic 700' };
+    storyBox(g, 24, 24, SW - 48, SH - 48, 34); g.strokeStyle = c; g.lineWidth = 8; g.stroke();
+    checker(940, 500, 4, 6, 24, .4);
+    checker(810, 1420, 8, 4, 30, .55);
+    poly([[24, 70], [400, 70], [365, 150], [24, 150]], c);
+    slashes(405, 70, 4, 14, 80, 14);
+    g.fillStyle = dark; g.beginPath(); g.arc(68, 110, 10, 0, Math.PI * 2); g.fill();
+    text('LIVE GALLERY', 92, 111, 34, dark, { align: 'left', weight: '700', max: 260 });
+    soft();
+    text(brand, 1008, 111, 30, white, { font: display, weight: '700', align: 'right', max: 400 });
+    g.shadowColor = '#0891b2'; g.shadowBlur = 0; g.shadowOffsetY = 6;
+    text(`${event}`, 540, 228, 108, white, { ...mid, max: 940 });
+    text('CIJAPATI', 540, 330, 108, white, { ...mid, max: 940 });
+    flat();
+    poly([[150, 405], [956, 387], [934, 457], [128, 475]], c);
+    checker(160, 413, 4, 3, 18, .95);
+    checker(848, 398, 4, 3, 18, .95);
+    text('SUDAH DIUPLOAD //', 540, 432, 42, dark, { ...mid, max: 600 });
+    // Area y 1460-1640 sengaja dikosongkan untuk stiker link Instagram
+    line([[190, 1660], [1052, 1660]], 5);
+    slashes(28, 1645, 3, 30, 145, 16);
+    soft();
+    text(fg, 610, 1720, 66, white, { ...mid, max: 800 });
+    text(info, 540, 1830, 30, white, { max: 940 });
+    return;
+  }
 
   // Ornamen
   if (theme === 'motorsport') {
@@ -2557,15 +2589,6 @@ function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, displa
     slashes(900, 300, 4, 16, 90, 14);
     slashes(52, 1540, 3, 16, 80, 14);
     chevrons(92, 370, 7, 30, 32);
-  } else if (theme === 'stealth') {
-    poly([[0, 420], [330, 355], [330, 385], [0, 465]], 'rgba(4,8,6,0.9)');
-    poly([[0, 475], [300, 405], [255, 435], [0, 505]], c);
-    poly([[SW, 250], [860, 380], [925, 380], [SW, 320]], c);
-    poly([[0, 1600], [360, 1505], [330, 1545], [0, 1660]], c);
-    poly([[0, 1680], [250, 1600], [215, 1640], [0, 1730]], 'rgba(4,8,6,0.9)');
-    poly([[SW, 1470], [720, 1600], [800, 1600], [SW, 1540]], c);
-    poly([[SW, 1570], [830, 1650], [885, 1650], [SW, 1615]], 'rgba(4,8,6,0.9)');
-    slashes(590, 360, 8, 16, 34, 12);
   } else {
     corners(48, 84, 4);
   }
@@ -2586,11 +2609,10 @@ function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, displa
   // Penanda tempat stiker link Instagram
   flat();
   const py = 1558, px = 330, pw = 420, ph = 76;
-  const bracket = theme === 'stealth';
-  storyBox(g, px, py, pw, ph, theme === 'redmini' || bracket ? 14 : 38);
+  storyBox(g, px, py, pw, ph, theme === 'redmini' ? 14 : 38);
   g.fillStyle = 'rgba(5,12,18,0.82)'; g.fill();
-  if (!bracket) { g.strokeStyle = c; g.lineWidth = theme === 'redmini' ? 2 : 4; g.stroke(); }
-  text(bracket ? '[ TEMPEL LINK FOTO ]' : '🔗 TEMPEL LINK FOTO', 540, py + ph / 2 + 2, 30, theme === 'redmini' ? white : c, { weight: '700', max: 380 });
+  g.strokeStyle = c; g.lineWidth = theme === 'redmini' ? 2 : 4; g.stroke();
+  text('🔗 TEMPEL LINK FOTO', 540, py + ph / 2 + 2, 30, theme === 'redmini' ? white : c, { weight: '700', max: 380 });
 
   // Kaki: nama FG dan jadwal
   soft();
@@ -2678,7 +2700,7 @@ function storyOverlay(g, theme, { session, name, img }) {
 }
 // Zoom 1 = foto utuh (contain) di dalam area tema
 function storyPhoto(g, st, area) {
-  const k = Math.min(area.w / st.img.width, area.h / st.img.height) * st.zoom, w = st.img.width * k, h = st.img.height * k;
+  const k = Math[area.fill ? 'max' : 'min'](area.w / st.img.width, area.h / st.img.height) * st.zoom, w = st.img.width * k, h = st.img.height * k;
   // Lebih besar dari area: tidak boleh bercelah. Lebih kecil: tidak boleh keluar area
   const mx = Math.abs(w - area.w) / 2, my = Math.abs(h - area.h) / 2;
   st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y));
