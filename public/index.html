@@ -164,6 +164,20 @@
   .fav-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; padding: .65rem 1rem; border-radius: 10px; background: #0b1424; border: 1px solid #22d3ee; color: #e2e8f0; font: 600 .85rem/1.3 Barlow, system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   .fav-toast[hidden] { display: none; }
   #view-home #jadwal[hidden] { display: none !important; }
+  /* Baru diupload: pengganti Jadwal saat jadwal kosong */
+  .fresh-home { min-width: 0; margin: .5rem 0 .35rem; }
+  .fresh-home[hidden], #view-home #jadwal:not([hidden]) ~ .fresh-home { display: none; }
+  .fresh-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+  .fresh-head h2 { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: italic 700 .95rem/1.2 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e2e8f0; }
+  .fresh-head h2 span { color: #67e8f9; }
+  .fresh-list { display: flex; gap: .5rem; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .fresh-list a { flex: none; width: 4rem; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+  .fresh-list img { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; border: 1px solid #22d3ee; background: #0c1626; }
+  .fresh-list span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .62rem; color: #c3d0e0; }
+  @media (min-width: 1024px) { .fresh-list { scrollbar-width: thin; } }
+  .home-tight .fresh-home { margin: .3rem 0 0; }
+  .home-tight .fresh-head { margin-bottom: .2rem; }
+  .home-tight .fresh-list img { width: 2.5rem; height: 2.5rem; }
   /* Tanggal (mis. 20 Des) di kiri jam, ukurannya sama dengan jam */
   #view-album .session-card .card-meta .chip-date { display: inline-flex !important; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 500; color: #c3d0e0; }
   /* HP: tanggal dan jam di bawah nama agar nama FG tidak terpotong; bar filter lebih rendah */
@@ -353,6 +367,12 @@
       <div class="jd-skel" aria-hidden="true"></div>
       <div class="jd-skel" aria-hidden="true"></div>
     </div>
+  </section>
+  <section id="freshHome" class="fresh-home" aria-labelledby="freshTitle" hidden>
+    <div class="fresh-head">
+      <h2 id="freshTitle">Baru diupload <span id="freshDate"></span></h2>
+    </div>
+    <div id="freshList" class="fresh-list"></div>
   </section>
   <section id="albums" class="albums" aria-labelledby="albums-title">
     <div class="section-head">
@@ -833,6 +853,18 @@
       const cover = coverUrl(fg.cover);
       return `<a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}" aria-label="${esc(fg.name)}" title="${esc(fg.name)}"><img src="${esc(cover)}" alt="" width="40" height="40" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}></a>`;
     }).join('');
+    // Baru diupload: FG dari tanggal sesi terbaru (tampil bila jadwal kosong, diatur CSS)
+    const newestDate = items.reduce((max, i) => (i.date > max ? i.date : max), '');
+    const fresh = items.filter((i) => i.date === newestDate)
+      .sort((a, b) => (b.created || 0) - (a.created || 0) || a.name.localeCompare(b.name, 'id'));
+    $('#freshHome').hidden = !fresh.length;
+    if (fresh.length) {
+      $('#freshDate').textContent = `· ${dayLabel(newestDate)}`;
+      $('#freshList').innerHTML = fresh.map((i) => {
+        const cover = coverUrl(i.cover);
+        return `<a href="${esc(safeUrl(i.link))}" title="Buka galeri ${esc(i.name)}"><img src="${esc(cover)}" alt="" width="48" height="48" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><span>${esc(i.name)}</span></a>`;
+      }).join('');
+    }
     $('#homeDateBox').hidden = homeStatus !== 'loading' && !counts.size;
     const allHomeDates = Array.from(counts.keys()).sort().reverse();
     const recentMonths = new Set(Array.from(new Set(allHomeDates.map((d) => d.slice(0, 7)))).slice(0, 2));
@@ -3475,7 +3507,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   document.addEventListener('click', e => {
     const alb = e.target.closest?.('.album-tile');
     if (alb) track('album', alb.getAttribute('href') || 'album');
-    const gal = e.target.closest?.('.card-go, .card-cover, .go');
+    const gal = e.target.closest?.('.card-go, .card-cover, .go, .fresh-list a');
     if (gal && gal.tagName === 'A') track('gallery', gal.getAttribute('href') || 'gallery');
   }, true);
   // Sponsor di Beranda & Halaman Booking
