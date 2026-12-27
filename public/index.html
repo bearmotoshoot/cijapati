@@ -163,6 +163,7 @@
   .fav-filter:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
   .fav-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; padding: .65rem 1rem; border-radius: 10px; background: #0b1424; border: 1px solid #22d3ee; color: #e2e8f0; font: 600 .85rem/1.3 Barlow, system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   .fav-toast[hidden] { display: none; }
+  #view-home #jadwal[hidden] { display: none !important; }
   /* Tanggal (mis. 20 Des) di kiri jam, ukurannya sama dengan jam */
   #view-album .session-card .card-meta .chip-date { display: inline-flex !important; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 500; color: #c3d0e0; }
   /* HP: tanggal dan jam di bawah nama agar nama FG tidak terpotong; bar filter lebih rendah */
@@ -343,7 +344,7 @@
     <div id="favHomeList" class="fav-home-list"></div>
   </section>
 
-  <section id="jadwal" class="jd-wrap" aria-labelledby="jd-title">
+  <section id="jadwal" class="jd-wrap" aria-labelledby="jd-title" hidden>
     <div class="jd-head">
       <h2 id="jd-title">Jadwal &amp; Booking</h2>
       <span id="jdCount" class="jd-count">Memuat…</span>
@@ -3342,13 +3343,8 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   function draw() {
     const list = visibleItems();
     const wrap = q('jadwal'), grid = q('jdCards');
-    wrap.hidden = false;
-    if (!list.length) {
-      q('jdCount').textContent = '0 jadwal';
-      grid.classList.add('is-single');
-      grid.innerHTML = `<div class="jd-empty-box"><span>Belum ada jadwal terdekat — cek album riding terbaru.</span><a href="#semua-album">Lihat album →</a></div>`;
-      return;
-    }
+    wrap.hidden = !list.length; // tanpa jadwal, seluruh bagian disembunyikan
+    if (!list.length) return;
     q('jdCount').textContent = `${list.length} jadwal terdekat`;
     grid.classList.toggle('is-single', list.length === 1);
     grid.innerHTML = list.map(drawCard).join('');
