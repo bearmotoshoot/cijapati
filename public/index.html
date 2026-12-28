@@ -889,14 +889,14 @@
     }
   }
 
-  /* ---------- Statistik mingguan (Senin–Minggu, WIB) ---------- */
+  /* ---------- Statistik mingguan (mulai Minggu 00:00 WIB s.d. Sabtu) ---------- */
   function renderWeekStat() {
     if (homeStatus !== 'ready') { $('#weeklyGalleries').textContent = '–'; return; }
     const now = new Date(Date.now() + 7 * 36e5);
     const today = now.toISOString().slice(0, 10);
-    const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    const sunday = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
     let label = 'Minggu Ini';
-    let count = allItems.filter((i) => i.date >= monday && i.date <= today).length;
+    let count = allItems.filter((i) => i.date >= sunday && i.date <= today).length;
     // Belum ada galeri minggu ini: pakai tanggal galeri paling baru
     if (!count && allItems.length) {
       const latest = allItems.reduce((max, i) => (i.date > max ? i.date : max), '');

@@ -321,7 +321,7 @@
 </style>
 <style>
   /* Tata letak panel FG & Admin (PC dan HP) */
-  #dlg.big { width: min(76rem, calc(100% - 1rem)) !important; max-width: none !important; }
+  #dlg.big { width: min(56rem, calc(100% - 1rem)) !important; max-width: none !important; }
   #dlg .phead .tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
   #dlg .phead .tabs .tab { flex: 1 1 6.5rem; min-width: 0; }
   #dlg .list { grid-template-columns: minmax(0, 1fr) !important; align-items: start; }
@@ -353,11 +353,23 @@
     #dlg [data-panel="sesi"] > .flex:first-child > * { min-width: 0 !important; width: 100% !important; }
     #dlg [data-panel="sesi"] > .flex:first-child .sortbtn { padding: 0 !important; }
   }
+  /* Panel Admin: tab sama lebar, tinggi kartu sejajar, tombol rata */
+  #dlg.big .phead .tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  #dlg.big .phead .tabs .tab { padding-inline: .2rem; white-space: nowrap; }
+  #dlg.big #lAkun, #dlg.big #lSesi, #dlg.big [data-panel="acc"] { align-items: stretch; }
+  #dlg.big #lAkun .row > div:last-of-type, #dlg.big #lAkun .row > div:first-child { align-self: flex-start; }
+  #dlg.big #lAkun .row > span, #dlg.big #lAkun .row > button { align-self: flex-end; }
+  #dlg.big #lAkun .row > span { line-height: 2rem; }
+  #dlg.big #lSesi .row > .btn { min-width: 6.5rem; }
+  #dlg.big #lSesi .row > .btn[data-rm] { min-width: 4rem; }
+  #dlg.big [data-panel="kunci"]:not(.hidden), #dlg.big [data-panel="stats"]:not(.hidden), #dlg.big #fc:not(.hidden) { max-width: 40rem; width: 100%; margin-inline: auto; }
+  @media (max-width: 639px) {
+    #dlg.big .phead .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #dlg.big #lSesi .row > .btn { min-width: 0; }
+  }
   /* Layar lebar (mis. 2400px): perbesar agar nyaman dibaca */
   @media (min-width: 1800px) {
     #dlg { zoom: 1.3; max-height: 70dvh !important; }
-    #dlg.big { width: min(90rem, 70vw) !important; }
-    #dlg.big .list.md\:grid-cols-2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   }
 </style>
 <style>
