@@ -6,17 +6,19 @@
 .tab-bar,.fg-list .btn-fav-fg,.fg-bar .fav-filter{display:none}
 .fg-bar{display:contents}
 @media (max-width:767px){
-:root{--tabbar-h:calc(3.6rem + env(safe-area-inset-bottom,0px))}
+:root{--tabbar-h:calc(3rem + env(safe-area-inset-bottom,0px))}
 body{padding-bottom:var(--tabbar-h)}
 .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tabbar-h);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);background:#060b14eb;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid #7dd3fc29}
-.tab-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:#8fa3b8;font-size:.7rem;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.tab-bar a .ico{width:1.35rem;height:1.35rem}
+.tab-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;line-height:1.2;color:#8fa3b8;font-size:.7rem;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tab-bar a .ico{width:1.25rem;height:1.25rem}
 .tab-bar a[aria-current=page]{color:#22d3ee}
 .tab-bar a:focus-visible{outline:2px solid #22d3ee;outline-offset:-4px}
 .site-header #aboutBtn{display:none!important}
 html #view-home.home:not([hidden]){min-height:calc(100vh - var(--home-top,64px) - var(--tabbar-h));min-height:calc(100dvh - var(--home-top,64px) - var(--tabbar-h));padding-bottom:.6rem}
 /* Tab Fotografer */
-#view-fg .top-row{display:none}
+#view-fg .top-row,#view-fg .site-copy{display:none!important}
+html #view-fg{padding-bottom:0}
+html #view-fg .sp-wrap{margin-bottom:0;padding-bottom:.4rem!important}
 .fg-bar{display:flex;gap:.5rem;position:sticky;top:var(--hh,56px);z-index:20;margin:0 -.25rem .6rem;padding:.5rem .25rem;background:#060b14f2}
 .fg-bar .fg-search{flex:1;min-width:0;max-width:none;margin:0}
 .fg-bar .fav-filter{display:block;align-self:stretch;white-space:nowrap}
