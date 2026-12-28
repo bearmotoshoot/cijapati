@@ -17,7 +17,7 @@ body{padding-bottom:var(--tabbar-h)}
 html #view-home.home:not([hidden]){min-height:calc(100vh - var(--home-top,64px) - var(--tabbar-h));min-height:calc(100dvh - var(--home-top,64px) - var(--tabbar-h));padding-bottom:.6rem}
 /* Tab Fotografer */
 #view-fg .top-row,#view-fg .site-copy{display:none!important}
-html #view-fg{padding-bottom:0}
+html #view-fg{padding-bottom:.6rem}
 html #view-fg .sp-wrap{margin-bottom:0;padding-bottom:.4rem!important}
 .fg-bar{display:flex;gap:.5rem;position:sticky;top:var(--hh,56px);z-index:20;margin:0 -.25rem .6rem;padding:.5rem .25rem;background:#060b14f2}
 .fg-bar .fg-search{flex:1;min-width:0;max-width:none;margin:0}

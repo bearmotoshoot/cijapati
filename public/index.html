@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="/hero.webp" imagesrcset="/hero-560.webp 560w, /hero-960.webp 960w, /hero.webp 1400w" imagesizes="(max-width: 639px) 280px, 592px" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/styles.css?v=kalem8">
+<link rel="stylesheet" href="/styles.css?v=kalem9">
 <link rel="stylesheet" href="/dashboard.css?v=kalem4" media="print" onload="this.media='all'">
 
 <style>
@@ -3608,15 +3608,12 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
       const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent('Halo Admin Foto Cijapati, saya tertarik menjadi Partner/Sponsor di web.')}`;
       const home = list.filter(x => x.place !== 'booking');
       const book = list.filter(x => x.place !== 'home');
-      const grid = q('spCards'), pitch = q('spPitch');
-      if (pitch) pitch.href = waUrl;
-      if (home.length) {
-        if (pitch) pitch.hidden = false;
-        grid.innerHTML = home.map(spCard).join('');
-      } else {
-        if (pitch) pitch.hidden = true;
-        grid.innerHTML = `<div class="sp-empty"><span>Tertarik tampil sebagai Partner / Sponsor?</span><a href="${esc(waUrl)}" target="_blank" rel="noopener">Ajukan Sponsor →</a></div>`;
-      }
+      // Tiap halaman punya blok sponsor sendiri, jadi isi semuanya
+      const html = home.length
+        ? home.map(spCard).join('')
+        : `<div class="sp-empty"><span>Tertarik tampil sebagai Partner / Sponsor?</span><a href="${esc(waUrl)}" target="_blank" rel="noopener">Ajukan Sponsor →</a></div>`;
+      document.querySelectorAll('[id="spCards"]').forEach(el => { el.innerHTML = html; });
+      document.querySelectorAll('[id="spPitch"]').forEach(el => { el.href = waUrl; el.hidden = !home.length; });
       const bBox = q('jdSponsor');
       if (bBox) {
         bBox.hidden = !book.length;
