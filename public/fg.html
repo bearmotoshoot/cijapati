@@ -400,6 +400,11 @@
     #dlg.big #lAkun .row > span { line-height: 1.85rem; font-size: .66rem; }
     #dlg.big #lAkun .row { column-gap: .25rem; }
   }
+  /* HP: garis indikator scroll disembunyikan (isi tetap bisa digeser) */
+  @media (max-width: 639px) {
+    #dlg, #dlg #dBody { scrollbar-width: none !important; scrollbar-gutter: auto !important; }
+    #dlg::-webkit-scrollbar, #dlg #dBody::-webkit-scrollbar { display: none; width: 0; }
+  }
 </style>
 </head>
 <body>

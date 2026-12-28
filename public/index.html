@@ -211,6 +211,23 @@
   #view-home .week-stat { order: 2; box-sizing: border-box; width: 100%; max-width: 27rem; margin: .6rem auto 0; padding: .5rem 1rem; border: 1px solid rgba(34,211,238,.25); border-radius: 999px; background: rgba(15,23,42,.8); font-size: .875rem; line-height: 1.35; }
   #view-home .week-stat b { font-size: 1rem; font-weight: 700; }
   @media (max-width: 639px) { #view-home .week-stat { margin-top: .4rem; padding: .45rem .6rem; font-size: .8125rem; } }
+  /* HP: kotak tawaran sponsor selebar kartu di atasnya */
+  @media (max-width: 640px) { .sp-grid > .sp-empty { flex: 1 0 100%; box-sizing: border-box; } }
+  /* HP: tab Info padat agar muat satu layar */
+  @media (max-width: 767px) {
+    .about-dialog[open] { padding-block: .4rem !important; }
+    .about-dialog[open] .about-head { padding: .4rem .75rem; }
+    .about-dialog[open] .about-body { padding: .5rem .75rem; }
+    .about-dialog[open] .about-grid { gap: .4rem; }
+    .about-dialog[open] .about-text, .about-dialog[open] .about-steps, .about-dialog[open] .about-steps li { font-size: .76rem; line-height: 1.35; margin-block: 0; }
+    .about-dialog[open] .about-text, .about-dialog[open] .about-steps { margin-top: .2rem; }
+    .about-dialog[open] .about-mt { margin-top: .4rem; }
+    .about-dialog[open] .copy-btn:not(.small) { height: 2rem; margin-top: .4rem; }
+    .about-dialog[open] .about-support { padding-top: .4rem; }
+    .about-dialog[open] .support-list { gap: .3rem; margin-top: .35rem; }
+    .about-dialog[open] .support-qris, .about-dialog[open] .support-row { padding: .35rem .55rem; }
+    .about-dialog[open] .qris-btn img { width: 4rem; height: 4rem; }
+  }
 </style>
 </head>
 <body>
@@ -1016,7 +1033,12 @@
   function fitScreens() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      if (!phone.matches && $('#aboutDialog').open) shrinkToFit($('.about-body'), [$('.about-grid')]);
+      if (!$('#aboutDialog').open) return;
+      if (!phone.matches) { shrinkToFit($('.about-body'), [$('.about-grid')]); return; }
+      // HP: bila masih melebihi layar, isi tab Info diperkecil sampai tidak perlu digulir
+      const grid = $('.about-grid'), root = document.documentElement;
+      grid.style.zoom = '';
+      for (let z = .97; root.scrollHeight > innerHeight + 1 && z >= .6; z -= .03) grid.style.zoom = z.toFixed(2);
     });
   }
 
@@ -1158,8 +1180,8 @@
     document.title = 'Info | FOTO CIJAPATI';
     if (!$('#aboutDialog').open) $('#aboutDialog').show();
     if (aboutStatus === 'idle' || aboutStatus === 'error') loadAbout();
-    $('.about-grid').style.zoom = '';
     scrollTo(0, 0);
+    fitScreens();
   }
   function updateFavFilter() {
     const button = $('#favFilter');
