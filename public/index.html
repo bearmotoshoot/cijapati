@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="/hero.webp" imagesrcset="/hero-560.webp 560w, /hero-960.webp 960w, /hero.webp 1400w" imagesizes="(max-width: 639px) 280px, 592px" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/styles.css?v=kalem9">
+<link rel="stylesheet" href="/styles.css?v=kalem11">
 <link rel="stylesheet" href="/dashboard.css?v=kalem4" media="print" onload="this.media='all'">
 
 <style>
@@ -3688,11 +3688,14 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   const home = document.getElementById('view-home');
   if (!home) return;
   let timer;
+  // Bar pencarian FG menempel tepat di bawah header, berapa pun tingginya
+  const header = document.querySelector('.site-header');
+  if (header && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hh', Math.floor(header.getBoundingClientRect().height) + 'px')).observe(header);
   const fitHome = () => {
     const parts = [...home.children];
     const zoom = v => parts.forEach(el => { el.style.zoom = v; });
     zoom('');
-    const hh = document.querySelector('.site-header')?.offsetHeight || 0;
+    const hh = Math.floor(document.querySelector('.site-header')?.getBoundingClientRect().height || 0);
     document.documentElement.style.setProperty('--hh', hh + 'px');
     const root = document.documentElement;
     root.classList.remove('home-tight');

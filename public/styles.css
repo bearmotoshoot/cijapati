@@ -19,14 +19,16 @@ html #view-home.home:not([hidden]){min-height:calc(100vh - var(--home-top,64px) 
 #view-fg .top-row,#view-fg .site-copy{display:none!important}
 html #view-fg{padding-bottom:.6rem}
 html #view-fg .sp-wrap{margin-bottom:0;padding-bottom:.4rem!important}
-.fg-bar{display:flex;gap:.5rem;position:sticky;top:var(--hh,56px);z-index:20;margin:0 -.25rem .6rem;padding:.5rem .25rem;background:#060b14f2}
-.fg-bar .fg-search{flex:1;min-width:0;max-width:none;margin:0}
+.fg-bar{display:flex;gap:.5rem;position:sticky;top:var(--hh,48px);z-index:20;margin:0 -.75rem .5rem;padding:.4rem .75rem;background:#060b14}
+html #view-fg{padding-inline:.75rem}
+.fg-bar .fg-search{flex:1;min-width:0;max-width:none;height:2.5rem;margin:0}
 .fg-bar .fav-filter{display:block;align-self:stretch;white-space:nowrap}
 .fg-list>li{position:relative}
 .fg-list .btn-fav-fg{display:grid;top:.3rem;left:.3rem;right:auto;width:2.4rem}
 .fg-list>li[hidden]{display:none}
 /* Tab Info: dialog Tentang menjadi halaman penuh */
-.about-dialog[open]{position:static;width:auto;height:auto;margin:0;padding:.75rem}
+.about-dialog[open]{position:static;width:auto;height:auto;max-height:none;margin:0;padding:.75rem}
+
 .about-dialog:has(.zoom-overlay:not([hidden])){position:relative;z-index:60}
 .about-dialog .about-panel{width:100%;max-height:none;overflow:visible;box-shadow:none;animation:none}
 .about-dialog .about-body{overflow:visible;flex:none}
@@ -37,3 +39,6 @@ html #view-fg .sp-wrap{margin-bottom:0;padding-bottom:.4rem!important}
 /* Elemen mengambang di atas tab bar */
 .to-top,.jd-toast,.fav-toast,.about-dialog .toast{bottom:calc(var(--tabbar-h) + .75rem)}
 }
+
+/* Tombol kembali ke atas disembunyikan di semua ukuran layar */
+.to-top{display:none!important}
