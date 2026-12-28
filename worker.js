@@ -600,18 +600,18 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: kunjungan rider minggu ini (mulai Minggu 00:00 WIB s.d. Sabtu). baru=true menambah 1
+  // Publik: kunjungan rider minggu ini (mulai Sabtu 00:00 WIB s.d. Jumat). baru=true menambah 1
   if (path === 'visit' && method === 'POST') {
     await throttle(env.RL_STAT, req);
     const b = await body().catch(() => ({}));
     const now = new Date(Date.now() + 7 * 36e5);
-    const week = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
+    const week = new Date(now.getTime() - ((now.getUTCDay() + 1) % 7) * 864e5).toISOString().slice(0, 10);
     const count = await mutate(env, ctx, req, '_private/visits.json', { weeks: {} }, d => {
-      // Sementara, hanya minggu 27 Des 2026: angka awal dari Cloudflare Web Analytics (72 jam, 26–28 Des).
+      // Sementara, hanya minggu mulai 26 Des 2026: angka awal dari Cloudflare Web Analytics (26–28 Des).
       // Diisi satu kali; kunjungan berikutnya ditambahkan di atasnya.
-      if (week === '2026-12-27' && !d.awal) {
-        d.weeks[week] = Math.max(225, ['2026-12-21', week, '2026-12-28'].reduce((n, k) => n + (d.weeks[k] || 0), 0));
-        delete d.weeks['2026-12-21']; delete d.weeks['2026-12-28'];
+      if (week === '2026-12-26' && d.awal !== week) {
+        d.weeks[week] = Math.max(225, [week, '2026-12-27', '2026-12-28'].reduce((n, k) => n + (d.weeks[k] || 0), 0));
+        for (const k of ['2026-12-21', '2026-12-27', '2026-12-28']) delete d.weeks[k];
         d.awal = week;
       }
       if (b.baru === true) d.weeks[week] = (d.weeks[week] || 0) + 1;
