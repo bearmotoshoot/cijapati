@@ -169,10 +169,14 @@
     #view-album .filter-bar .date-tabs button { height: 2.1rem; }
     #view-album .filter-bar .filters #fQuery, #view-album .filter-bar .filters #sortBtn, #view-album .filter-bar .filters .fav-filter { height: 2.2rem !important; }
   }
+  /* Partner & Sponsor sejajar dengan isi di atasnya (HP dan PC) */
+  :is(#view-home, #view-fg, #view-albums, #view-album) .sp-wrap { padding-inline: 0 !important; border-inline: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+  .sp-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .sp-head .sp-pitch { margin: 0 0 0 auto; }
+  /* HP: "Ajukan Sponsor" tetap di kanan, segaris dengan panah kartu di atasnya */
+  @media (max-width: 640px) { .sp-empty { flex-wrap: nowrap !important; } .sp-empty span { min-width: 0; } .sp-empty a { margin-left: auto; } }
   /* HP: Partner & Sponsor selebar kartu di atasnya, tombol kembali ke atas 50% transparan */
   @media (max-width: 640px) {
-    :is(#view-home, #view-fg, #view-albums, #view-album) .sp-wrap { padding-inline: 0 !important; border-inline: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
-    .sp-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
     .sp-head h2 { white-space: nowrap; font-size: .85rem; }
     #toTop { opacity: .5; }
   }
@@ -203,6 +207,10 @@
     .latest-card img { width: 2.4rem; height: 2.4rem; }
     .week-stat { font-size: .74rem; padding-inline: .4rem; }
   }
+  /* Info mingguan menyatu dengan kotak utama */
+  #view-home .week-stat { order: 2; box-sizing: border-box; width: 100%; max-width: 27rem; margin: .6rem auto 0; padding: .5rem 1rem; border: 1px solid rgba(34,211,238,.25); border-radius: 999px; background: rgba(15,23,42,.8); font-size: .875rem; line-height: 1.35; }
+  #view-home .week-stat b { font-size: 1rem; font-weight: 700; }
+  @media (max-width: 639px) { #view-home .week-stat { margin-top: .4rem; padding: .45rem .6rem; font-size: .8125rem; } }
 </style>
 </head>
 <body>
@@ -326,10 +334,9 @@
         Gratis untuk semua rider
       </span>
     </div>
+    <p id="weekStat" class="week-stat">📊 <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
     </div>
   </section>
-
-  <p id="weekStat" class="week-stat">📊 <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
 
   <section id="favHome" class="fav-home" aria-labelledby="favHomeTitle" hidden>
     <h2 id="favHomeTitle">Favoritmu</h2>
@@ -889,14 +896,14 @@
     }
   }
 
-  /* ---------- Statistik mingguan (mulai Minggu 00:00 WIB s.d. Sabtu) ---------- */
+  /* ---------- Statistik mingguan (mulai Sabtu 00:00 WIB s.d. Jumat) ---------- */
   function renderWeekStat() {
     if (homeStatus !== 'ready') { $('#weeklyGalleries').textContent = '–'; return; }
     const now = new Date(Date.now() + 7 * 36e5);
     const today = now.toISOString().slice(0, 10);
-    const sunday = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
+    const saturday = new Date(now.getTime() - ((now.getUTCDay() + 1) % 7) * 864e5).toISOString().slice(0, 10);
     let label = 'Minggu Ini';
-    let count = allItems.filter((i) => i.date >= sunday && i.date <= today).length;
+    let count = allItems.filter((i) => i.date >= saturday && i.date <= today).length;
     // Belum ada galeri minggu ini: pakai tanggal galeri paling baru
     if (!count && allItems.length) {
       const latest = allItems.reduce((max, i) => (i.date > max ? i.date : max), '');
@@ -908,7 +915,7 @@
   }
   // Panggil setKunjunganRider(angka) saat data kunjungan sudah tersedia
   window.setKunjunganRider = (n) => {
-    if (!Number.isFinite(n)) return;
+    if (!Number.isFinite(n) || n <= 50) return; // tampil setelah lebih dari 50 kunjungan
     $('#weeklyRiders').textContent = n.toLocaleString('id-ID');
     $('#riderStat').hidden = false;
   };

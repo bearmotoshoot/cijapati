@@ -382,6 +382,24 @@
   #dlg #dBody > .phead .tabs { margin-bottom: 0; }
   @media (max-width: 639px) { #dlg[open]:has(.phead) { height: 96dvh !important; max-height: 96dvh !important; } }
   @media (min-width: 1800px) { #dlg[open]:has(.phead) { height: 70dvh !important; max-height: 70dvh !important; } }
+  /* HP: panel FG & Admin lebih lega */
+  @media (max-width: 639px) {
+    #dlg, #dlg.big { width: calc(100% - 1.25rem) !important; padding: .75rem !important; }
+    #dlg[open]:has(.phead) { height: 90dvh !important; max-height: 90dvh !important; }
+    #dlg > .flex:first-child { gap: .5rem; margin-bottom: .5rem; }
+    #dlg #dTitle { min-width: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #dlg:has(.phead) > #msg:empty { height: 0; margin: 0 !important; }
+    #dlg .btn { min-height: 2.1rem; padding: .3rem .6rem; font-size: .76rem; }
+    #dlg .inp, #dlg .sel { min-height: 2.2rem; padding: .35rem .55rem; font-size: .82rem; }
+    #dlg .row { padding: .5rem; }
+    #dlg .fgname { font-size: .88rem; }
+    #dlg .phead .tabs { gap: .25rem; }
+    #dlg .phead .tabs .tab { min-height: 1.95rem; padding: .3rem .15rem; font-size: .7rem; }
+    #dlg #dBody > .phead { margin-bottom: .5rem !important; }
+    #dlg.big #lAkun .adm-ic { padding: 0 .4rem !important; gap: .25rem; height: 1.85rem !important; min-height: 0 !important; font-size: .7rem; }
+    #dlg.big #lAkun .row > span { line-height: 1.85rem; font-size: .66rem; }
+    #dlg.big #lAkun .row { column-gap: .25rem; }
+  }
 </style>
 </head>
 <body>
