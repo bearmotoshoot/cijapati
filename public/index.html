@@ -2129,6 +2129,20 @@
   fit();
   window.loadJadwal();
   window.loadSponsors();
+
+  // Kunjungan rider: dihitung sekali per perangkat per hari (WIB)
+  (async () => {
+    const today = nowWib().date;
+    let baru = true;
+    try { baru = localStorage.getItem('cjVisit') !== today; } catch {}
+    try {
+      const r = await fetch(api + '/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ baru }) });
+      if (!r.ok) return;
+      const { count } = await r.json();
+      try { localStorage.setItem('cjVisit', today); } catch {}
+      window.setKunjunganRider?.(count);
+    } catch {}
+  })();
 })();
 </script>
 <script>
