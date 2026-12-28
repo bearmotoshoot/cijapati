@@ -197,7 +197,6 @@
   .latest-card img { grid-row: 1 / span 2; width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
   .latest-card b { align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; text-transform: uppercase; }
   .latest-card small { align-self: start; color: #a9b8ca; font-size: .72rem; }
-  .latest-all { display: flex; justify-content: center; width: 100%; margin-top: .5rem; }
   @media (max-width: 639px) {
     .latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .latest-card:nth-child(n+5) { display: none; }
@@ -330,7 +329,7 @@
     </div>
   </section>
 
-  <p id="weekStat" class="week-stat">📊 Minggu Ini: <b id="weeklyGalleries">–</b> Galeri Baru • <b id="weeklyRiders">–</b> Kunjungan Rider</p>
+  <p id="weekStat" class="week-stat">📊 <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
 
   <section id="favHome" class="fav-home" aria-labelledby="favHomeTitle" hidden>
     <h2 id="favHomeTitle">Favoritmu</h2>
@@ -362,7 +361,6 @@
     <div class="latest-head"><h2 id="latestGalTitle">Galeri Terbaru</h2><span class="latest-badge">🔀 Auto Acak</span></div>
     <p id="latestDate" class="latest-date"></p>
     <div id="latestGrid" class="latest-grid"></div>
-    <a id="latestAll" class="btn btn-quiet latest-all" href="#semua-album">Lihat Semua Galeri Terbaru →</a>
   </section>
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
@@ -897,11 +895,22 @@
     const now = new Date(Date.now() + 7 * 36e5);
     const today = now.toISOString().slice(0, 10);
     const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
-    $('#weeklyGalleries').textContent = allItems.filter((i) => i.date >= monday && i.date <= today).length;
+    let label = 'Minggu Ini';
+    let count = allItems.filter((i) => i.date >= monday && i.date <= today).length;
+    // Belum ada galeri minggu ini: pakai tanggal galeri paling baru
+    if (!count && allItems.length) {
+      const latest = allItems.reduce((max, i) => (i.date > max ? i.date : max), '');
+      count = allItems.filter((i) => i.date === latest).length;
+      label = `Terbaru ${dayLabel(latest)}`;
+    }
+    $('#weekLabel').textContent = label;
+    $('#weeklyGalleries').textContent = count;
   }
   // Panggil setKunjunganRider(angka) saat data kunjungan sudah tersedia
   window.setKunjunganRider = (n) => {
-    if (Number.isFinite(n)) $('#weeklyRiders').textContent = n.toLocaleString('id-ID');
+    if (!Number.isFinite(n)) return;
+    $('#weeklyRiders').textContent = n.toLocaleString('id-ID');
+    $('#riderStat').hidden = false;
   };
 
   /* ---------- Galeri Terbaru (acak sekali per muat halaman) ---------- */
@@ -924,7 +933,6 @@
     }
     const { date, items } = window._latestShuffle;
     $('#latestDate').textContent = `${dayLabel(date)} ${date.slice(0, 4)} · ${items.length} galeri`;
-    $('#latestAll').setAttribute('href', `#album=${date}`);
     $('#latestGrid').innerHTML = items.slice(0, 6).map((item) => {
       const cover = coverUrl(item.cover);
       return `<a class="latest-card" href="${esc(safeUrl(item.link))}"><img src="${esc(cover)}" alt="" width="56" height="56" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><b>${esc(item.name)}</b><small>${esc(item.start || 'Buka galeri')}</small></a>`;
