@@ -600,6 +600,20 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
+  // Publik: kunjungan rider minggu ini (Senin–Minggu, WIB). baru=true menambah 1
+  if (path === 'visit' && method === 'POST') {
+    await throttle(env.RL_STAT, req);
+    const b = await body().catch(() => ({}));
+    const now = new Date(Date.now() + 7 * 36e5);
+    const week = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    const count = await mutate(env, ctx, req, '_private/visits.json', { weeks: {} }, d => {
+      if (b.baru === true) d.weeks[week] = (d.weeks[week] || 0) + 1;
+      for (const old of Object.keys(d.weeks).sort().slice(0, -12)) delete d.weeks[old]; // simpan 12 minggu
+      return d.weeks[week] || 0;
+    });
+    return json({ count });
+  }
+
   // Publik: catat klik sederhana untuk evaluasi album, galeri FG, booking, dan sponsor
   if (path === 'stat' && method === 'POST') {
     await throttle(env.RL_STAT, req);
