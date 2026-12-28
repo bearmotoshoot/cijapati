@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script>if (/^\/admin\/?$/.test(location.pathname)) location.replace('/fg#admin');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FOTO CIJAPATI | Galeri Foto Riding Cijapati</title>
-<meta name="description" content="Temukan foto riding di jalur Cijapati. Jelajahi album bulanan, pilih tanggal dan fotografer, lalu buka galeri foto dengan mudah. Gratis untuk rider.">
+<meta name="description" content="Temukan foto riding di jalur Cijapati. Jelajahi galeri bulanan, pilih tanggal dan fotografer, lalu buka galeri foto dengan mudah. Gratis untuk rider.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://fotocijapati.my.id/">
 <meta property="og:type" content="website">
@@ -12,13 +13,13 @@
 <meta property="og:url" content="https://fotocijapati.my.id/">
 <meta property="og:site_name" content="FOTO CIJAPATI">
 <meta property="og:title" content="FOTO CIJAPATI | Galeri Foto Riding Cijapati">
-<meta property="og:description" content="Jelajahi album bulanan dan temukan foto riding-mu dari para fotografer Cijapati.">
+<meta property="og:description" content="Jelajahi galeri bulanan dan temukan foto riding-mu dari para fotografer Cijapati.">
 <meta property="og:image" content="https://fotocijapati.my.id/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="FOTO CIJAPATI: cari foto riding dari para fotografer Cijapati">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FOTO CIJAPATI","alternateName":["Galeri Foto Riding Cijapati","Rekap Link Fotografer Cijapati"],"url":"https://fotocijapati.my.id/","description":"Temukan foto riding di jalur Cijapati melalui album bulanan dan galeri para fotografer.","inLanguage":"id-ID"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FOTO CIJAPATI","alternateName":["Galeri Foto Riding Cijapati","Rekap Link Fotografer Cijapati"],"url":"https://fotocijapati.my.id/","description":"Temukan foto riding di jalur Cijapati melalui galeri bulanan dan galeri para fotografer.","inLanguage":"id-ID"}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -33,7 +34,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=kalem13">
-<link rel="stylesheet" href="/dashboard.css?v=kalem4" media="print" onload="this.media='all'">
 
 <style>
 /* Cadangan ruang selama data dimuat, agar tata letak tidak bergeser */
@@ -46,11 +46,6 @@
 @media (min-width:425px){#spCards:empty{min-height:41px}}
 @media (min-width:720px){#view-home #jdCards:has(.jd-skel){min-height:105px}#albumsBody{min-height:106px}#view-home #albumsBody:has(.album-grid:is([data-count="1"],[data-count="2"])){height:106px}#spCards:empty{min-height:44px}}
 @media (min-width:1024px){#view-home #jdCards:has(.jd-skel){min-height:85px}}
-  .pw-wrap { position: relative; display: flex; align-items: center; }
-  .pw-wrap .inp { padding-right: 2.5rem; }
-  .pw-eye { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: #94a3b8; padding: .25rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-  .pw-eye:hover { color: #e2e8f0; }
-  .pw-eye svg { width: 18px; height: 18px; }
 </style>
 <style>
   .session-card.is-checked { opacity: .78; }
@@ -59,29 +54,14 @@
   .card-go .checked-mark { display: none; width: 14px; height: 14px; margin-left: .15rem; opacity: .7; color: #d1fae5; flex: none; }
   .session-card.is-checked .card-go .checked-mark { display: inline-flex; }
   .session-card.is-checked .card-go .arrow-mark { display: none; }
-  .fg-share-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
-  .fg-share-bar .btn { font-size: .75rem; padding: .48rem .75rem; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; }
-  .fg-session-form #dBtn,
-  .fg-session-form .dd-btn { text-align: center !important; justify-content: center !important; display: flex; align-items: center; gap: .4rem; width: 100%; font-size: .92rem !important; min-height: 2.55rem; }
-  .fg-session-form .fg-date-field > label,
-  .fg-session-form .fg-time-field > label { font-size: .88rem !important; }
-  .fg-session-form #dBtn .cal-ico { width: 16px; height: 16px; flex: none; opacity: .85; }
-  .fg-session-form .dd-btn span { width: 100%; text-align: center; }
   #heroStats .stat { padding: .45rem .65rem; }
   #heroStats .stat dt { font-size: .68rem; }
   #heroStats .stat dd { font-size: 1.15rem; }
   .hero-cta#latestCta { font-size: 1rem; padding: .85rem 1.25rem; box-shadow: 0 8px 28px rgba(34, 211, 238, .32); }
   @media (max-width: 640px) {
-    .fg-share-bar { grid-template-columns: 1fr; }
-    .fg-share-bar .btn { width: 100%; }
     .phead .tabs { gap: .25rem !important; }
     .phead .tabs button { padding: .42rem .45rem !important; font-size: .78rem !important; }
   }
-  .pw-wrap { position: relative; display: flex; align-items: center; }
-  .pw-wrap .inp { padding-right: 2.5rem; }
-  .pw-eye { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: #94a3b8; padding: .25rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-  .pw-eye:hover { color: #e2e8f0; }
-  .pw-eye svg { width: 18px; height: 18px; }
 </style>
 <style>
   /* FG Favorit */
@@ -176,21 +156,7 @@
   }
   #view-home #jadwal[hidden] { display: none !important; }
   /* Tutorial singkat: pengganti Jadwal saat jadwal kosong */
-  .howto { min-width: 0; margin: .5rem 0 .35rem; }
-  #view-home #jadwal:not([hidden]) ~ .howto { display: none; }
-  .howto h2 { margin: 0 0 .35rem; font: italic 700 .95rem/1.2 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e2e8f0; }
-  .howto ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .howto li { display: flex; }
-  .howto button, .howto li > div { width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.2rem; padding: .5rem; border-radius: .8rem; border: 1px dashed rgba(34,211,238,.38); background: rgba(15,30,50,.45); color: #cbd5e1; font: 600 .82rem/1.25 Barlow, system-ui, sans-serif; text-align: center; }
-  .howto button { cursor: pointer; border-style: solid; color: #e2f8fc; }
-  .howto button:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
-  .howto b { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #22d3ee; color: #061016; font-size: .8rem; }
   @media (max-width: 639px) {
-    .howto button, .howto li > div { flex-direction: column; gap: .25rem; font-size: .72rem; padding: .4rem .2rem; }
-    .howto .wide { display: none; }
-    .home-tight .howto { margin: .3rem 0 0; }
-    .home-tight .howto h2 { font-size: .8rem; margin-bottom: .2rem; }
-    .home-tight .howto b { width: 1.25rem; height: 1.25rem; font-size: .72rem; }
   }
   /* Tanggal (mis. 20 Des) di kiri jam, ukurannya sama dengan jam */
   #view-album .session-card .card-meta .chip-date { display: inline-flex !important; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 500; color: #c3d0e0; }
@@ -212,35 +178,31 @@
   }
 </style>
 <style>
-  /* Story IG */
-  #fgStory { background: #0b4f5c; border: 1px solid #22d3ee; border-radius: .65rem; color: #cffafe; }
-  @media (min-width: 641px) { #fgStory { grid-column: 2; } }
-  #storyDlg { --w: min(300px, calc(100vw - 2.5rem), calc((100vh - 19rem) * .5625)); --w: min(300px, calc(100vw - 2.5rem), calc((100dvh - 19rem) * .5625)); box-sizing: border-box; width: fit-content; max-width: 100vw; max-height: 100dvh; margin: auto; padding: .7rem; overflow: auto; background: #071318; color: #e2f8fc; border: 1px solid rgba(34,211,238,.45); border-radius: 1rem; }
-  #storyDlg::backdrop { background: rgba(2,10,14,.88); }
-  #storyDlg .st-head, #storyDlg .st-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: var(--w); min-width: 230px; margin: 0 auto .5rem; }
-  #storyDlg button { min-height: 2.5rem; padding: 0 .7rem; border-radius: .65rem; border: 1px solid rgba(34,211,238,.5); background: #0b2a33; color: #cffafe; font-weight: 700; font-size: .78rem; cursor: pointer; }
-  #storyDlg .st-frame { position: relative; width: var(--w); aspect-ratio: 9 / 16; margin: 0 auto .5rem; border-radius: .6rem; overflow: hidden; box-shadow: 0 0 0 2px #22d3ee; }
-  #storyDlg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #storyDlg .st-photo { touch-action: none; cursor: grab; }
-  #storyDlg .st-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; width: var(--w); min-width: 270px; margin: 0 auto .5rem; }
-  #storyDlg .st-themes button { min-width: 0; min-height: 2.25rem; padding: 0 .15rem; border-radius: 999px; font-size: .64rem; white-space: nowrap; }
-  #storyDlg .st-themes button[aria-pressed=true] { background: #22d3ee; color: #071318; }
-  #storyDlg input[type=range] { flex: 1; min-width: 0; accent-color: #22d3ee; }
-  #storyDlg .st-save { display: block; width: var(--w); min-width: 230px; margin: 0 auto; background: #22d3ee; color: #071318; }
-  /* HP: pratinjau di kiri, pilihan tema di kanan */
-  @media (max-width: 899px) {
-    #storyDlg { --side: 5.5rem; --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100vh - 11rem) * .5625)); --w: min(360px, calc(100vw - 2rem - var(--side)), calc((100dvh - 11rem) * .5625)); }
-    #storyDlg[open] { display: grid; grid-template-columns: var(--w) var(--side); column-gap: .5rem; align-content: start; }
-    #storyDlg .st-head, #storyDlg .st-tools, #storyDlg .st-save { grid-column: 1 / -1; width: 100%; min-width: 0; }
-    #storyDlg .st-frame { grid-column: 1; margin: 0 0 .5rem; align-self: start; }
-    #storyDlg .st-themes { grid-column: 2; grid-template-columns: 1fr; align-content: space-between; width: 100%; min-width: 0; margin: 0 0 .5rem; }
-    #storyDlg .st-themes button { min-height: 2rem; border-radius: .65rem; font-size: .68rem; }
-  }
-  @media (min-width: 900px) {
-    #storyDlg { --w: min(420px, calc((100vh - 4rem) * .5625)); --w: min(420px, calc((100dvh - 4rem) * .5625)); }
-    #storyDlg[open] { display: grid; grid-template-columns: var(--w) 300px; grid-template-rows: auto auto auto auto 1fr; column-gap: 1rem; align-content: start; }
-    #storyDlg .st-frame { grid-column: 1; grid-row: 1 / -1; margin: 0; }
-    #storyDlg .st-head, #storyDlg .st-themes, #storyDlg .st-tools, #storyDlg .st-save { grid-column: 2; width: 100%; margin: 0 0 .75rem; }
+  html[data-tab]:not([data-tab="home"]) .site-copy { display: none !important; }
+  /* Statistik atas ringkas */
+  #view-home #heroStats { padding-block: .1rem !important; }
+  #view-home #heroStats .stat { padding-block: .1rem !important; gap: 0; }
+  #view-home #heroStats dd { font-size: 1.15rem !important; line-height: 1.1 !important; }
+  .week-stat { margin: .5rem 0 0; padding: .35rem .75rem; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; background: rgba(34,211,238,.07); color: #e2e8f0; font-size: .8rem; text-align: center; }
+  .week-stat b { color: #67e8f9; }
+  .latest-gal { margin-top: .75rem; }
+  .latest-gal[hidden] { display: none; }
+  .latest-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .latest-head h2 { margin: 0; font: italic 700 1rem/1.2 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e9f1f9; }
+  .latest-badge { flex: none; padding: .15rem .55rem; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; color: #67e8f9; font-size: .72rem; font-weight: 700; }
+  .latest-date { margin: .1rem 0 .4rem; color: #a9b8ca; font-size: .78rem; }
+  .latest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .latest-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .55rem; padding: .5rem; border: 1px solid rgba(148,163,184,.25); border-radius: .75rem; background: #0b1424; color: #e2e8f0; }
+  .latest-card:hover, .latest-card:focus-visible { border-color: #22d3ee; }
+  .latest-card img { grid-row: 1 / span 2; width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+  .latest-card b { align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; text-transform: uppercase; }
+  .latest-card small { align-self: start; color: #a9b8ca; font-size: .72rem; }
+  .latest-all { display: flex; justify-content: center; width: 100%; margin-top: .5rem; }
+  @media (max-width: 639px) {
+    .latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .latest-card:nth-child(n+5) { display: none; }
+    .latest-card img { width: 2.4rem; height: 2.4rem; }
+    .week-stat { font-size: .74rem; padding-inline: .4rem; }
   }
 </style>
 </head>
@@ -293,9 +255,9 @@
         <svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>
         Tentang
       </button>
-      <a href="#" id="loginLink" class="btn btn-signal header-btn">
+      <a href="/fg" id="loginLink" class="btn btn-signal header-btn">
         <svg class="ico" aria-hidden="true"><use href="#i-login"/></svg>
-        <span>LOGIN FG</span>
+        <span>PANEL FG</span>
       </a>
     </nav>
   </div>
@@ -344,20 +306,20 @@
 
     <p class="hero-lead">Momen riding-mu, <b>tersimpan di sini.</b></p>
 
-    <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih album, lalu buka galeri fotografernya.</p>
+    <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih galeri, lalu buka galeri fotografernya.</p>
 
     <div class="hero-side">
-    <dl class="hero-stats" id="heroStats"><div class="stat"><dt>FG Aktif</dt><dd>–</dd></div><div class="stat"><dt>Sesi</dt><dd>–</dd></div><div class="stat"><dt>Tanggal</dt><dd>–</dd></div></dl>
+    <dl class="hero-stats" id="heroStats"><div class="stat"><dt>FG Aktif</dt><dd>–</dd></div><div class="stat"><dt>Galeri</dt><dd>–</dd></div><div class="stat"><dt>Tanggal</dt><dd>–</dd></div></dl>
     <div class="hero-actions">
       <a href="#semua-album" id="latestCta" class="btn btn-primary hero-cta">
         <svg class="ico cam" aria-hidden="true"><use href="#i-gallery"/></svg>
-        Jelajahi album terbaru
+        Jelajahi galeri terbaru
         <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
       </a>
       <div class="field-wrap home-date" id="homeDateBox">
-        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal sesi</button>
+        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal galeri</button>
         <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-        <div id="homeDateList" class="date-list" role="listbox" aria-label="Pilih tanggal sesi" hidden></div>
+        <div id="homeDateList" class="date-list" role="listbox" aria-label="Pilih tanggal galeri" hidden></div>
       </div>
       <a href="#fotografer" class="btn btn-quiet fg-link"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>List fotografer</a>
       <span class="hero-free">
@@ -367,6 +329,8 @@
     </div>
     </div>
   </section>
+
+  <p id="weekStat" class="week-stat">📊 Minggu Ini: <b id="weeklyGalleries">–</b> Galeri Baru • <b id="weeklyRiders">–</b> Kunjungan Rider</p>
 
   <section id="favHome" class="fav-home" aria-labelledby="favHomeTitle" hidden>
     <h2 id="favHomeTitle">Favoritmu</h2>
@@ -379,10 +343,10 @@
         <p class="kicker section-kicker">Arsip bulanan</p>
         <h2 id="albums-title" class="section-title">Pilih bulan riding-mu</h2>
       </div>
-      <a id="moreAlbums" class="btn btn-quiet more-link" href="#semua-album" hidden aria-label="Lihat semua album"><span>Lihat semua<span class="wide"> album</span></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a id="moreAlbums" class="btn btn-quiet more-link" href="#semua-album" hidden aria-label="Lihat semua galeri"><span>Lihat semua<span class="wide"> galeri</span></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
-    <div id="albumsBody"><div class="state-box">Memuat album…</div></div>
-    <noscript><div class="state-box" style="margin-top:.5rem">Aktifkan JavaScript untuk memuat album terbaru.</div></noscript>
+    <div id="albumsBody"><div class="state-box">Memuat galeri…</div></div>
+    <noscript><div class="state-box" style="margin-top:.5rem">Aktifkan JavaScript untuk memuat galeri terbaru.</div></noscript>
   </section>
   <section id="jadwal" class="jd-wrap" aria-labelledby="jd-title" hidden>
     <div class="jd-head">
@@ -394,13 +358,11 @@
       <div class="jd-skel" aria-hidden="true"></div>
     </div>
   </section>
-  <section id="howTo" class="howto" aria-labelledby="howToTitle">
-    <h2 id="howToTitle">Cara cari fotomu</h2>
-    <ol>
-      <li><button type="button" id="howDate"><b>1</b>Pilih tanggal</button></li>
-      <li><div><b>2</b><span>Buka galeri<span class="wide"> FG</span></span></div></li>
-      <li><div><b>3</b><span>Hubungi FG<span class="wide"> untuk file HD</span></span></div></li>
-    </ol>
+  <section id="latestGal" class="latest-gal" aria-labelledby="latestGalTitle" hidden>
+    <div class="latest-head"><h2 id="latestGalTitle">Galeri Terbaru</h2><span class="latest-badge">🔀 Auto Acak</span></div>
+    <p id="latestDate" class="latest-date"></p>
+    <div id="latestGrid" class="latest-grid"></div>
+    <a id="latestAll" class="btn btn-quiet latest-all" href="#semua-album">Lihat Semua Galeri Terbaru →</a>
   </section>
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
@@ -447,11 +409,11 @@
   </div>
   <div class="page-head">
     <p class="kicker section-kicker"><span class="kicker-dot" aria-hidden="true"></span>Arsip bulanan</p>
-    <div class="page-title"><h1>Semua album</h1></div>
+    <div class="page-title"><h1>Semua galeri</h1></div>
   </div>
-  <div id="allAlbumsBody"><div class="state-box">Memuat album…</div></div>
+  <div id="allAlbumsBody"><div class="state-box">Memuat galeri…</div></div>
   <footer class="site-footer">
-    Cari foto riding di jalur Cijapati (Bandung–Garut). Pilih bulan untuk melihat daftar fotografer dan sesinya. Gratis untuk rider!
+    Cari foto riding di jalur Cijapati (Bandung–Garut). Pilih bulan untuk melihat daftar fotografer dan galerinya. Gratis untuk rider!
   </footer>
   <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
     <div class="sp-head">
@@ -469,19 +431,19 @@
       <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
       Beranda
     </a>
-    <nav id="monthNav" class="month-nav" aria-label="Pilih album bulan lain"></nav>
+    <nav id="monthNav" class="month-nav" aria-label="Pilih galeri bulan lain"></nav>
   </div>
 
   <div class="page-head">
-    <p class="kicker section-kicker"><span class="kicker-dot" aria-hidden="true"></span>Album bulanan</p>
+    <p class="kicker section-kicker"><span class="kicker-dot" aria-hidden="true"></span>Galeri bulanan</p>
     <div class="page-title">
       <h1 id="albumTitle"></h1>
       <p id="albumMeta"></p>
     </div>
   </div>
 
-  <div class="filter-bar" role="search" aria-label="Filter sesi">
-    <div id="dateTabs" class="date-tabs" role="group" aria-label="Pilih tanggal sesi"></div>
+  <div class="filter-bar" role="search" aria-label="Filter galeri">
+    <div id="dateTabs" class="date-tabs" role="group" aria-label="Pilih tanggal galeri"></div>
     <div class="filters">
       <label class="field-wrap spot-field" id="spotField" hidden>
         <span class="sr-only">Filter lokasi</span>
@@ -508,7 +470,7 @@
         <svg class="ico lead" aria-hidden="true"><use href="#i-sort"/></svg>
         <button type="button" id="sortBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortList">A–Z</button>
         <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-        <div id="sortList" class="date-list" role="listbox" aria-label="Urutkan sesi" hidden></div>
+        <div id="sortList" class="date-list" role="listbox" aria-label="Urutkan galeri" hidden></div>
         <select id="fSort" hidden tabindex="-1" aria-hidden="true">
           <option value="az">Nama A–Z</option>
           <option value="za">Nama Z–A</option>
@@ -567,7 +529,7 @@
 
           <h3 class="kicker about-mt">Panduan cepat</h3>
           <ol class="about-steps">
-            <li>Pilih Bulan dan tanggal sesi.</li>
+            <li>Pilih Bulan dan tanggal galeri.</li>
             <li>Cari nama FG, lalu buka <b>Galerinya</b>.</li>
             <li>Hargai karya Fotografer. Dilarang menghapus watermark! Hubungi kontak tersedia untuk file HD terbaik.</li>
           </ol>
@@ -681,7 +643,9 @@
     if (!url || !/^https?:\/\//i.test(url)) return base;
     return url;
   }
-  function whatsappHref(wa, text) {
+  function whatsappHref(wa, name, date) {
+    const tgl = date ? ` (tanggal ${fullDate(date)})` : '';
+    const text = `Halo kang ${name}, saya lihat profil/galeri akang di web FotoCijapati. Mau tanya/cari foto galeri Sunmori kemarin${tgl}, boleh bantu cek kang? 🙏`;
     const digits = String(wa || '').replace(/\D/g, '');
     if (!digits) return '';
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
@@ -838,7 +802,7 @@
     }
     const sum = (key) => summaries.reduce((total, item) => total + item[key], 0);
     const active = new Set(summaries.flatMap((item) => item.owners || [])).size;
-    box.innerHTML = [['FG Aktif', registeredFg ?? active], ['Sesi', sum('sessions')], ['Tanggal', sum('dates')]]
+    box.innerHTML = [['FG Aktif', registeredFg ?? active], ['Galeri', sum('sessions')], ['Tanggal', sum('dates')]]
       .map(([label, value]) => `<div class="stat"><dt>${label}</dt><dd>${value}</dd></div>`)
       .join('');
     box.hidden = false;
@@ -853,10 +817,10 @@
       ? covers.map((cover, index) => `<img class="tile-cover${index > 0 ? ' stack' : ''}" src="${esc(cover)}" alt="" width="36" height="36" loading="lazy" decoding="async" style="--tile-rot:${COVER_TILT[index]}"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}>`).join('')
       : `<img class="tile-cover" src="${FC}" alt="" width="36" height="36" loading="lazy">`;
     return `<div class="album-cell${extraClass ? ' ' + extraClass : ''}">
-      <a class="album-tile" href="#album=${esc(summary.month)}" aria-label="Buka album ${esc(formatMonth(summary.month))}">
+      <a class="album-tile" href="#album=${esc(summary.month)}" aria-label="Buka galeri ${esc(formatMonth(summary.month))}">
         <div class="al-top">
           <div class="al-title">
-            <p class="al-label"><span class="kicker-dot" aria-hidden="true"></span>${/\blatest\b/.test(extraClass || '') ? 'Terbaru' : 'Album'} ${esc(year)}</p>
+            <p class="al-label"><span class="kicker-dot" aria-hidden="true"></span>${/\blatest\b/.test(extraClass || '') ? 'Terbaru' : 'Galeri'} ${esc(year)}</p>
             <h3>${esc(monthName(summary.month))}</h3>
           </div>
           <span class="al-count"><span><b>${summary.photographers}</b> FG</span><span><b>${summary.dates}</b> tanggal</span></span>
@@ -903,12 +867,12 @@
       const fgCount = $('#fgCount');
       if (fgCount) { fgCount.hidden = !people.size; fgCount.textContent = `${people.size} fotografer`; }
       $('#fgState').hidden = people.size > 0;
-      $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan sesi.';
+      $('#fgState').textContent = homeStatus === 'loading' ? 'Memuat fotografer…' : homeStatus === 'error' ? 'Data fotografer gagal dimuat. Muat ulang halaman.' : 'Belum ada fotografer dengan galeri.';
       $('#fgList').innerHTML = Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'))
         .map((fg) => {
           const cover = coverUrl(fg.cover);
-          if (!fg.sessions) return `<li>${fgStar(fg.name)}<a href="#fotografer"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>0 sesi</em><span><b>${esc(fg.name)}</b><small>Belum ada sesi</small></span></a></li>`;
-          return `<li>${fgStar(fg.name)}<a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} sesi</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`;
+          if (!fg.sessions) return `<li>${fgStar(fg.name)}<a href="#fotografer"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>0 galeri</em><span><b>${esc(fg.name)}</b><small>Belum ada galeri</small></span></a></li>`;
+          return `<li>${fgStar(fg.name)}<a href="#album=${fg.latest.slice(0, 7)}" data-fg="${esc(fg.name)}"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async" width="240" height="240"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><em>${fg.sessions} galeri</em><span><b>${esc(fg.name)}</b><small>Terakhir ${esc(dayLabel(fg.latest))}</small></span></a></li>`;
         }).join('');
       filterFg();
     };
@@ -927,7 +891,51 @@
     }
   }
 
+  /* ---------- Statistik mingguan (Senin–Minggu, WIB) ---------- */
+  function renderWeekStat() {
+    if (homeStatus !== 'ready') { $('#weeklyGalleries').textContent = '–'; return; }
+    const now = new Date(Date.now() + 7 * 36e5);
+    const today = now.toISOString().slice(0, 10);
+    const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    $('#weeklyGalleries').textContent = allItems.filter((i) => i.date >= monday && i.date <= today).length;
+  }
+  // Panggil setKunjunganRider(angka) saat data kunjungan sudah tersedia
+  window.setKunjunganRider = (n) => {
+    if (Number.isFinite(n)) $('#weeklyRiders').textContent = n.toLocaleString('id-ID');
+  };
+
+  /* ---------- Galeri Terbaru (acak sekali per muat halaman) ---------- */
+  window._latestShuffle = null;
+  function fisherYates(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function renderLatestGal() {
+    const box = $('#latestGal');
+    // Tunggu jadwal selesai dimuat; jadwal aktif selalu diutamakan
+    if (homeStatus !== 'ready' || !window._jdReady || !$('#jadwal').hidden || !allItems.length) { box.hidden = true; return; }
+    if (!window._latestShuffle) {
+      const date = allItems.reduce((max, i) => (i.date > max ? i.date : max), '');
+      window._latestShuffle = { date, items: fisherYates(allItems.filter((i) => i.date === date)) };
+    }
+    const { date, items } = window._latestShuffle;
+    $('#latestDate').textContent = `${dayLabel(date)} ${date.slice(0, 4)} · ${items.length} galeri`;
+    $('#latestAll').setAttribute('href', `#album=${date}`);
+    $('#latestGrid').innerHTML = items.slice(0, 6).map((item) => {
+      const cover = coverUrl(item.cover);
+      return `<a class="latest-card" href="${esc(safeUrl(item.link))}"><img src="${esc(cover)}" alt="" width="56" height="56" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><b>${esc(item.name)}</b><small>${esc(item.start || 'Buka galeri')}</small></a>`;
+    }).join('');
+    box.hidden = false;
+  }
+  window.renderLatestGal = renderLatestGal;
+
   function renderHome() {
+    renderWeekStat();
+    renderLatestGal();
     renderStats();
     renderHomeExtras();
     const latest = homeStatus === 'ready' ? latestSummary() : null;
@@ -936,15 +944,15 @@
 
     const body = $('#albumsBody');
     if (homeStatus === 'loading') {
-      body.innerHTML = '<div class="state-box">Memuat album…</div>';
+      body.innerHTML = '<div class="state-box">Memuat galeri…</div>';
       return;
     }
     if (homeStatus === 'error' || !summaries) {
-      body.innerHTML = `<div class="state-box"><p>Data album gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="home">Muat ulang</button></div>`;
+      body.innerHTML = `<div class="state-box"><p>Data galeri gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="home">Muat ulang</button></div>`;
       return;
     }
     if (!summaries.length) {
-      body.innerHTML = '<div class="state-box">Belum ada album. Fotografer bisa login untuk menambahkan sesi.</div>';
+      body.innerHTML = '<div class="state-box">Belum ada galeri. Fotografer bisa login untuk menambahkan galeri.</div>';
       return;
     }
     const newest = latestSummary();
@@ -953,7 +961,7 @@
     body.innerHTML = `<div class="album-grid" data-count="${shown.length}" style="--album-cols:${shown.length}">${shown.map((summary) => albumTileHtml(summary, summary === newest ? 'latest' : '')).join('')}</div>`;
     const more = $('#moreAlbums');
     more.hidden = summaries.length <= limit;
-    if (!more.hidden) more.innerHTML = `<span>Lihat semua<span class="wide"> album</span> (${summaries.length})</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>`;
+    if (!more.hidden) more.innerHTML = `<span>Lihat semua<span class="wide"> galeri</span> (${summaries.length})</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>`;
     if (!window._pcAlbumBound && typeof PC.addEventListener === 'function') {
       window._pcAlbumBound = true;
       PC.addEventListener('change', () => renderHome());
@@ -964,15 +972,15 @@
   function renderAllAlbums() {
     const body = $('#allAlbumsBody');
     if (homeStatus === 'loading') {
-      body.innerHTML = '<div class="state-box">Memuat album…</div>';
+      body.innerHTML = '<div class="state-box">Memuat galeri…</div>';
       return;
     }
     if (homeStatus === 'error' || !summaries) {
-      body.innerHTML = `<div class="state-box"><p>Data album gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="home">Muat ulang</button></div>`;
+      body.innerHTML = `<div class="state-box"><p>Data galeri gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="home">Muat ulang</button></div>`;
       return;
     }
     if (!summaries.length) {
-      body.innerHTML = '<div class="state-box">Belum ada album. Fotografer bisa login untuk menambahkan sesi.</div>';
+      body.innerHTML = '<div class="state-box">Belum ada galeri. Fotografer bisa login untuk menambahkan galeri.</div>';
       return;
     }
     body.innerHTML = `<div class="album-grid">${summaries.map((summary) => albumTileHtml(summary)).join('')}</div>`;
@@ -1006,7 +1014,7 @@
     }
     nav.innerHTML = months.map((month) => {
       const active = month === state.month;
-      return `<a class="month-chip" href="#album=${esc(month)}"${active ? ' aria-current="page"' : ''} aria-label="Album ${esc(formatMonth(month))}">${esc(formatMonthShort(month))}</a>`;
+      return `<a class="month-chip" href="#album=${esc(month)}"${active ? ' aria-current="page"' : ''} aria-label="Galeri ${esc(formatMonth(month))}">${esc(formatMonthShort(month))}</a>`;
     }).join('');
   }
 
@@ -1051,7 +1059,7 @@
     if (stale()) return;
     const mine = allItems.filter((item) => toSlug(item.name) === slug).sort((a, b) => b.date.localeCompare(a.date));
     if (!mine.length) {
-      showToast(homeStatus === 'error' ? 'Data gagal dimuat. Muat ulang halaman.' : 'Sesi fotografer ini belum ditemukan.');
+      showToast(homeStatus === 'error' ? 'Data gagal dimuat. Muat ulang halaman.' : 'Galeri fotografer ini belum ditemukan.');
       return;
     }
     const loading = openAlbum(mine[0].date.slice(0, 7));
@@ -1086,7 +1094,7 @@
       });
     }
     box.hidden = !state.fgSlug;
-    if (state.fgSlug) box.innerHTML = `<span>Sesi <b>${esc(state.fgName)}</b></span><button type="button" aria-label="Hapus filter fotografer">✕ Lihat semua</button>`;
+    if (state.fgSlug) box.innerHTML = `<span>Galeri <b>${esc(state.fgName)}</b></span><button type="button" aria-label="Hapus filter fotografer">✕ Lihat semua</button>`;
   }
 
   const FAV_KEY = 'cijapati_fav_fg';
@@ -1123,6 +1131,7 @@
     else if (hash === '#info' || hash === '#tentang') activeTab = 'info';
     else if (!/^#(album=|\/fg\/)/.test(hash)) activeTab = 'home';
     else if (activeTab === 'info') activeTab = 'home';
+    document.documentElement.dataset.tab = activeTab;
     document.querySelectorAll('#tabBar a').forEach((a) => {
       if (a.dataset.tab === activeTab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -1200,7 +1209,7 @@
   function sessionCardHtml(item) {
     const galleryUrl = safeUrl(item.link);
     const igUrl = item.ig ? instagramHref(item.ig) : '';
-    const waUrl = whatsappHref(item.wa, `Halo ${item.name}, saya lihat sesi ${fullDate(item.date)} dari Foto Cijapati.`);
+    const waUrl = whatsappHref(item.wa, item.name, item.date);
     const timeLabel = item.start && item.end ? `${item.start}–${item.end}` : (item.start || item.end);
     const cover = coverUrl(item.cover);
     const src = linkSource(galleryUrl);
@@ -1277,28 +1286,28 @@
 
     const hasFilters = Boolean(derived.activeDate !== (derived.dateOptions[0] || '') || derived.activeSpot || state.query.trim() || state.favOnly);
     $('#filterSummary').hidden = !hasFilters;
-    $('#resultCount').innerHTML = `Menampilkan <b>${derived.filtered.length}</b> dari ${state.items.length} sesi`;
+    $('#resultCount').innerHTML = `Menampilkan <b>${derived.filtered.length}</b> dari ${state.items.length} galeri`;
 
     const meta = $('#albumMeta');
     if (state.status === 'ready' && state.items.length) {
       const dayCount = new Set(state.items.map((item) => item.date)).size;
       const spots = Array.from(new Set(state.items.map((item) => item.spot).filter(Boolean)));
-      meta.innerHTML = `<b>${state.items.length}</b> sesi<i>·</i><b>${dayCount}</b> tanggal${spots.length === 1 ? `<i>·</i>${esc(spots[0])}` : ''}`;
+      meta.innerHTML = `<b>${state.items.length}</b> galeri<i>·</i><b>${dayCount}</b> tanggal${spots.length === 1 ? `<i>·</i>${esc(spots[0])}` : ''}`;
     } else {
       meta.innerHTML = '';
     }
 
     const area = $('#sessionArea');
     if (state.status === 'loading' || state.status === 'idle') {
-      area.innerHTML = '<div class="state-box">Memuat sesi…</div>';
+      area.innerHTML = '<div class="state-box">Memuat galeri…</div>';
       return;
     }
     if (state.status === 'error') {
-      area.innerHTML = `<div class="state-box"><p>Data album gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="album">${icon('rotate')}Muat ulang</button></div>`;
+      area.innerHTML = `<div class="state-box"><p>Data galeri gagal dimuat. Periksa koneksi lalu muat ulang halaman.</p><button type="button" class="btn btn-quiet" data-reload="album">${icon('rotate')}Muat ulang</button></div>`;
       return;
     }
     if (!state.items.length) {
-      area.innerHTML = '<div class="state-box">Belum ada sesi di bulan ini. Fotografer bisa login untuk menambahkan sesi baru.</div>';
+      area.innerHTML = '<div class="state-box">Belum ada galeri di bulan ini. Fotografer bisa login untuk menambahkan galeri baru.</div>';
       return;
     }
     if (!derived.filtered.length && state.favOnly) {
@@ -1308,7 +1317,7 @@
       return;
     }
     if (!derived.filtered.length) {
-      area.innerHTML = `<div class="state-box dashed"><p class="state-title">Tidak ada sesi yang cocok</p><p class="state-sub">Coba ubah tanggal, lokasi, atau nama fotografer yang kamu cari.</p><button type="button" class="btn btn-quiet" data-reset>${icon('rotate')}Reset filter</button></div>`;
+      area.innerHTML = `<div class="state-box dashed"><p class="state-title">Tidak ada galeri yang cocok</p><p class="state-sub">Coba ubah tanggal, lokasi, atau nama fotografer yang kamu cari.</p><button type="button" class="btn btn-quiet" data-reset>${icon('rotate')}Reset filter</button></div>`;
       return;
     }
     area.innerHTML = `<div class="session-grid${derived.activeDate ? ' one-date' : ''}">${derived.filtered.map(sessionCardHtml).join('')}</div>`;
@@ -1365,7 +1374,7 @@
     albumToken++;
     state.view = 'albums';
     showMain('albums');
-    document.title = 'Semua album | FOTO CIJAPATI';
+    document.title = 'Semua galeri | FOTO CIJAPATI';
     renderAllAlbums();
     scrollTo(0, 0);
   }
@@ -1383,7 +1392,7 @@
     state.fgSlug = '';
     pendingQuery = '';
     showMain('album');
-    document.title = `Album ${formatMonth(month)} | FOTO CIJAPATI`;
+    document.title = `Galeri ${formatMonth(month)} | FOTO CIJAPATI`;
     $('#albumTitle').textContent = formatMonth(month);
     $('#albumMeta').innerHTML = '';
     $('#fQuery').value = state.query;
@@ -1689,8 +1698,6 @@
       $('#homeDateBtn').setAttribute('aria-expanded', String(open));
     };
     $('#homeDateBtn').addEventListener('click', () => toggleHome($('#homeDateList').hidden));
-    // Langkah 1 tutorial membuka pilihan tanggal
-    $('#howDate').addEventListener('click', (event) => { event.stopPropagation(); toggleHome(true); $('#homeDateBtn').focus(); });
     $('#homeDateList').addEventListener('click', (event) => {
       const option = event.target.closest('[data-date]');
       if (!option) return;
@@ -1811,1576 +1818,6 @@
 })();
 </script>
 <div hidden>
-<div id="top" class="sticky top-0 z-20 bg-[#090d16]">
-<header class="weave border-b border-cyan-400/30 pt-[env(safe-area-inset-top)]">
-  <div class="hbar max-w-6xl mx-auto px-3">
-    <h1><a href="#beranda" aria-label="FOTO CIJAPATI, kembali ke beranda">FOTO CIJAPATI</a></h1>
-    <div class="hbtns">
-      <button id="btnAbout" type="button" class="btn !px-2 !py-1.5 !text-xs" aria-haspopup="dialog">Tentang</button>
-      <button id="btnLogin" class="btn !px-2 !py-1.5 !text-xs !text-cyan-300">LOGIN FG</button>
-    </div>
-  </div>
-</header>
-  <div id="filters" class="relative max-w-6xl mx-auto px-3 py-1.5">
-    <select id="fMonth" class="hidden" aria-hidden="true" tabindex="-1"></select>
-    <div class="flex gap-1 md:gap-1.5">
-      <div class="filter-fields grid grid-cols-[.9fr_1fr_1.2fr] md:grid-cols-4 gap-1 md:gap-1.5 flex-1 min-w-0 md:max-w-2xl">
-        <div class="filter-field fixed-field" aria-label="Lokasi tetap">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          <span class="sel fixed-location">Cijapati</span>
-          <select id="oFSpot" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Cijapati</option></select>
-        </div>
-        <div class="filter-field date-field">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-          <select id="oFDate" class="sel" aria-label="Pilih tanggal"><option value="">Semua tanggal</option></select>
-        </div>
-        <div class="filter-field">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><circle cx="10" cy="14" r="2"/></svg>
-          <input id="fQ" type="search" class="sel" placeholder="Cari nama FG" aria-label="Cari nama FG">
-        </div>
-        <div class="filter-field date-field">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>
-          <select id="oFSort" class="sel" aria-label="Urutkan">
-            <option value="az">Nama A–Z</option><option value="za">Nama Z–A</option><option value="time">Jam paling pagi</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div id="cal" class="hidden glass absolute left-3 top-full z-30 p-2 w-[min(20rem,calc(100%-1.5rem))] max-h-[calc(100dvh-11rem)] overflow-y-auto shadow-2xl shadow-black"></div>
-  </div>
-</div>
-
-<main class="max-w-6xl mx-auto px-3 pt-1.5">
-  <div id="home">
-    <nav class="home-nav"><button id="hAbout" type="button" class="btn !text-xs">Tentang</button><button id="hLogin" type="button" class="btn !text-xs !text-cyan-300">LOGIN FG</button></nav>
-    <section class="hero">
-      <p class="hero-kicker"><span aria-hidden="true"></span> GALERI FOTO RIDING · CIJAPATI</p>
-      <h1>FOTO CIJAPATI</h1>
-      <p class="lead">Momen riding-mu, tersimpan di sini.</p>
-      <p class="desc">Jelajahi hasil jepretan fotografer di jalur Cijapati (Bandung–Garut). Pilih bulan saat kamu riding, lalu saring berdasarkan tanggal atau nama fotografer untuk menemukan galeri yang tepat.</p>
-      <div class="hero-actions">
-        <a class="hero-cta" href="#oAlbums">Jelajahi album <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <span class="hero-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg> Gratis untuk semua rider</span>
-      </div>
-    </section>
-    <section id="oAlbums" aria-labelledby="albumsTitle">
-      <div class="section-head">
-        <div><p class="section-kicker">ARSIP BULANAN</p><h2 id="albumsTitle">Pilih bulan riding-mu</h2></div>
-        <p class="section-note">Buka album untuk melihat daftar sesi dan fotografer yang tersedia.</p>
-      </div>
-      <p id="homeStatus" class="text-slate-400 py-6 text-center">Memuat album…</p><div id="albumGrid"></div>
-    </section>
-  </div>
-  <div id="katalog">
-  <a class="backhome" href="#beranda"><span aria-hidden="true">‹</span> Kembali ke semua album</a>
-  <section class="catalog-intro" aria-labelledby="catalogTitle">
-    <div>
-      <p class="catalog-kicker">GALERI FOTO · CIJAPATI</p>
-      <h2 id="catalogTitle">Temukan sesi fotografer</h2>
-      <p>Atur tanggal atau cari nama FG untuk menemukan foto terbaikmu. Setelah itu, buka galeri fotografer pilihanmu.</p>
-    </div>
-    <div class="catalog-side-note"><span>GRATIS UNTUK RIDER</span><small>Temukan galeri, pilih foto, dan hubungi fotografer.</small></div>
-  </section>
-  <p id="status" class="text-center text-slate-400 py-8">Memuat…</p>
-  <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2"></div>
-  <div id="more" style="height:1px" aria-hidden="true"></div>
-  </div>
-  
-  <footer class="max-w-2xl mx-auto text-center text-xs leading-relaxed text-slate-400 py-6 space-y-2">
-    <p>Cari foto Riding di jalur Cijapati (Bandung–Garut). Filter galeri berdasarkan tanggal dan nama fotografer. Gratis untuk rider!</p>
-  </footer>
-  <section id="sponsors" class="sp-wrap" aria-labelledby="sp-title">
-    <div class="sp-head">
-      <h2 id="sp-title">Partner &amp; Sponsor</h2>
-      <a id="spPitch" class="sp-pitch" href="https://wa.me/6285156789012?text=Halo%20Admin%20Foto%20Cijapati%2C%20saya%20tertarik%20menjadi%20Partner%2FSponsor%20di%20web." target="_blank" rel="noopener">Ajukan Sponsor →</a>
-    </div>
-    <div id="spCards" class="sp-grid"></div>
-  </section>
-  <p class="site-copy">© 2026 Foto Cijapati by Bear Motoshoot. All rights reserved</p>
-</main>
-
-<dialog id="tentang" aria-labelledby="oAboutTitle">
-  <div class="about-head"><h2 id="oAboutTitle">Tentang</h2><button id="oAboutClose" type="button" class="btn !py-1">Tutup</button></div>
-  <div class="about-body">
-    <section>
-      <h3>Tentang Web</h3>
-      <p>Dikembangkan oleh <b class="text-cyan-300">Bear Motoshoot</b> agar rider bisa menemukan foto terbaiknya dengan cepat dari para fotografer Cijapati.</p>
-      <h3>Panduan Cepat</h3>
-      <ol class="list-decimal marker:text-cyan-300">
-        <li>Pilih Bulan dan tanggal sesi.</li>
-        <li>Cari nama FG, lalu buka <b>Galerinya</b>.</li>
-        <li>Hargai karya Fotografer. Dilarang menghapus watermark! Hubungi kontak tersedia untuk file HD terbaik.</li>
-      </ol>
-      <button id="btnCopyLink" type="button" class="btn w-full !text-cyan-300">Salin link web</button>
-    </section>
-    <section>
-      <h3>Dukung Pengembangan Web</h3>
-      <p>Layanan ini gratis dipakai kapan saja. Jika merasa terbantu, dukungan sukarela Anda sangat berarti untuk operasional web lewat QRIS atau rekening di bawah ini.</p>
-      <div id="support">Memuat…</div>
-    </section>
-  </div>
-</dialog>
-
-
-
-
-
-
-</div>
-<dialog id="dlg">
-  <div class="flex justify-between items-center mb-3"><h2 id="dTitle" class="fit text-lg font-bold"></h2><div class="flex gap-2 shrink-0"><button id="dOut" type="button" class="btn !py-1 text-rose-300 hidden">Keluar</button><button id="dClose" class="btn !py-1">Tutup</button></div></div>
-  <p id="msg" role="status" class="text-sm text-cyan-300 mb-2"></p>
-  <div id="dBody" class="space-y-3"></div>
-</dialog><dialog id="zoom">
-  <div class="flex justify-between gap-2 mb-3"><button id="qDown" type="button" class="btn cta">Unduh gambar</button><button id="qClose" type="button" class="btn">Tutup</button></div>
-  <img id="qImg" alt="QRIS support developer" class="w-full max-h-[70dvh] object-contain bg-white rounded-lg">
-</dialog><div id="oToast" role="status" class="hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 w-max max-w-[90vw] rounded-lg bg-cyan-300 text-slate-950 text-sm font-semibold px-4 py-2 shadow-lg"></div>
-<script>
-(() => {
-
-const API = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://cijapati-api.beruang.workers.dev'; // tanpa garis miring di akhir
-let changed = false;
-const realFetch = window.fetch;
-const fetch = (url, opt) => { if (opt?.method && opt.method !== 'GET' && !/\/api\/(login|register)$/.test(url)) changed = true; return realFetch(url, opt); };
-const CDN = 'https://cdn.fotocijapati.my.id'; // gambar langsung dari R2
-// Daftar sesi (JSON) lewat Worker agar sesi tersembunyi disaring
-const DATA = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname) ? '' : 'https://fotocijapati.my.id';
-const $ = s => document.querySelector(s);
-// Nama selalu satu baris: huruf diperkecil bila tidak muat
-const fitText = el => {
-  el.style.fontSize = '';
-  if (!el.clientWidth) return; // masih tersembunyi, diukur saat tampil
-  for (let size = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > el.clientWidth && size > 8; ) el.style.setProperty('font-size', (size -= .5) + 'px', 'important');
-};
-const fitSizes = new ResizeObserver(list => list.forEach(({ target: el }) => {
-  const key = el.clientWidth + '|' + el.textContent;
-  if (el.dataset.fit !== key) { el.dataset.fit = key; fitText(el); }
-}));
-const watchFit = () => document.querySelectorAll('.fit').forEach(el => fitSizes.observe(el));
-new MutationObserver(() => { watchFit(); document.querySelectorAll('#dTitle').forEach(fitText); }).observe(document.body, { childList: true, subtree: true });
-watchFit();
-document.fonts?.ready.then(() => document.querySelectorAll('.fit').forEach(fitText));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const dmy = d => new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtDate = d => { const t = new Date(d + 'T00:00'); return t.toLocaleDateString('id-ID', { weekday: 'short' }) + ', ' + t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
-const pad = n => String(n).padStart(2, '0');
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-const TIMES = Array.from({ length: 27 }, (_, i) => `${pad((i + 10) >> 1)}:${i % 2 ? '30' : '00'}`); // 05:00 - 18:00
-const SESSION_START_TIMES = ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00'];
-const SESSION_END_TIMES = ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00'];
-const timeField = (name, label, v, keep) => { let options = name === 'start' ? SESSION_START_TIMES : SESSION_END_TIMES; if (keep && v && !options.includes(v)) options = [...options, v].sort(); /* jam lama tidak berubah saat diedit */ const def = options.includes(v) ? v : options[0]; return `<label class="block text-sm">${label}<select class="inp mt-1" name="${name}" required>${options.map(t => `<option ${t === def ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`; };
-// Mini kalender (Senin di kolom pertama). marks = tanggal yang punya sesi
-function calendar(box, { view, selected, marks, onPick, onNav, all, maxDate }) {
-  const [y, m] = view.split('-').map(Number);
-  const gap = (new Date(y, m - 1, 1).getDay() + 6) % 7, len = new Date(y, m, 0).getDate();
-  box.innerHTML = `<div class="flex items-center justify-between mb-1"><button type="button" class="btn !py-1" data-nav="-1" aria-label="Bulan sebelumnya">‹</button><b>${fmtMonth(view)}</b><button type="button" class="btn !py-1" data-nav="1" aria-label="Bulan berikutnya">›</button></div>
-    <div class="grid grid-cols-7 text-center">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<span class="text-xs text-slate-400">${d}</span>`).join('')}${'<span></span>'.repeat(gap)}${Array.from({ length: len }, (_, i) => {
-      const d = `${view}-${pad(i + 1)}`;
-      const dis = maxDate && d > maxDate;
-      return `<button type="button" data-day="${d}" ${dis ? 'disabled aria-disabled="true"' : ''} class="day ${dis ? 'opacity-30 cursor-not-allowed pointer-events-none' : d === selected ? '!bg-cyan-400 text-slate-950 font-bold' : d === today() ? 'ring-1 ring-cyan-500' : ''}">${i + 1}${marks?.has(d) ? '<i class="absolute bottom-1 left-1/2 -ml-0.5 w-1 h-1 rounded-full bg-cyan-300"></i>' : ''}</button>`;
-    }).join('')}</div>${all ? '<button type="button" data-day="" class="btn w-full mt-2">Semua tanggal bulan ini</button>' : ''}`;
-  box.onclick = e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    e.stopPropagation();
-    if (b.dataset.nav) { const n = new Date(y, m - 1 + +b.dataset.nav, 1); onNav(`${n.getFullYear()}-${pad(n.getMonth() + 1)}`); }
-    else onPick(b.dataset.day);
-  };
-}
-const fmtMonth = m => new Date(m + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-const BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><path d="M0 10L10 0" stroke="#334155"/></svg>');
-window.BLANK = BLANK; // dipakai atribut onerror pada gambar
-const img = (k, cls) => `<img src="${esc(CDN + '/' + k)}" loading="lazy" decoding="async" width="240" height="240" alt="" onerror="this.onerror=null;this.src=BLANK" class="aspect-square object-cover ${cls}">`;
-const OWNER_USERNAME = 'bearmotoshoot';
-let token = localStorage.getItem('cjToken'), me = JSON.parse(localStorage.getItem('cjUser') || 'null');
-let mySort = 'new', monthFailed = false, myMonth = 'latest', adminMonth = 'latest', adminTab = 'acc', SPOTS = [], queue = [], items = [], date = '', cropper, mine = [], editing;
-let sessionWarnTimer, sessionEndTimer;
-const isOwner = () => String(me?.username || '').toLowerCase() === OWNER_USERNAME;
-function tokenClaims(value = token) {
-  try {
-    const part = value.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
-    const raw = atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='));
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
-  } catch { return null; }
-}
-function scheduleSessionTimers() {
-  clearTimeout(sessionWarnTimer); clearTimeout(sessionEndTimer);
-  const claims = tokenClaims(), exp = Number(claims?.exp);
-  // Token versi lama tidak membawa waktu login awal; minta login sekali saat migrasi.
-  if (!claims || claims.sv !== 2 || !Number.isFinite(claims.iat) || claims.exp - claims.iat !== 6 * 60 * 60 * 1000) {
-    token = me = null;
-    localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'LOGIN FG';
-    return;
-  }
-  if (!Number.isFinite(exp)) return;
-  const remaining = exp - Date.now();
-  if (remaining <= 0) {
-    token = me = null;
-    localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'LOGIN FG';
-    return;
-  }
-  if (remaining > 10 * 60 * 1000) sessionWarnTimer = setTimeout(() => {
-    if (token) toast('Sesi akan berakhir dalam 10 menit. Simpan pekerjaan Anda.');
-  }, remaining - 10 * 60 * 1000);
-  sessionEndTimer = setTimeout(() => {
-    token = me = null;
-    localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser');
-    $('#btnLogin').textContent = 'LOGIN FG';
-    if ($('#dlg').open) $('#dlg').close();
-    toast('Sesi telah berakhir setelah 6 jam. Silakan login kembali.');
-  }, remaining);
-}
-
-async function call(path, method = 'GET', body, auth = token && 'Bearer ' + token) {
-  const headers = auth ? { Authorization: auth } : {};
-  if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
-  const r = await fetch(API + '/api/' + path, { method, headers, body });
-  const d = await r.json().catch(() => ({ error: 'Server tidak merespons' }));
-  if (!r.ok) { if (r.status === 401 && auth?.startsWith('Bearer')) logout(); throw new Error(d.error); }
-  return d;
-}
-// Menjalankan aksi: kunci tombol, tampilkan pesan bila gagal
-async function run(btn, fn) {
-  if (btn) btn.disabled = true;
-  say('Memproses…');
-  try { await fn(); } catch (e) { say(e.message); }
-  if (btn) btn.disabled = false;
-}
-const say = t => $('#msg').textContent = t || '';
-const data = f => Object.fromEntries(new FormData(f));
-function open(title, html) {
-  cropper?.destroy(); cropper = null;
-  $('#dlg').classList.remove('big'); $('#dBody').onclick = null;
-  $('#dOut').classList.add('hidden');
-  $('#dTitle').textContent = title; $('#dBody').innerHTML = html; say('');
-  if (!$('#dlg').open) $('#dlg').showModal();
-}
-
-/* ---------- Publik ---------- */
-let MONTHS = [];
-async function loadIndex(fresh) {
-  try {
-    const res = await fetch(DATA + '/cijapati-dir/index.json', { cache: fresh ? 'reload' : 'no-cache' });
-    if (!res.ok) throw new Error();
-    const { months } = await res.json(), keep = $('#fMonth').value;
-    MONTHS = months;
-    $('#fMonth').innerHTML = months.map(m => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join('');
-    renderAlbums(fresh);
-    if (!months.length) { $('#status').textContent = 'Belum ada sesi. Fotografer bisa login untuk menambahkan.'; return; }
-    if (months.includes(keep)) $('#fMonth').value = keep;
-    if (!document.body.classList.contains('landing')) return loadMonth(fresh);
-  } catch { $('#status').textContent = $('#homeStatus').textContent = 'Data gagal dimuat. Periksa koneksi lalu muat ulang.'; }
-}
-function renderAlbums(fresh) {
-  $('#homeStatus').textContent = MONTHS.length ? '' : 'Belum ada album. Fotografer bisa login untuk menambahkan sesi.';
-  $('#albumGrid').innerHTML = MONTHS.map(m => `<a class="album" href="#album=${esc(m)}"><img src="/fc.webp" alt="" width="520" height="520" loading="lazy"><span><b>${esc(fmtMonth(m))}</b><small data-m="${esc(m)}">Buka album</small></span></a>`).join('');
-  MONTHS.forEach(async m => {
-    try {
-      const r = await fetch(`${DATA}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
-      if (!r.ok) return;
-      const list = (await r.json()).items, el = document.querySelector(`[data-m="${m}"]`);
-      if (el) el.textContent = `${new Set(list.map(x => x.name)).size} fotografer, ${new Set(list.map(x => x.date)).size} tanggal`;
-    } catch {}
-  });
-}
-async function loadMonth(fresh) {
-  monthFailed = false;
-  $('#status').textContent = 'Memuat…'; $('#grid').innerHTML = ''; queue = [];
-  try {
-    const m = $('#fMonth').value, r = await fetch(`${DATA}/cijapati-dir/${m}.json`, { cache: fresh ? 'reload' : 'no-cache' });
-    if (!r.ok && r.status !== 404) throw new Error(); // 404 = bulan belum ada sesi
-    items = r.ok ? (await r.json()).items : [];
-    date = '';
-    const spot = $('#oFSpot').value, spots = [...new Set(items.map(x => x.spot))].sort();
-    $('#oFSpot').innerHTML = `<option value="">Cijapati</option>` + spots.map(s => `<option>${esc(s)}</option>`).join('');
-    if (spots.includes(spot)) $('#oFSpot').value = spot;
-    render();
-  } catch { monthFailed = true; items = []; queue = []; $('#status').textContent = 'Data bulan ini gagal dimuat.'; }
-}
-// Dropdown tanggal hanya berisi tanggal yang ada datanya (mengikuti lokasi terpilih)
-function fillDates() {
-  const spot = $('#oFSpot').value, count = {};
-  items.forEach(x => { if (!spot || x.spot === spot) count[x.date] = (count[x.date] || 0) + 1; });
-  if (date && !count[date]) date = '';
-  $('#oFDate').innerHTML = `<option value="">Semua tanggal</option>` + Object.keys(count).sort().reverse()
-    .map(d => `<option value="${esc(d)}">${esc(fmtDate(d))} (${count[d]})</option>`).join('');
-  $('#oFDate').value = date;
-}
-function render() {
-  fillDates();
-  const q = $('#fQ').value.trim().toLowerCase(), spot = $('#oFSpot').value;
-  const list = items.filter(x => (!date || x.date === date) && (!spot || x.spot === spot) && x.name.toLowerCase().includes(q))
-    .sort((a, b) => SORTS[$('#oFSort').value](a, b));
-  $('#status').textContent = monthFailed ? 'Data bulan ini gagal dimuat.' : list.length ? '' : 'Tidak ada sesi yang cocok. Ubah tanggal, spot, atau nama.';
-  queue = list; showList();
-}
-function card(x) {
-    const hi = `Halo ${x.name}, saya lihat sesi ${fmtDate(x.date)} dari Foto Cijapati.`;
-    const chat = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg>';
-    const cam = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
-    const day = new Date(x.date + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
-    return `<article class="card glass min-w-0">
-      <a class="card-cover relative shrink-0" href="${esc(x.link)}" aria-label="Buka galeri ${esc(x.name)}">${img(x.cover, 'rounded-lg')}
-      </a>
-      <div class="card-content min-w-0">
-        <div class="card-info min-w-0">
-          <h2 class="fit fgname font-semibold text-white">${esc(x.name)}</h2>
-          <div class="card-meta">
-            <span class="date"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(day)}</span>
-          </div>
-          <p class="card-time"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Jam sesi</span><b>${esc(x.start)}–${esc(x.end)}</b></p>
-        </div>
-        <div class="card-actions">
-          <a class="go" href="${esc(x.link)}">Lihat galeri <span aria-hidden="true">→</span></a>
-          <a class="ico bg-gradient-to-br from-emerald-400 to-green-600" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(hi)}">${chat}</a>
-          ${x.ig ? `<a class="ico bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" href="https://instagram.com/${esc(x.ig)}">${cam}</a>` : ''}
-        </div>
-      </div></article>`;
-}
-$('#fMonth').onchange = () => { shown = STEP; loadMonth(); };
-let timer;
-$('#oFSpot').onchange = () => { shown = STEP; render(); };
-$('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { shown = STEP; render(); }, 200); };
-
-// Daftar dimuat bertahap: 20 sesi berikutnya muncul saat digulir mendekati bawah
-const STEP = 20;
-let shown = STEP;
-function showList() {
-  $('#grid').innerHTML = queue.slice(0, shown).map(card).join('');
-  watchMore();
-}
-const moreObserver = new IntersectionObserver(([e]) => {
-  if (!e.isIntersecting || shown >= queue.length) return;
-  $('#grid').insertAdjacentHTML('beforeend', queue.slice(shown, shown + STEP).map(card).join(''));
-  shown += STEP;
-  watchMore();
-}, { rootMargin: '400px' });
-// Diamati ulang agar tetap memuat bila penanda masih terlihat (layar tinggi)
-function watchMore() { moreObserver.unobserve($('#more')); moreObserver.observe($('#more')); }
-
-const wide = matchMedia('(min-width:768px)'), compact = matchMedia('(max-width:420px)');
-wide.onchange = () => { if ($('#fMonth').value) render(); };
-compact.onchange = () => { $('#fQ').placeholder = compact.matches ? 'Cari FG' : 'Cari nama FG'; if ($('#fMonth').value) render(); };
-$('#fQ').placeholder = compact.matches ? 'Cari FG' : 'Cari nama FG';
-
-// Pilihan urutan diingat di perangkat
-const SORTS = {
-  az: (a, b) => a.name.localeCompare(b.name, 'id') || b.date.localeCompare(a.date),
-  za: (a, b) => b.name.localeCompare(a.name, 'id') || b.date.localeCompare(a.date),
-  time: (a, b) => a.start.localeCompare(b.start) || b.date.localeCompare(a.date)
-};
-$('#oFSort').value = SORTS[localStorage.getItem('cjSort')] ? localStorage.getItem('cjSort') : 'az';
-$('#oFSort').onchange = () => { localStorage.setItem('cjSort', $('#oFSort').value); shown = STEP; render(); toast('Urutan: ' + $('#oFSort').selectedOptions[0].text); };
-async function loadSpots(fresh) {
-  try {
-    const r = await fetch(API + '/api/spots', fresh ? { cache: 'reload' } : {});
-    if (r.ok) SPOTS = (await r.json()).spots;
-  } catch {}
-}
-$('#oFDate').onchange = () => { date = $('#oFDate').value; shown = STEP; render(); };
-
-/* ---------- Tentang ---------- */
-let toastTimer;
-function toast(t) {
-  const el = $('#oToast');
-  ($('#zoom').open ? $('#zoom') : $('#dlg').open ? $('#dlg') : $('#tentang').open ? $('#tentang') : document.body).append(el); // dialog menutupi elemen di luarnya
-  el.textContent = t; el.classList.remove('hidden');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
-}
-const about = $('#tentang');
-const showAbout = () => { if (!about.open) about.showModal(); };
-$('#btnAbout').onclick = showAbout;
-$('#oAboutClose').onclick = () => about.close();
-about.onclick = e => {
-  const r = about.getBoundingClientRect();
-  if (e.target === about && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) about.close();
-}; // ketuk area luar untuk menutup
-about.onclose = () => { document.body.append($('#oToast')); if (location.hash === '#tentang') history.replaceState(null, '', location.pathname + location.search); };
-
-let supports = [];
-async function loadAbout(fresh) {
-  const box = $('#support');
-  try {
-    const r = await fetch(API + '/api/about', fresh ? { cache: 'reload' } : {});
-    if (!r.ok) throw 0;
-    const d = await r.json();
-    supports = d.supports || [];
-    box.innerHTML = (d.qris ? `<div class="text-center"><button type="button" data-zoom aria-label="Perbesar QRIS"><img src="${esc(d.qris)}" alt="QRIS support developer" class="w-48 mx-auto rounded-lg bg-white p-1"></button>
-        <p class="text-xs text-slate-400 my-1">Ketuk gambar untuk memperbesar</p><button type="button" class="btn !text-cyan-300" data-down>Unduh QRIS</button></div>` : '')
-      + supports.map((s, i) => `<div class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 p-2.5">
-        <div class="flex-1 min-w-0"><p class="text-xs text-slate-400">${esc(s.label)}</p><p class="font-semibold text-base text-white break-all">${esc(s.number)}</p>${s.holder ? `<p class="text-xs text-slate-400">a.n. ${esc(s.holder)}</p>` : ''}</div>
-        <button type="button" class="btn shrink-0 !text-cyan-300" data-copy="${i}">Salin nomor</button></div>`).join('')
-      || '<p class="text-slate-400">Metode support belum tersedia.</p>';
-    if (d.qris) $('#qImg').src = d.qris;
-  } catch { box.innerHTML = '<p class="text-slate-400">Data support gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>'; }
-}
-async function downloadQris() {
-  try {
-    const r = await fetch($('#qImg').src, { cache: 'reload' });
-    if (!r.ok) throw 0;
-    const file = await r.blob(), a = document.createElement('a');
-    a.href = URL.createObjectURL(file);
-    a.download = 'qris-rekap-cijapati.' + (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  } catch { // host gambar luar yang menolak unduhan langsung
-    if (!$('#zoom').open) $('#zoom').showModal();
-    toast('Tekan lama gambar untuk menyimpan');
-  }
-}
-$('#support').onclick = async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if ('zoom' in b.dataset) return $('#zoom').showModal();
-  if ('down' in b.dataset) return downloadQris();
-  const no = supports[b.dataset.copy].number;
-  try { await navigator.clipboard.writeText(no.replace(/[\s-]/g, '')); toast('Nomor tersalin'); }
-  catch { prompt('Salin nomor ini', no); }
-};
-$('#btnCopyLink').onclick = async () => {
-  const link = location.origin + '/'; // tanpa #tentang, penerima langsung ke katalog
-  try { await navigator.clipboard.writeText(link); toast('Link tersalin'); }
-  catch { prompt('Salin link ini', link); }
-};
-$('#qDown').onclick = downloadQris;
-$('#qClose').onclick = () => $('#zoom').close();
-
-/* ---------- Tab di dalam dialog ---------- */
-const tabBar = list => `<div class="tabs" role="tablist">${list.map(([k, t]) => `<button type="button" role="tab" class="tab" data-pane="${k}">${t}</button>`).join('')}</div>`;
-async function adminSchedule() {
-  const f = $('#jdForm'), box = $('#jdAdmin'), cal = $('#jdCal');
-  if (!f) return;
-  try {
-    const list = (await call('admin/schedule')).items;
-    const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-    let pick = '', month = today.slice(0, 7);
-    const marks = new Set(list.map(x => x.date));
-    const draw = () => {
-      calendar(cal, { view: month, selected: pick, marks, onNav: m => { month = m; draw(); }, onPick: d => d < today ? say('Tanggal sudah lewat') : choose(d) });
-      cal.querySelectorAll('[data-day]').forEach(b => { if (b.dataset.day < today) b.style.opacity = .3; });
-      $('#jdPick').textContent = pick ? pick.split('-').reverse().join('/') : 'DD/MM/YYYY';
-    };
-    const choose = d => {
-      say(''); pick = d; month = d.slice(0, 7);
-      const x = list.find(x => x.date === d);
-      f.start.value = x?.start || '06:00'; f.end.value = x?.end || '12:00'; f.show.checked = !x?.hidden;
-      draw(); openCal(false);
-    };
-    const openCal = on => { cal.classList.toggle('hidden', !on); $('#jdOpen').setAttribute('aria-expanded', on); };
-    $('#jdOpen').onclick = () => openCal(cal.classList.contains('hidden'));
-    openCal(false);
-    f.onclick = e => { if (!e.composedPath().some(n => n.classList?.contains('jd-datewrap'))) openCal(false); };
-    f.onkeydown = e => { if (e.key === 'Escape' && !cal.classList.contains('hidden')) { e.preventDefault(); openCal(false); $('#jdOpen').focus(); } };
-    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    const act = (attr, label, d, cls = '') => `<button type="button" class="btn jd-ic ${cls}" ${attr} aria-label="${label}" title="${label}">${svg(d)}</button>`;
-    const EYE = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z';
-    const send = (btn, body) => run(btn, async () => { await call('admin/schedule', 'POST', body); say('Jadwal diperbarui'); await adminSchedule(); window.loadJadwal(); });
-    box.innerHTML = list.map((x, k) => `<div class="row"><p class="text-xs"><b>${esc(fmtDate(x.date))}</b><br>${esc(x.start || '–')}–${esc(x.end || '–')} · ${x.users.length} FG${x.hidden ? ' · <em>Tersembunyi</em>' : ''}</p>${act(`data-t="${k}"`, x.hidden ? 'Tampilkan' : 'Sembunyikan', x.hidden ? EYE + 'M4 4l16 16' : EYE)}${act(`data-e="${k}"`, 'Edit', 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4')}${act(`data-x="${k}"`, 'Hapus', 'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5', 'text-rose-300')}</div>`).join('') || '<p class="text-xs text-slate-400">Belum ada jadwal.</p>';
-    box.onclick = e => {
-      const btn = e.target.closest('button'); if (!btn) return;
-      const { t, e: ed, x } = btn.dataset;
-      if (ed) { choose(list[ed].date); f.scrollIntoView({ block: 'nearest' }); }
-      if (t) { const s = list[t]; if (!s.start) { choose(s.date); return say('Isi waktu lalu simpan'); } send(btn, { date: s.date, start: s.start, end: s.end, hidden: !s.hidden }); }
-      if (x && confirm('Hapus jadwal ini beserta data kehadirannya?')) send(btn, { date: list[x].date, remove: true });
-    };
-    f.onsubmit = e => {
-      e.preventDefault();
-      if (!pick) return say('Atur tanggal dulu');
-      if (f.end.value <= f.start.value) return say('Jam selesai harus setelah jam mulai');
-      send(e.submitter, { date: pick, start: f.start.value, end: f.end.value, hidden: !f.show.checked });
-    };
-    draw();
-  } catch (e) { say(e.message); }
-}
-function fgServices() {
-  const foto = $('#svFoto'), video = $('#svVideo');
-  if (!foto) return;
-  const show = () => { foto.checked = me.foto !== false; video.checked = me.video !== false; };
-  const save = async () => {
-    foto.disabled = video.disabled = true;
-    try {
-      saveMe((await call('me/services', 'PUT', { foto: foto.checked, video: video.checked })).user);
-      say('Layanan booking tersimpan'); window.loadJadwal();
-    } catch (e) { say(e.message); }
-    show(); foto.disabled = video.disabled = false;
-  };
-  show();
-  foto.onchange = video.onchange = save;
-  call('me').then(r => { saveMe(r.user); show(); }).catch(() => {});
-}
-async function fgSchedule() {
-  const box = $('#jdMine');
-  if (!box) return;
-  try {
-    const list = (await call('me/schedule')).items;
-    box.innerHTML = list.map((x, k) => `<div class="row"><p class="flex-1 text-xs"><b>${esc(fmtDate(x.date))}</b><br>${x.start ? `${esc(x.start)}–${esc(x.end)} WIB` : ''}</p><button type="button" class="btn sm ${x.hadir ? 'cta' : ''}" data-h="${k}" aria-pressed="${x.hadir}">${x.hadir ? '✓ Hadir' : 'Tandai hadir'}</button></div>`).join('') || '<p class="text-slate-400 text-sm">Belum ada jadwal dari admin.</p>';
-    box.onclick = e => {
-      const x = list[e.target.dataset.h];
-      if (x) run(e.target, async () => { await call('me/schedule', 'PUT', { date: x.date, hadir: !x.hadir }); await fgSchedule(); window.loadJadwal(); });
-    };
-  } catch (e) { box.textContent = e.message; }
-}
-function panes(active, onShow) {
-  const show = name => {
-    document.querySelectorAll('[data-pane]').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === name));
-    document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('hidden', !p.dataset.panel.split(' ').includes(name)));
-    onShow?.(name);
-  };
-  document.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => { say(''); show(b.dataset.pane); });
-  show(active);
-}
-
-// Nama FG wajib diawali huruf (bukan simbol, angka, emoji, atau spasi)
-function letterFirst(input) {
-  const check = () => input.setCustomValidity(!input.value || /^\p{L}/u.test(input.value) ? '' : 'Nama harus diawali huruf, bukan simbol atau angka.');
-  input.addEventListener('input', () => { check(); input.reportValidity(); });
-  check();
-}
-
-/* ---------- Login & daftar ---------- */
-const field = (name, label, type = 'text', value = '', extra = 'required') =>
-  `<label class="block text-sm">${label}<input class="inp mt-1" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
-function auth(reg) {
-  open(reg ? 'Daftar Akun Fotografer' : 'LOGIN FG', `<form id="fa" class="space-y-3">
-    ${reg ? field('username', 'Username (tanpa spasi)', 'text', '', 'required autocapitalize="none" autocomplete="username" spellcheck="false"') + '<p id="uWarn" role="alert" class="hidden text-xs text-rose-300">Username tidak boleh pakai spasi.</p>' + field('name', 'Nama brand/fotografer') + field('wa', 'Nomor WhatsApp', 'tel') + field('ig', 'Username Instagram', 'text', '', '')
-      : field('id', 'Username atau nomor WA')}
-    ${field('password', 'Password', 'password', '', reg ? 'required minlength="6"' : 'required')}
-    <button class="btn cta w-full">${reg ? 'Daftar' : 'Masuk'}</button></form>
-    <button id="swap" class="text-sm text-cyan-300 underline">${reg ? 'Sudah punya akun? Masuk' : 'Daftar Akun Fotografer'}</button>`);
-  $('#swap').onclick = () => auth(!reg);
-  if (reg) letterFirst($('#fa [name=name]'));
-  if (reg) $('#fa [name=username]').oninput = e => {
-    const bad = /\s/.test(e.target.value.trim()) || e.target.value.startsWith(' ');
-    e.target.setCustomValidity(bad ? 'Username tidak boleh pakai spasi' : '');
-    $('#uWarn').classList.toggle('hidden', !bad);
-  };
-  $('#fa').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
-    const d = await call(reg ? 'register' : 'login', 'POST', data(e.target), null);
-    if (d.pending) { auth(); return say('Pendaftaran terkirim. Akun bisa dipakai setelah disetujui developer.'); }
-    saveToken(d.token); saveMe(d.user);
-    if (/^\/admin\/?$/.test(location.pathname) && isOwner()) await adminPanel();
-    else { dashboard(); if (/^\/admin\/?$/.test(location.pathname) && !isOwner()) say('Akses admin hanya untuk owner Bear Motoshoot.'); }
-  }); };
-}
-function saveToken(t) { token = t; localStorage.setItem('cjToken', t); scheduleSessionTimers(); }
-function saveMe(u) { me = u; localStorage.setItem('cjUser', JSON.stringify(u)); $('#btnLogin').textContent = 'Dashboard'; }
-function logout() { clearTimeout(sessionWarnTimer); clearTimeout(sessionEndTimer); token = me = null; localStorage.removeItem('cjToken'); localStorage.removeItem('cjUser'); $('#btnLogin').textContent = 'LOGIN FG'; auth(); }
-
-const monthOptions = r => '<option value="all">Semua bulan</option>' + r.months.map(m => `<option value="${esc(m)}" ${m === r.month ? 'selected' : ''}>${esc(fmtMonth(m))}</option>`).join('');
-
-/* ---------- Logo FG ---------- */
-// Cropper baru diunduh saat fotografer memilih logo
-let cropperReady;
-const addAsset = (tag, props) => new Promise((ok, fail) => {
-  const el = Object.assign(document.createElement(tag), props, { crossOrigin: 'anonymous', onload: ok });
-  el.onerror = () => { el.remove(); fail(new Error()); };
-  document.head.append(el);
-});
-const loadCropper = () => cropperReady ||= Promise.all([
-  addAsset('link', { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css', integrity: 'sha384-6LFfkTKLRlzFtgx8xsWyBdKGpcMMQTkv+dB7rAbugeJAu1Ym2q1Aji1cjHBG12Xh' }),
-  addAsset('script', { src: 'https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js', integrity: 'sha384-jrOgQzBlDeUNdmQn3rUt/PZD+pdcRBdWd/HWRqRo+n2OR2QtGyjSaJC0GiCeH+ir' })
-]).catch(e => { cropperReady = null; throw e; });
-function showLogo() {
-  if (!me?.logo || !$('#preview')) return;
-  $('#preview').src = CDN + '/' + me.logo;
-  $('#preview').classList.remove('hidden');
-  $('#logoInfo').textContent = 'Logo ini menjadi sampul sesi Anda.';
-}
-async function refreshMe() { saveMe((await call('me')).user); }
-// Potong persegi lalu kompres ke WebP 216x216 di perangkat, baru diunggah
-function logoForm() {
-  refreshMe().then(showLogo).catch(() => {});
-  $('#file').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    cropper?.destroy(); cropper = null;
-    try { await loadCropper(); } catch { e.target.value = ''; return say('Alat potong logo gagal dimuat. Periksa koneksi, lalu pilih lagi.'); }
-    if (!e.target.isConnected || e.target.files[0] !== f) return;
-    $('#cropBox').classList.remove('hidden');
-    const src = $('#src');
-    // viewMode 0: logo lebar bisa diperkecil agar muat utuh di kotak persegi
-    src.onload = () => cropper = new Cropper(src, { aspectRatio: 1, viewMode: 0, dragMode: 'move', autoCropArea: 1 });
-    src.onerror = () => say('Foto tidak bisa dibaca. Pakai JPG atau PNG.');
-    src.src = URL.createObjectURL(f);
-  };
-  $('#apply').onclick = e => run(e.target, async () => {
-    if (!cropper) throw new Error('Logo belum siap, coba lagi');
-    const c = cropper.getCroppedCanvas({ width: 216, height: 216, fillColor: '#0f172a', imageSmoothingQuality: 'high' });
-    const to = (type, q) => new Promise(r => c.toBlob(r, type, q));
-    let q = 0.8, type = 'image/webp', out = await to(type, q);
-    if (out.type !== type) { type = 'image/jpeg'; out = await to(type, q); } // browser tanpa encoder WebP
-    while (out.size > 20000 && q > 0.45) out = await to(type, q -= 0.1);
-    const fd = new FormData(); fd.set('logo', out, 'logo');
-    saveMe((await call('me/logo', 'POST', fd)).user);
-    cropper.destroy(); cropper = null;
-    $('#cropBox').classList.add('hidden'); $('#file').value = '';
-    showLogo(); loadIndex(true);
-    say(`Logo tersimpan (${Math.max(1, Math.round(out.size / 1024))} KB)`);
-  });
-}
-
-/* ---------- Dashboard ---------- */
-const FG_TABS = [['sesi', 'Sesi saya'], ['jadwal', 'Jadwal'], ['profil', 'Profil'], ['sandi', 'Password']];
-function dashboard(tab = 'sesi') {
-  const save = label => `<button class="btn cta w-full">${label}</button>`;
-  open('Halo, ' + me.name.toUpperCase(), `<div class="phead">${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `</div>
-    <div data-panel="sesi" class="space-y-3">
-      <section class="fg-add"><h3>Tambah sesi</h3><div id="addSessionForm"></div>
-        <div class="fg-share-bar">
-          <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
-          <button type="button" id="fgCopyCaption" class="btn">📋 Copy Caption IG Sesi terbaru</button>
-          <button type="button" id="fgStory" class="btn">🖼️ Buat Story IG sesi terbaru</button>
-          <input type="file" id="fgStoryFile" accept="image/*" hidden>
-        </div>
-      </section>
-      <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
-      <div id="mine" class="list">Memuat sesi…</div></div>
-    <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
-    <div data-panel="profil" class="space-y-3">
-      <form id="fp" class="fg-profile-form">
-        <div class="fg-profile-grid">
-          <div class="fg-profile-logo text-sm">
-            <p id="logoInfo" class="text-slate-400">${me.logo ? 'Logo ini menjadi sampul sesi Anda.' : 'Unggah logo dulu. Logo menjadi sampul sesi Anda.'}</p>
-            <img id="preview" alt="Logo Anda" class="fg-profile-preview ${me.logo ? '' : 'hidden'}" ${me.logo ? `src="${esc(CDN + '/' + me.logo)}"` : ''}>
-            <div id="cropBox" class="hidden space-y-2"><div class="h-72"><img id="src" alt="" class="max-w-full"></div><button type="button" id="apply" class="btn cta w-full">Simpan logo</button></div>
-          </div>
-          <div class="fg-profile-name">${field('name', 'Nama brand/fotografer', 'text', me.name)}</div>
-          <div class="fg-profile-ig">${field('ig', 'Username Instagram', 'text', me.ig, '')}</div>
-          <label class="fg-logo-change" for="file"><span aria-hidden="true">↥</span> Ganti logo<input id="file" type="file" accept="image/*"></label>
-          <div class="fg-profile-wa">${field('wa', 'Nomor WhatsApp', 'tel', me.wa)}</div>
-        </div>
-        ${save('Simpan profil')}
-      </form>
-    </div>
-    <form id="fs2" data-panel="sandi" class="space-y-2"><label class="block text-sm">Password lama<div class="pw-wrap mt-1"><input class="inp" name="oldPassword" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" data-pw-toggle aria-label="Tampilkan password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><label class="block text-sm">Password baru (min. 6 karakter)<div class="pw-wrap mt-1"><input class="inp" name="password" type="password" autocomplete="off" required minlength="6"><button type="button" class="pw-eye" data-pw-toggle aria-label="Tampilkan password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>${save('Ganti password')}</form>`);
-  $('#fs2').onclick = e => {
-    const btn = e.target.closest('[data-pw-toggle]');
-    if (!btn) return;
-    const inp = btn.parentElement.querySelector('input');
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-    btn.innerHTML = show
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-  };
-  panes(tab);
-  if ($('#openAdmin')) $('#openAdmin').onclick = () => run($('#openAdmin'), adminPanel);
-  loadSpots();
-  logoForm();
-  fgSchedule();
-  fgServices();
-  sessionForm(null, true);
-  $('#dOut').classList.remove('hidden');
-  $('#dOut').onclick = logout;
-  letterFirst($('#fp [name=name]'));
-  $('#fp').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
-    const res = await call('me', 'PUT', data(e.target)); saveToken(res.token); saveMe(res.user); loadIndex(true); $('#dTitle').textContent = 'Halo, ' + me.name.toUpperCase(); say('Profil tersimpan');
-  }); };
-  $('#fs2').onsubmit = e => { e.preventDefault(); run(e.submitter, async () => {
-    saveToken((await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) })).token); e.target.reset(); say('Password diganti');
-  }); };
-  wireShare();
-  const list = () => {
-    const dir = $('#mSort').value === 'old' ? -1 : 1;
-    mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
-    const ico = { del:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>', eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>', hidden:'<svg viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>', edit:'<svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.5 6 3.5 3.5"/></svg>' };
-    $('#mine').innerHTML = mine.map((x, i) => `<div class="row sesi">
-      <div class="s1">${img(x.cover, 'w-8 h-8 rounded')}<div class="smeta"><b>${esc(fmtDate(x.date))}</b><span>${esc(x.start)}–${esc(x.end)} WIB</span>${x.hidden ? '<em>Tersembunyi</em>' : ''}<a class="slink" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></div></div>
-      <div class="s2"><button type="button" class="btn icon-btn edit-action" data-edit="${i}" aria-label="Edit sesi" title="Edit">${ico.edit}</button><button type="button" class="btn icon-btn" data-hide="${i}" aria-label="${x.hidden ? 'Tampilkan sesi' : 'Sembunyikan sesi'}" title="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}">${x.hidden ? ico.hidden : ico.eye}</button><button type="button" class="btn icon-btn danger" data-del="${i}" aria-label="Hapus sesi" title="Hapus">${ico.del}</button></div></div>`).join('')
-      || `<p class="text-slate-400 text-sm">${mine.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi pada bulan ini.'}</p>`;
-  };
-  run(null, async () => {
-    const res = await call('sessions?month=' + myMonth);
-    mine = res.items.sort((a, b) => b.date.localeCompare(a.date));
-    myMonth = res.month;
-    say('');
-    if (!$('#mine')) return;
-    $('#mMonth').innerHTML = monthOptions(res);
-    dropdown($('#mMonth'));
-    $('#mSort').value = mySort;
-    dropdown($('#mSort'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M13 6h8M13 12h6M13 18h4"/></svg>');
-    $('#mMonth').onchange = () => { myMonth = $('#mMonth').value; dashboard(); };
-    $('#mSort').onchange = () => { mySort = $('#mSort').value; list(); }; list();
-    $('#mine').onclick = e => {
-      const action = e.target.closest('[data-edit],[data-del],[data-hide]');
-      if (!action) return;
-      const { edit, del, hide } = action.dataset;
-      if (hide !== undefined) run(action, async () => {
-        const x = mine[hide];
-        await call(`sessions/${x.id}/visibility`, 'PUT', { month: x.month, hidden: !x.hidden }); dashboard(); loadIndex(true);
-      });
-      if (edit !== undefined) sessionForm(mine[edit]);
-      if (del !== undefined && confirm(`Hapus sesi ${fmtDate(mine[del].date)}?`)) run(action, async () => {
-        await call(`sessions/${mine[del].id}?month=${mine[del].month}`, 'DELETE'); dashboard(); loadIndex(true);
-      });
-    };
-  });
-}
-/* ---------- Bagikan: link khusus & caption IG ---------- */
-// Teks disiapkan sebelum tombol diklik, agar salin tetap diizinkan di Safari & browser Instagram
-function wireShare() {
-  const link = `https://fotocijapati.my.id/#/fg/${toSlug(me.name)}`;
-  let latest; // undefined: memuat, null: belum ada sesi, false: gagal
-  const load = () => call('sessions').then(r => {
-    latest = r.items.filter(s => !s.hidden).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))[0] || null;
-  }).catch(() => { latest = false; });
-  load();
-  $('#fgCopyDeepLink').onclick = () => copyShare(link, 'Link khusus profil berhasil disalin!');
-  $('#fgCopyCaption').onclick = () => {
-    if (latest === undefined) return toast('Sesi sedang dimuat, coba lagi sebentar.');
-    if (latest === false) { latest = undefined; load(); return toast('Gagal memuat sesi, coba lagi.'); }
-    if (!latest) return toast('Tambahkan minimal 1 sesi dulu untuk menyalin caption.');
-    copyShare(buildCaption(latest, link), 'Caption IG siap paste berhasil disalin!');
-  };
-  $('#fgStory').onclick = () => {
-    if (latest === undefined) return toast('Sesi sedang dimuat, coba lagi sebentar.');
-    if (latest === false) { latest = undefined; load(); return toast('Gagal memuat sesi, coba lagi.'); }
-    if (!latest) return toast('Tambahkan minimal 1 sesi dulu untuk membuat Story IG.');
-    $('#fgStoryFile').click();
-  };
-  $('#fgStoryFile').onchange = e => {
-    const input = e.target, file = input.files[0];
-    if (file) openStory(file, latest, me.name, input);
-  };
-}
-function buildCaption(x, link) {
-  const date = new Date(x.date + 'T00:00');
-  const day = date.getDay();
-  const title = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
-  const tags = day === 6
-    ? '#fotocijapati #ridingcijapati #satmoricijapati #satmori #cijapati #sunmori'
-    : day === 0
-      ? '#fotocijapati #ridingcijapati #sunmoricijapati #sunmori #cijapati #ridingindonesia'
-      : '#fotocijapati #ridingcijapati #sunmoricijapati #sunmori #cijapati #ridingindonesia';
-  const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-  const jam = t => String(t || '').replace(':', '.');
-  return [
-    `📸 FOTO ${title} CIJAPATI SUDAH DIUPLOAD!`, '',
-    'Yang tadi gaspol lewat jalur Cijapati, buruan cari foto motor & gaya riding kalian! Jepretan terbaikmu hari ini ada di sini 👇', '',
-    `📅 ${tanggal} | ⏰ ${jam(x.start)} – ${jam(x.end)} WIB`,
-    `🔗 ${link}`,
-    '(atau klik link di bio)', '',
-    '🔥 Mau file FULL HD tajam & bersih tanpa watermark buat dipajang? Langsung tebus fotonya via DM / WA! 🏍️💨', '',
-    tags,
-  ].join('\n');
-}
-/* ---------- Story IG 9:16 (1080×1920) ---------- */
-const SW = 1080, SH = 1920;
-function storyBox(g, x, y, w, h, r) {
-  g.beginPath(); g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-}
-function storyText(g, text, x, y, size, color, { max = 880, font = '"Chakra Petch", sans-serif', weight = 'italic 700', align = 'center' } = {}) {
-  do { g.font = `${weight} ${size}px ${font}`; } while (g.measureText(text).width > max && (size -= 2) > 20);
-  g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, x, y);
-}
-// Polaroid: jendela foto mengikuti rasio foto. Tema lain memakai kanvas penuh
-function storyArea(theme, img) {
-  if (theme !== 'polaroid') return { x: 0, y: 0, w: SW, h: SH, r: 0, fill: theme === 'circuit' }; // Circuit: foto penuh tanpa bidang gelap
-  const k = Math.min(860 / img.width, 1160 / img.height), w = img.width * k, h = img.height * k;
-  return { x: (SW - w) / 2, y: 250, w, h, r: 0 };
-}
-function storyShade(g, y0, y1, a, b) {
-  const gr = g.createLinearGradient(0, y0, 0, y1);
-  gr.addColorStop(0, a); gr.addColorStop(1, b);
-  g.fillStyle = gr; g.fillRect(0, y0, SW, y1 - y0);
-}
-// Latar: foto yang sama, blur dan gelap (dibuat sekali per foto)
-function storyBackdrop(img, blur = 24, light = 0.35) {
-  const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-  const out = canvas(SW, SH), g = out.getContext('2d');
-  const cover = (c, src) => {
-    const { width: w, height: h } = c.canvas, k = Math.max(w / src.width, h / src.height) * 1.12;
-    c.drawImage(src, (w - src.width * k) / 2, (h - src.height * k) / 2, src.width * k, src.height * k);
-  };
-  if (typeof g.filter === 'string') {
-    g.filter = `blur(${blur}px) brightness(${light})`;
-    cover(g, img);
-    g.filter = 'none';
-  } else {
-    // Safari tanpa ctx.filter: blur lewat perkecil bertahap lalu perbesar
-    const mid = canvas(216, 384), tiny = canvas(36, 64);
-    cover(mid.getContext('2d'), img);
-    tiny.getContext('2d').drawImage(mid, 0, 0, 36, 64);
-    mid.getContext('2d').drawImage(tiny, 0, 0, 216, 384);
-    g.drawImage(mid, 0, 0, SW, SH);
-    g.fillStyle = `rgba(0,0,0,${1 - light})`; g.fillRect(0, 0, SW, SH);
-  }
-  return out;
-}
-// Lima tema balap: susunan teks sama, warna dan ornamen berbeda
-const RACE_THEMES = {
-  motorsport: { label: 'Motorsport', color: '#22d3ee' },
-  gauge: { label: 'Red Gauge', color: '#ff2d3d' },
-  lime: { label: 'Lime Speed', color: '#a6ff1a' },
-  circuit: { label: 'Circuit', color: '#22d3ee' },
-  redmini: { label: 'Red Mini', color: '#e5383b' }
-};
-function storyRace(g, theme, { text, shade, soft, event, fg, brand, info, display }) {
-  const c = RACE_THEMES[theme].color, white = '#ffffff', dark = '#06121a';
-  const bold = { align: 'left', font: display, weight: 'italic 700' };
-  const flat = () => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
-  const poly = (pts, fill) => {
-    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
-    g.fillStyle = fill; g.fill();
-  };
-  const line = (pts, width, color = c) => {
-    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-    g.strokeStyle = color; g.lineWidth = width; g.stroke();
-  };
-  const slashes = (x, y, n, w, h, gap, color = c) => {
-    for (let i = 0; i < n; i++) {
-      const a = x + i * (w + gap);
-      poly([[a + h * .6, y], [a + h * .6 + w, y], [a + w, y + h], [a, y + h]], color);
-    }
-  };
-  const chevrons = (x, y, n, h, step) => {
-    for (let i = 0; i < n; i++) line([[x + i * step, y], [x + i * step + h / 2, y + h / 2], [x + i * step, y + h]], 9);
-  };
-  const corners = (m, len, width) => [[m, m, 1, 1], [SW - m, m, -1, 1], [m, SH - m, 1, -1], [SW - m, SH - m, -1, -1]]
-    .forEach(([x, y, dx, dy]) => line([[x + len * dx, y], [x, y], [x, y + len * dy]], width));
-  const dial = (x, y, r, from, to) => {
-    g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, from, to); g.stroke();
-    for (let i = 0; i <= 24; i++) {
-      const a = from + (to - from) * i / 24, inner = r - (i % 4 ? 14 : 30);
-      line([[x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(a) * inner, y + Math.sin(a) * inner]], i % 4 ? 2 : 4);
-    }
-  };
-
-  flat();
-  if (theme !== 'circuit') shade(0.24, 0.28);
-
-  if (theme === 'circuit') {
-    const checker = (x, y, cols, rows, size, alpha) => {
-      g.fillStyle = `rgba(255,255,255,${alpha})`;
-      for (let r = 0; r < rows; r++) for (let i = r % 2; i < cols; i += 2) g.fillRect(x + i * size, y + r * size, size, size);
-    };
-    const mid = { align: 'center', font: display, weight: 'italic 700' };
-    storyBox(g, 24, 24, SW - 48, SH - 48, 34); g.strokeStyle = c; g.lineWidth = 8; g.stroke();
-    checker(940, 500, 4, 6, 24, .4);
-    checker(810, 1420, 8, 4, 30, .55);
-    poly([[24, 70], [400, 70], [365, 150], [24, 150]], c);
-    slashes(405, 70, 4, 14, 80, 14);
-    g.fillStyle = dark; g.beginPath(); g.arc(68, 110, 10, 0, Math.PI * 2); g.fill();
-    text('LIVE GALLERY', 92, 111, 34, dark, { align: 'left', weight: '700', max: 260 });
-    soft();
-    text(brand, 1008, 111, 30, white, { font: display, weight: '700', align: 'right', max: 400 });
-    g.shadowColor = '#0891b2'; g.shadowBlur = 0; g.shadowOffsetY = 6;
-    text(`${event}`, 540, 228, 108, white, { ...mid, max: 940 });
-    text('CIJAPATI', 540, 330, 108, white, { ...mid, max: 940 });
-    flat();
-    poly([[150, 405], [956, 387], [934, 457], [128, 475]], c);
-    checker(160, 413, 4, 3, 18, .95);
-    checker(848, 398, 4, 3, 18, .95);
-    text('SUDAH DIUPLOAD //', 540, 432, 42, dark, { ...mid, max: 600 });
-    // Area y 1460-1640 sengaja dikosongkan untuk stiker link Instagram
-    line([[190, 1660], [1052, 1660]], 5);
-    slashes(28, 1645, 3, 30, 145, 16);
-    soft();
-    text(fg, 610, 1720, 66, white, { ...mid, max: 800 });
-    text(info, 540, 1830, 30, white, { max: 940 });
-    return;
-  }
-
-  // Ornamen
-  if (theme === 'motorsport') {
-    storyBox(g, 28, 28, SW - 56, SH - 56, 36); g.strokeStyle = c; g.lineWidth = 6; g.stroke();
-    line([[40, 1595], [SW - 40, 1595]], 4);
-    slashes(48, 1610, 9, 14, 24, 12);
-    slashes(790, 1610, 9, 14, 24, 12);
-    poly([[28, 285], [760, 285], [720, 370], [28, 370]], c);
-    chevrons(790, 298, 5, 58, 42);
-  } else if (theme === 'gauge') {
-    corners(36, 130, 9);
-    g.save(); g.globalAlpha = .55;
-    dial(540, 330, 290, Math.PI * 1.22, Math.PI * 1.78);
-    dial(1010, 370, 190, Math.PI * .8, Math.PI * 1.45);
-    g.restore();
-    slashes(90, 372, 8, 30, 14, 10);
-    line([[90, 1600], [285, 1600], [320, 1570]], 3);
-    line([[990, 1600], [795, 1600], [760, 1570]], 3);
-  } else if (theme === 'lime') {
-    const frame = [[75, 28], [1005, 28], [1052, 75], [1052, 1845], [1005, 1892], [75, 1892], [28, 1845], [28, 75]];
-    line([...frame, frame[0], frame[1]], 8);
-    poly([[28, 75], [75, 28], [330, 28], [300, 52], [88, 52], [52, 88], [52, 330], [28, 360]], c);
-    poly([[1052, 1845], [1005, 1892], [750, 1892], [780, 1868], [992, 1868], [1028, 1832], [1028, 1590], [1052, 1560]], c);
-    slashes(900, 300, 4, 16, 90, 14);
-    slashes(52, 1540, 3, 16, 80, 14);
-    chevrons(92, 370, 7, 30, 32);
-  } else {
-    corners(48, 84, 4);
-  }
-
-  // Kepala
-  soft();
-  g.fillStyle = c; g.beginPath(); g.arc(100, 120, 10, 0, Math.PI * 2); g.fill();
-  text('LIVE GALLERY', 124, 120, 30, c, { align: 'left', weight: '700', max: 380 });
-  text(brand, 980, 120, 30, white, { font: display, weight: '700', align: 'right', max: 440 });
-  text(`${event} CIJAPATI`, 90, 230, 92, white, { ...bold, max: 900 });
-  if (theme === 'motorsport') {
-    flat();
-    text('SUDAH DIUPLOAD //', 90, 329, 58, dark, { ...bold, max: 610 });
-  } else {
-    text('SUDAH DIUPLOAD //', 90, 320, 64, c, { ...bold, max: 780 });
-  }
-
-  // Penanda tempat stiker link Instagram
-  flat();
-  const py = 1558, px = 330, pw = 420, ph = 76;
-  storyBox(g, px, py, pw, ph, theme === 'redmini' ? 14 : 38);
-  g.fillStyle = 'rgba(5,12,18,0.82)'; g.fill();
-  g.strokeStyle = c; g.lineWidth = theme === 'redmini' ? 2 : 4; g.stroke();
-  text('🔗 TEMPEL LINK FOTO', 540, py + ph / 2 + 2, 30, theme === 'redmini' ? white : c, { weight: '700', max: 380 });
-
-  // Kaki: nama FG dan jadwal
-  soft();
-  g.fillStyle = c; g.fillRect(92, 1692, theme === 'redmini' ? 5 : 12, 118);
-  text(fg, 130, 1722, 60, white, { font: display, weight: '700', align: 'left', max: 850 });
-  text(info, 130, 1788, 30, '#d5dee8', { align: 'left', max: 860 });
-}
-function storyOverlay(g, theme, { session, name, img }) {
-  const date = new Date(session.date + 'T00:00'), day = date.getDay();
-  const event = day === 6 ? 'SATMORI' : day === 0 ? 'SUNMORI' : 'RIDING';
-  const tanggal = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-  const jam = t => String(t || '').replace(':', '.');
-  const waktu = `${jam(session.start)} – ${jam(session.end)} WIB`, fg = String(name).toUpperCase();
-  const brand = 'FOTOCIJAPATI.MY.ID', display = '"Chakra Petch", sans-serif';
-  const cyan = '#22d3ee', white = '#ffffff', grey = '#d5dee8';
-  const text = (t, x, y, size, color, o = {}) => storyText(g, t, x, y, size, color, { max: 940, font: 'Barlow, system-ui, sans-serif', weight: '500', ...o });
-  const head = { font: display, weight: '700' };
-  const soft = () => { g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 14; g.shadowOffsetY = 2; };
-  const shade = (top, bottom) => {
-    storyShade(g, 0, SH * top, 'rgba(3,10,20,0.8)', 'rgba(3,10,20,0)');
-    storyShade(g, SH * (1 - bottom), SH, 'rgba(3,10,20,0)', 'rgba(3,10,20,0.82)');
-  };
-  g.save();
-
-  if (RACE_THEMES[theme]) {
-    soft();
-    storyRace(g, theme, { text, shade, soft, event, fg, brand, info: `${tanggal} • ${waktu} • HD READY`, display });
-  } else if (theme === 'polaroid') {
-    const a = storyArea(theme, img), w = Math.max(a.w + 80, 760), end = a.y + a.h;
-    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
-    g.fillStyle = '#f7f5ef'; g.fillRect((SW - w) / 2, a.y - 40, w, a.h + 310);
-    g.shadowColor = 'transparent';
-    g.clearRect(a.x, a.y, a.w, a.h); // lubang tempat foto
-    const max = w - 80;
-    text(`${event} CIJAPATI`, 540, end + 68, 68, '#111827', { font: display, weight: 'italic 700', max });
-    text(fg, 540, end + 134, 44, '#0e7490', { ...head, max });
-    text(`${tanggal} • ${waktu}`, 540, end + 188, 30, '#475569', { max });
-    g.letterSpacing = '5px';
-    text('FOTOCIJAPATI.MY.ID', 540, end + 238, 24, '#64748b', { weight: '700', max });
-    g.letterSpacing = '0px';
-  } else if (theme === 'telemetry') {
-    shade(0.24, 0.26);
-    g.strokeStyle = cyan; g.lineWidth = 4; g.beginPath();
-    [[60, 60, 1, 1], [1020, 60, -1, 1], [60, 1860, 1, -1], [1020, 1860, -1, -1]].forEach(([x, y, dx, dy]) => {
-      g.moveTo(x + 90 * dx, y); g.lineTo(x, y); g.lineTo(x, y + 90 * dy);
-    });
-    g.stroke();
-    g.save(); g.shadowColor = cyan; g.shadowBlur = 18; g.fillStyle = cyan;
-    g.beginPath(); g.arc(104, 120, 10, 0, Math.PI * 2); g.fill(); g.restore();
-    soft();
-    text('LIVE GALLERY', 128, 120, 30, cyan, { align: 'left', weight: '700', max: 380 });
-    text(brand, 980, 120, 32, white, { ...head, align: 'right', max: 440 });
-    const bold = { align: 'left', font: display, weight: 'italic 700', max: 880 };
-    text(`${event} CIJAPATI`, 92, 225, 80, white, bold);
-    text('SUDAH DIUPLOAD //', 92, 315, 68, cyan, bold);
-    g.fillStyle = cyan;
-    for (let i = 0; i < 8; i++) {
-      const x = 96 + i * 34;
-      g.beginPath(); g.moveTo(x + 10, 370); g.lineTo(x + 26, 370); g.lineTo(x + 16, 388); g.lineTo(x, 388); g.fill();
-    }
-    g.fillRect(96, 1540, 14, 128);
-    text(fg, 136, 1572, 60, white, { ...head, align: 'left', max: 860 });
-    text(`${tanggal} • ${waktu} • HD READY`, 136, 1640, 32, grey, { align: 'left', max: 870 });
-  } else {
-    shade(0.22, 0.24);
-    soft();
-    g.letterSpacing = '4px';
-    text(brand, 72, 85, 32, white, { ...head, align: 'left', max: 560 });
-    text('BANDUNG – GARUT', 1008, 85, 26, cyan, { align: 'right', weight: '700', max: 340 });
-    g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(72, 120, 936, 2); g.fillRect(72, 1530, 936, 2);
-    g.letterSpacing = '12px';
-    text(event, 68, 212, 124, white, { ...head, align: 'left' });
-    g.letterSpacing = '8px';
-    text('CIJAPATI', 72, 326, 88, white, { ...head, align: 'left', max: 600 });
-    const x = 72 + g.measureText('CIJAPATI').width + 20;
-    g.letterSpacing = '0px';
-    storyBox(g, x, 304, 250, 48, 24); g.fillStyle = cyan; g.fill();
-    g.shadowColor = 'transparent';
-    text('SUDAH DIUPLOAD', x + 125, 329, 26, '#061016', { weight: '700', max: 220 });
-    soft();
-    text(`SHOT BY: ${fg}`, 72, 1588, 50, white, { ...head, align: 'left' });
-    text(`${tanggal} • ${waktu}`, 72, 1652, 34, grey, { align: 'left' });
-  }
-  g.restore();
-}
-// Zoom 1 = foto utuh (contain) di dalam area tema
-function storyPhoto(g, st, area) {
-  const k = Math[area.fill ? 'max' : 'min'](area.w / st.img.width, area.h / st.img.height) * st.zoom, w = st.img.width * k, h = st.img.height * k;
-  // Lebih besar dari area: tidak boleh bercelah. Lebih kecil: tidak boleh keluar area
-  const mx = Math.abs(w - area.w) / 2, my = Math.abs(h - area.h) / 2;
-  st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y));
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(st.img, area.x + (area.w - w) / 2 + st.x, area.y + (area.h - h) / 2 + st.y, w, h);
-}
-// Satu renderer untuk pratinjau dan unduhan
-function drawStoryCanvas(g, st, theme, overlay) {
-  const a = storyArea(theme, st.img);
-  g.drawImage(st.backdrop, 0, 0);
-  g.save();
-  storyBox(g, a.x, a.y, a.w, a.h, a.r); g.clip();
-  storyPhoto(g, st, a);
-  g.restore();
-  g.drawImage(overlay, 0, 0);
-}
-async function openStory(file, session, name, input) {
-  const url = URL.createObjectURL(file);
-  let img = new Image();
-  try { img.src = url; await img.decode(); }
-  catch { input.value = ''; return toast('Foto tidak bisa dibaca. Pakai JPG atau PNG.'); }
-  finally { URL.revokeObjectURL(url); }
-  // Foto raksasa diperkecil dulu agar geser tetap lancar di HP
-  const shrinkBy = 4096 / Math.max(img.width, img.height);
-  if (shrinkBy < 1) {
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * shrinkBy); c.height = Math.round(img.height * shrinkBy);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    img = c;
-  }
-  await Promise.all(['italic 700 80px "Chakra Petch"', '600 40px Barlow', '700 40px Barlow', '500 40px Barlow', '400 40px Barlow', '700 80px "Chakra Petch"']
-    .map(f => document.fonts.load(f))).catch(() => {});
-
-  $('#storyDlg')?.remove();
-  const dlg = document.createElement('dialog');
-  dlg.id = 'storyDlg';
-  dlg.setAttribute('aria-label', 'Editor Story IG');
-  dlg.innerHTML = `<div class="st-head"><b>Atur posisi foto</b><button type="button" class="st-x" aria-label="Tutup editor">✕</button></div>
-    <div class="st-frame"><canvas width="${SW}" height="${SH}" class="st-photo"></canvas></div>
-    <div class="st-themes" role="group" aria-label="Pilih tema"><button type="button" data-theme-id="editorial" aria-pressed="true">Editorial</button><button type="button" data-theme-id="telemetry" aria-pressed="false">Telemetry</button><button type="button" data-theme-id="polaroid" aria-pressed="false">Polaroid</button>${Object.entries(RACE_THEMES).map(([k, t]) => `<button type="button" data-theme-id="${k}" aria-pressed="false">${t.label}</button>`).join('')}</div>
-    <div class="st-tools"><input type="range" min="0.8" max="2.5" step="0.01" value="1" aria-label="Zoom foto"><button type="button" class="st-reset">Reset Posisi</button></div>
-    <button type="button" class="st-save">Download Story (1080×1920)</button>`;
-  document.body.append(dlg);
-
-  const slug = toSlug(name), q = s => dlg.querySelector(s);
-  const photo = q('.st-photo'), slider = q('input'), g = photo.getContext('2d');
-  const st = { img, backdrop: storyBackdrop(img), zoom: 1, x: 0, y: 0 };
-  // Lapisan teks tiap tema digambar sekali saja agar geser tetap lancar
-  const layers = {};
-  const layer = id => layers[id] ||= (() => {
-    const c = document.createElement('canvas'); c.width = SW; c.height = SH;
-    storyOverlay(c.getContext('2d'), id, { session, name, img });
-    return c;
-  })();
-  let theme = 'editorial', frame = 0;
-  const render = () => drawStoryCanvas(g, st, theme, layer(theme));
-  const draw = () => { frame ||= requestAnimationFrame(() => { frame = 0; render(); }); };
-  render();
-  q('.st-themes').onclick = e => {
-    const picked = e.target.closest('[data-theme-id]');
-    if (!picked) return;
-    theme = picked.dataset.themeId;
-    q('.st-themes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === picked)));
-    render();
-  };
-
-  // Titik layar -> koordinat kanvas, diukur dari tengah
-  const point = e => {
-    const r = photo.getBoundingClientRect(), k = SW / r.width;
-    const a = storyArea(theme, st.img);
-    return { x: (e.clientX - r.left) * k - a.x - a.w / 2, y: (e.clientY - r.top) * k - a.y - a.h / 2 };
-  };
-  const zoomTo = (z, from = { x: 0, y: 0 }, to = from) => {
-    z = Math.min(2.5, Math.max(0.8, z));
-    const k = z / st.zoom;
-    st.x = to.x - (from.x - st.x) * k; st.y = to.y - (from.y - st.y) * k;
-    st.zoom = z; slider.value = z; draw();
-  };
-  // Pointer Events: satu kode untuk sentuhan (geser + cubit) dan mouse
-  const fingers = new Map();
-  photo.onpointerdown = e => {
-    if (e.button > 0 || fingers.size >= 2) return;
-    photo.setPointerCapture(e.pointerId); fingers.set(e.pointerId, point(e));
-  };
-  photo.onpointermove = e => {
-    const old = fingers.get(e.pointerId);
-    if (!old) return;
-    const now = point(e), other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
-    fingers.set(e.pointerId, now);
-    if (!other) { st.x += now.x - old.x; st.y += now.y - old.y; return draw(); }
-    const mid = p => ({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 });
-    const dist = p => Math.hypot(p.x - other.x, p.y - other.y) || 1;
-    zoomTo(st.zoom * dist(now) / dist(old), mid(old), mid(now));
-  };
-  photo.onpointerup = photo.onpointercancel = photo.onlostpointercapture = e => fingers.delete(e.pointerId);
-  photo.onwheel = e => { e.preventDefault(); zoomTo(st.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06), point(e)); };
-  slider.oninput = () => zoomTo(+slider.value);
-  q('.st-reset').onclick = () => { Object.assign(st, { zoom: 1, x: 0, y: 0 }); slider.value = 1; draw(); };
-  q('.st-x').onclick = () => dlg.close();
-  dlg.addEventListener('close', () => { cancelAnimationFrame(frame); input.value = ''; dlg.remove(); });
-
-  q('.st-save').onclick = async e => {
-    const button = e.currentTarget;
-    button.disabled = true;
-    try {
-      const out = document.createElement('canvas'); out.width = SW; out.height = SH;
-      const c = out.getContext('2d');
-      drawStoryCanvas(c, st, theme, layer(theme));
-      const jpeg = quality => new Promise((ok, fail) => out.toBlob(b => b ? ok(b) : fail(new Error()), 'image/jpeg', quality));
-      let quality = 0.88, blob = await jpeg(quality);
-      // Foto sangat detail: turunkan sedikit (paling rendah 0.80) agar mendekati 600 KB
-      while (blob.size > 600 * 1024 && quality > 0.805) blob = await jpeg(quality -= 0.02);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `story-fotocijapati-${slug}.jpg`;
-      dlg.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      dlg.close();
-      toast('Story IG 1080x1920 berhasil didownload!');
-    } catch {
-      button.disabled = false;
-      button.textContent = 'Gagal, ketuk untuk coba lagi';
-    }
-  };
-  dlg.showModal();
-}
-function legacyCopy(text) {
-  const box = document.createElement('textarea');
-  box.value = text;
-  box.readOnly = true;
-  box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-  ($('#dlg').open ? $('#dlg') : document.body).append(box); // di luar dialog modal tidak bisa difokus
-  box.focus({ preventScroll: true });
-  box.select();
-  box.setSelectionRange(0, text.length);
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch {}
-  box.remove();
-  return ok;
-}
-async function copyShare(text, message) {
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; }
-  catch { ok = legacyCopy(text); }
-  if (ok) toast(message);
-  else prompt('Salin teks berikut:', text);
-}
-
-async function sessionForm(x, inline = false) {
-  if (!SPOTS.length) await loadSpots();
-  if (!x && !me.logo) {
-    try { await refreshMe(); } catch (e) { return say(e.message); }
-    if (!me.logo) {
-      if (inline) {
-        $('#addSessionForm').innerHTML = '<p class="text-xs text-slate-400">Unggah logo fotografer terlebih dahulu sebelum menambahkan sesi.</p><button type="button" id="goProfile" class="btn sm mt-2">Buka Profil</button>';
-        $('#goProfile').onclick = () => dashboard('profil');
-        return;
-      }
-      return dashboard('profil');
-    }
-  }
-  editing = x;
-  let last = {};
-  try { last = JSON.parse(localStorage.getItem('cjLast:' + me.username)) || {}; } catch {}
-  const pre = x || last;
-    const calIco = '<svg class="cal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-  const formMarkup = `<form id="fs" class="fg-session-form">
-    <div class="fg-date-field"><label>Tanggal jepret</label><button type="button" id="dBtn" class="inp mt-1">${calIco}<span>${x ? dmy(x.date) : 'DD/MM/YYYY'}</span></button><input type="hidden" name="date" value="${esc(x?.date)}"><div id="dCal" class="hidden glass p-2 mt-1"></div></div><input type="hidden" name="spot" value="${esc(x?.spot || SPOTS[0] || 'Cijapati')}">
-    <div class="fg-time-field">${timeField('start', 'Jam mulai', pre.start, !!x)}</div><div class="fg-time-field">${timeField('end', 'Jam selesai', pre.end, !!x)}</div>
-    <div class="linkrow">${field('link', 'Link album/galeri', 'url', x?.link, 'required pattern="https://.*" placeholder="https://"')}<button type="button" id="paste" class="btn">Tempel</button></div>
-    <button class="btn cta fg-save">${x ? 'Simpan perubahan' : 'Simpan sesi'}</button>${x ? '<button type="button" id="back" class="btn fg-cancel">Batal</button>' : ''}</form>`;
-  if (inline) $('#addSessionForm').innerHTML = formMarkup;
-  else { open('Edit sesi', formMarkup); $('#back').onclick = () => dashboard(); }
-  const linkIn = $('#fs').elements.link;
-  const formatSessionLink = raw => {
-    const extracted = String(raw || '').trim().match(/https?:\/\/\S+/)?.[0] || String(raw || '').trim();
-    let u;
-    try { u = new URL(extracted); } catch { return null; }
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
-    if (u.protocol === 'http:') u.protocol = 'https:';
-    // Hapus parameter pelacakan umum
-    ['fbclid', 'igshid', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(k => u.searchParams.delete(k));
-    // Auto-format khusus folder Google Drive
-    if (u.hostname.toLowerCase() === 'drive.google.com') {
-      const mFolder = u.pathname.match(/\/drive(?:\/u\/\d+)?\/folders\/([a-zA-Z0-9_-]+)/);
-      if (mFolder) {
-        u.pathname = `/drive/folders/${mFolder[1]}`;
-        u.search = '?usp=sharing';
-        u.hash = '';
-      }
-    }
-    return u.toString();
-  };
-  const useLink = t => {
-    const cleaned = formatSessionLink(t);
-    if (cleaned) { linkIn.value = cleaned; return true; }
-    return false;
-  };
-  linkIn.onpaste = e => { if (useLink(e.clipboardData.getData('text'))) e.preventDefault(); };
-  linkIn.onblur = () => { if (linkIn.value.trim()) useLink(linkIn.value); };
-  $('#paste').onclick = async () => {
-    try { say(useLink(await navigator.clipboard.readText()) ? '' : 'Tidak ada link https di clipboard'); }
-    catch { linkIn.focus(); say('Tekan lama atau Ctrl+V di kolom link untuk menempel'); }
-  };
-  ['start', 'end'].forEach(n => { const el = $('#fs').elements[n]; el.setAttribute('aria-label', { start: 'Jam mulai', end: 'Jam selesai' }[n]); dropdown(el); if (!x) el.addEventListener('change', () => toast('jangan bohong, dosa.')); });
-  const dIn = $('#fs').elements.date, dBox = $('#dCal');
-  const draw = view => calendar(dBox, { view, selected: dIn.value, maxDate: today(), onNav: draw, onPick: d => { dIn.value = d; $('#dBtn').innerHTML = `${calIco}<span>${dmy(d)}</span>`; dBox.classList.add('hidden'); } });
-  $('#dBtn').onclick = () => { draw((dIn.value || today()).slice(0, 7)); dBox.classList.toggle('hidden'); };
-  $('#fs').onsubmit = async e => {
-    e.preventDefault();
-    const form = e.target, button = e.submitter;
-    if (!dIn.value) return say('Pilih tanggal jepret dulu');
-    if (!form.elements.start.value || !form.elements.end.value) return say('Pilih jam mulai dan selesai');
-    if (e.target.elements.end.value <= e.target.elements.start.value) return say('Jam selesai harus setelah jam mulai');
-    const nowMs = Date.now();
-    const startMs = new Date(`${dIn.value}T${form.elements.start.value}:00+07:00`).getTime();
-    if (!Number.isFinite(startMs) || startMs > nowMs) {
-      return say('Tanggal atau jam mulai sesi tidak boleh melebihi waktu sekarang (WIB).');
-    }
-    const cleanLink = formatSessionLink(linkIn.value);
-    if (!cleanLink) return say('Format link tidak valid. Gunakan URL lengkap (https://...)');
-    linkIn.value = cleanLink;
-    const fd = new FormData(form);
-    fd.set('link', cleanLink);
-    if (editing) fd.set('month', editing.month);
-    run(button, async () => {
-      const norm = u => String(u || '').trim().replace(/\/+$/, '');
-      const allMine = (await call('sessions')).items;
-      if (allMine.some(y => y.id !== editing?.id && y.date === fd.get('date'))) {
-        return say(`Anda sudah memiliki sesi pada tanggal ${fmtDate(fd.get('date'))}. Maksimal 1 sesi per tanggal.`);
-      }
-      const twin = allMine.find(y => y.id !== editing?.id && norm(y.link) === norm(fd.get('link')));
-      if (twin && !confirm(`Link ini sudah dipakai di sesi ${fmtDate(twin.date)}. Tetap simpan?`)) return say('');
-      await call(editing ? 'sessions/' + editing.id : 'sessions', editing ? 'PUT' : 'POST', fd);
-      try { localStorage.setItem('cjLast:' + me.username, JSON.stringify({ start: fd.get('start'), end: fd.get('end') })); } catch {}
-      myMonth = fd.get('date').slice(0, 7); dashboard(); loadIndex(true);
-    });
-  };
-}
-
-/* ---------- Salin link & pilih tanggal (dipakai kedua panel) ---------- */
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); toast('Link disalin'); }
-  catch { prompt('Salin link ini', t); }
-}
-const linkCol = url => `<div class="linkcol"><input class="sel" readonly value="${esc(url)}" aria-label="Link sesi" onfocus="this.select()"><button type="button" class="btn sm" data-copy="${esc(url)}">Salin link</button>${/^https:\/\//.test(url) ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a>` : ''}</div>`;
-const dateBar = `<button type="button" id="pickDay" class="btn sm">Semua tanggal</button>`;
-function dateFilter(dates, onChange) {
-  const btn = $('#pickDay'), box = $('#pickCal'), marks = new Set(dates);
-  let day = '';
-  const set = d => { day = d; btn.textContent = d ? dmy(d) : 'Semua tanggal'; box.classList.add('hidden'); onChange(); };
-  const draw = view => {
-    calendar(box, { view, selected: day, marks, onNav: draw, onPick: set });
-    box.insertAdjacentHTML('beforeend', '<button type="button" data-day="" class="btn w-full mt-2">Semua tanggal</button>');
-  };
-  btn.onclick = () => { draw((day || dates[0] || today()).slice(0, 7)); box.classList.toggle('hidden'); };
-  return () => day;
-}
-
-/* ---------- Dropdown kecil bertema ---------- */
-function dropdown(sel, icon) {
-  const wrap = document.createElement('div'), btn = document.createElement('button'), list = document.createElement('div');
-  wrap.className = 'dd' + (icon ? ' dd-icon' : ''); btn.type = 'button'; btn.className = icon ? 'btn dd-btn' : 'inp dd-btn'; list.className = 'dd-list hidden';
-  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-label', sel.getAttribute('aria-label') || sel.name);
-  sel.required = false; sel.before(wrap); sel.classList.add('hidden'); wrap.append(sel, btn, list);
-  const label = () => { btn.innerHTML = icon || `<span>${esc(sel.selectedOptions[0]?.text)}</span>`; };
-  const close = () => list.classList.add('hidden');
-  btn.onclick = () => {
-    if (!list.classList.contains('hidden')) return close();
-    list.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</button>`).join('');
-    list.classList.remove('hidden'); list.scrollIntoView({ block: 'nearest' });
-    list.querySelector('[aria-selected=true]')?.focus();
-  };
-  list.onclick = e => {
-    e.preventDefault(); e.stopPropagation();
-    const i = e.target.dataset.i; if (i === undefined) return;
-    sel.selectedIndex = i; label(); close(); btn.focus(); sel.dispatchEvent(new Event('change'));
-  };
-  wrap.onkeydown = e => { if (e.key === 'Escape' && !list.classList.contains('hidden')) { e.preventDefault(); close(); } };
-  wrap.addEventListener('focusout', e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(); });
-  label();
-  return label;
-}
-document.addEventListener('click', e => document.querySelectorAll('.dd').forEach(d => { if (!d.contains(e.target)) d.querySelector('.dd-list').classList.add('hidden'); }));
-
-/* ---------- Admin / Owner ---------- */
-async function shrink(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const out = await new Promise(r => c.toBlob(r, 'image/png'));
-  return out && out.size < file.size ? out : file;
-}
-const supportRow = (s = {}) => `<div class="srow glass adm-srow">
-  <label class="adm-f">Bank / e-wallet<input class="inp" data-f="label" maxlength="30" value="${esc(s.label)}" placeholder="BCA, DANA"></label>
-  <label class="adm-f">Nomor rekening / HP<input class="inp" data-f="number" maxlength="40" value="${esc(s.number)}" placeholder="Nomor"></label>
-  <label class="adm-f">Nama penerima<input class="inp" data-f="holder" maxlength="60" value="${esc(s.holder)}" placeholder="Atas nama"></label>
-  <button type="button" class="btn adm-ic text-rose-300" data-delrow title="Hapus metode" aria-label="Hapus metode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`;
-const adminSort = { lAkun: '', lSesi: '' }; // pilihan urutan tetap diingat setelah panel dimuat ulang
-const sortLabel = id => adminSort[id] === 'za' ? '↓ Z–A' : adminSort[id] === 'az' ? '↑ A–Z' : '↕';
-const sortButton = id => `<button type="button" class="btn sortbtn${adminSort[id] ? ' on' : ''}" data-sort="${id}" title="Urutkan nama" aria-label="Urutkan nama, sekarang ${adminSort[id] ? sortLabel(id) : 'bawaan'}">${sortLabel(id)}</button>`;
-async function adminPanel() {
-  if (!token || !isOwner()) throw new Error('Panel admin hanya tersedia untuk akun owner bearmotoshoot.');
-  const auth = 'Bearer ' + token, d = await call('admin?month=' + adminMonth, 'GET', null, auth);
-  adminMonth = d.month;
-  d.items.sort((a, b) => b.date.localeCompare(a.date));
-  const wait = d.users.filter(u => u.pending), users = d.users.filter(u => !u.pending);
-  const find = (id, label) => `<input type="search" class="sel" data-find="${id}" placeholder="${label}" aria-label="${label}">`;
-  const empty = t => `<p class="text-slate-400 text-sm">${t}</p>`;
-  const who = u => `<div class="flex-1 min-w-0 leading-tight"><p class="fit fgname">${esc(u.name)}</p><p class="break-words text-xs text-slate-400" style="overflow-wrap:anywhere">${esc(u.username)}, ${esc(u.wa)}${u.ig ? ', @' + esc(u.ig) : ''}</p></div>`;
-  open('Panel Admin · Bear Motoshoot', `<div class="phead"><div class="flex items-center justify-between gap-2 mb-1"><p class="text-xs text-slate-400 min-w-0"><b class="text-cyan-300">${users.length}</b> akun fotografer · <b class="text-cyan-300">${d.totalSessions ?? '–'}</b> sesi</p><button type="button" id="backFG" class="btn sm shrink-0">Dashboard FG</button></div>` + tabBar([['acc', `Daftar (${wait.length})`], ['akun', 'Akun'], ['sesi', 'Sesi'], ['jadwal', 'Jadwal'], ['sponsor', 'Sponsor'], ['stats', 'Statistik'], ['support', 'Dukungan'], ['kunci', 'Cadangan']]) + `</div>
-    <div data-panel="sponsor" class="adm-sponsor"><div class="adm-col"><form id="spWaForm" class="glass p-2 flex gap-1.5 items-center"><input class="inp flex-1" name="wa" inputmode="numeric" maxlength="20" placeholder="No. WA Ajukan Sponsor (mis. 62812...)" aria-label="Nomor WA Ajukan Sponsor"><button class="btn cta sm shrink-0">Simpan WA</button></form><form id="spForm" class="glass p-2 space-y-1.5"><input class="inp" name="name" maxlength="50" placeholder="Nama sponsor" required><input class="inp" name="promo" maxlength="90" placeholder="Promo singkat (mis. Diskon 10% servis)"><input class="inp" name="url" type="url" placeholder="Link tujuan (https://...)" required><input class="inp" name="logo" type="url" placeholder="URL logo (opsional)"><select class="sel w-full" name="place"><option value="all">Tampil di Beranda & Booking</option><option value="home">Hanya Beranda</option><option value="booking">Hanya Halaman Booking</option></select><button class="btn cta w-full">Tambah Sponsor</button></form></div><div id="spAdmin" class="list"><p class="text-xs text-slate-400">Memuat sponsor…</p></div></div>
-    <div data-panel="stats" class="space-y-2"><div id="adminStats" class="list"><p class="text-slate-400 text-sm">Memuat statistik klik…</p></div></div>
-    <div data-panel="jadwal" class="space-y-2"><form id="jdForm"><div class="jd-box jd-side"><div class="jd-line"><div class="jd-time jd-datewrap">Tanggal<button type="button" id="jdOpen" class="sel jd-datebtn" aria-expanded="false" aria-controls="jdCal"><span id="jdPick">DD/MM/YYYY</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4m10-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></button><div id="jdCal" class="hidden"></div></div><div class="jd-times"><div class="jd-time">Mulai<select class="sel w-full" name="start" aria-label="Jam mulai">${TIMES.map(t => `<option${t === '06:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="jd-time">Selesai<select class="sel w-full" name="end" aria-label="Jam selesai">${TIMES.map(t => `<option${t === '12:00' ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div></div><label class="jd-show"><input type="checkbox" name="show" checked> Tampilkan di halaman depan</label><button class="btn cta w-full">Simpan jadwal</button></div></form><div id="jdAdmin" class="list"></div></div>
-    <div data-panel="acc" class="list md:grid-cols-2">${wait.map(u => `<div class="row">${who(u)}<button class="btn cta sm" data-ok="${esc(u.username)}">Setujui</button><button class="btn sm text-rose-300" data-no="${esc(u.username)}">Tolak</button></div>`).join('') || empty('Tidak ada pendaftaran yang menunggu.')}</div>
-    <div data-panel="akun" class="space-y-2"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center">${find('lAkun', 'Cari akun')}<select id="aStatus" class="sel" style="width:auto!important;flex:none" aria-label="Filter status akun"><option value="all">Semua</option><option value="active">Aktif</option><option value="disabled">Nonaktif</option></select>${sortButton('lAkun')}</div><div id="lAkun" class="list md:grid-cols-2">${users.map((u, i) => `<div class="row" data-status="${u.disabled ? 'disabled' : 'active'}" style="flex-wrap:wrap">${who(u)}<span class="text-xs text-slate-400 shrink-0">${u.disabled ? '<span class="text-rose-300">Nonaktif</span> · ' : ''}${d.perOwner ? (d.perOwner[u.username] || 0) + ' sesi' : ''}</span><button class="btn adm-ic" data-reset="${i}" title="Reset password" aria-label="Reset password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.2 4"/></svg><span>Reset</span></button>${u.role === 'owner' ? '' : `<button class="btn adm-ic" data-off="${i}" title="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}" aria-label="${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}">${u.disabled ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12"/></svg>'}<span>${u.disabled ? 'Aktifkan' : 'Nonaktifkan'}</span></button><button class="btn adm-ic text-rose-300" data-del="${i}" title="Hapus akun" aria-label="Hapus akun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span>Hapus</span></button>`}</div>`).join('') || empty('Belum ada akun.')}</div></div>
-    <div data-panel="sesi" class="space-y-2"><div class="flex gap-1.5"><select id="aMonth" class="sel" aria-label="Bulan">${monthOptions(d)}</select>${find('lSesi', 'Cari sesi')}${dateBar}${sortButton('lSesi')}</div><div id="pickCal" class="hidden glass p-2"></div><div id="lSesi" class="list md:grid-cols-2">${d.items.map((x, i) => `<div class="row" data-date="${esc(x.date)}"><a class="flex-1 min-w-0 leading-tight" target="_blank" rel="noopener" href="${esc(x.link)}"><p class="fit fgname underline">${esc(x.name)}</p><p class="break-words text-xs text-slate-400">${esc(fmtDate(x.date))}, ${esc(x.spot)}${x.hidden ? ' · <em class="text-amber-300">Tersembunyi</em>' : ''}</p></a><button class="btn sm" data-adm-hide="${i}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button class="btn sm text-rose-300" data-rm="${i}">Hapus</button>${linkCol(x.link)}</div>`).join('') || empty('Belum ada sesi.')}</div></div>
-    <form id="fc" novalidate data-panel="support" class="space-y-2">
-      <textarea class="hidden" name="spots">${esc(d.spots.join('\n'))}</textarea>
-      <div data-panel="support" class="space-y-2">
-        <div class="grid md:grid-cols-2 gap-2">
-          <label class="block text-sm">URL gambar QRIS<input class="inp mt-1" name="qris" type="url" value="${esc(d.qris)}" placeholder="https://"></label>
-          <label class="block text-sm">Atau unggah (maks. 1 MB)<input id="qFile" class="inp mt-1" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-        <div id="rows" class="space-y-2">${(d.supports || []).map(supportRow).join('')}</div>
-        <button type="button" class="btn sm w-full" data-addrow>Tambah metode</button></div>
-      <button class="btn cta w-full">Simpan konfigurasi</button></form>
-    <div data-panel="kunci" class="space-y-2"><p class="text-sm text-slate-400">Password owner dikelola melalui tab <b>Password</b> pada dashboard fotografer. Panel ini menggunakan sesi owner yang sama dan berakhir otomatis maksimal setelah 6 jam.</p><button type="button" id="backup" class="btn w-full !text-cyan-300">Unduh backup data</button><button type="button" id="resize" class="btn w-full !text-cyan-300">Kecilkan gambar lama ke 216×216</button><button type="button" id="bNow" class="btn w-full">Backup ke R2 sekarang</button><div class="flex flex-wrap gap-1.5"><select id="bList" class="sel flex-1 min-w-0" aria-label="Pilih backup"><option value="">Memuat backup…</option></select><button type="button" id="bRestore" class="btn shrink-0">Pulihkan</button><button type="button" id="bDel" class="btn shrink-0 text-rose-300">Hapus</button></div></div>`);
-  $('#dlg').classList.add('big');
-  $('#dOut').classList.remove('hidden'); $('#dOut').onclick = logout;
-  $('#backFG').onclick = () => dashboard();
-  panes(adminTab, t => adminTab = t);
-  const aStatus = $('#aStatus');
-  if (aStatus) aStatus.onchange = () => {
-    const v = aStatus.value;
-    $$('#lAkun > .row').forEach(r => { r.hidden = v !== 'all' && r.dataset.status !== v; });
-  };
-  adminSchedule();
-  (async () => {
-    const box = $('#adminStats');
-    if (!box) return;
-    try {
-      const st = await call('admin/stats');
-      const sec = (title, obj) => {
-        const rows = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
-        return `<div class="glass p-2 space-y-1"><p class="text-xs font-bold text-cyan-300">${title}</p>${rows.length ? rows.map(([k, v]) => `<div class="flex justify-between gap-2 text-xs"><span class="truncate">${esc(k)}</span><b class="text-cyan-200">${v} klik</b></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada data klik.</p>'}</div>`;
-      };
-      box.innerHTML = sec('Booking Fotografer', st.booking) + sec('Klik Album Bulanan', st.album) + sec('Klik Galeri', st.gallery) + sec('Klik Sponsor', st.sponsor);
-    } catch {
-      box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat statistik.</p>';
-    }
-  })();
-  async function loadAdminSponsors() {
-    const box = $('#spAdmin');
-    if (!box) return;
-    try {
-      const data = await call('admin/sponsors');
-      const waInp = $('#spWaForm [name=wa]');
-      if (waInp && data.wa) waInp.value = data.wa;
-      const list = data.items || [];
-      box.innerHTML = list.length ? list.map(x => `<div class="row"><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${esc(x.name)} ${x.hidden ? '<span class="text-slate-400">(sembunyi)</span>' : ''}</p><p class="text-xs text-slate-400 truncate">${esc(x.promo || x.url)}</p></div><button type="button" class="btn adm-ic" data-sptoggle="${esc(x.id)}" title="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}" aria-label="${x.hidden ? 'Tampilkan' : 'Sembunyikan'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg></button><button type="button" class="btn adm-ic text-rose-300" data-spdel="${esc(x.id)}" title="Hapus sponsor" aria-label="Hapus sponsor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`).join('') : '<p class="text-xs text-slate-400">Belum ada sponsor.</p>';
-      box.onclick = e => {
-        const tg = e.target.closest('[data-sptoggle]'), dl = e.target.closest('[data-spdel]');
-        if (tg) run(tg, async () => { await call('admin/sponsors', 'POST', { id: tg.dataset.sptoggle, toggle: true }); loadAdminSponsors(); window.loadSponsors?.(); });
-        if (dl && confirm('Hapus sponsor ini?')) run(dl, async () => { await call('admin/sponsors', 'POST', { id: dl.dataset.spdel, remove: true }); loadAdminSponsors(); window.loadSponsors?.(); });
-      };
-    } catch { box.innerHTML = '<p class="text-xs text-rose-300">Gagal memuat sponsor.</p>'; }
-  }
-  const spWaForm = $('#spWaForm');
-  if (spWaForm) spWaForm.onsubmit = e => {
-    e.preventDefault();
-    const wa = new FormData(spWaForm).get('wa');
-    run(spWaForm.querySelector('button'), async () => {
-      await call('admin/sponsors', 'POST', { setWa: true, wa });
-      say('Nomor WA sponsor tersimpan'); window.loadSponsors?.();
-    });
-  };
-  const spForm = $('#spForm');
-  if (spForm) spForm.onsubmit = e => {
-    e.preventDefault();
-    const f = new FormData(spForm);
-    run(spForm.querySelector('button'), async () => {
-      await call('admin/sponsors', 'POST', Object.fromEntries(f));
-      spForm.reset(); say('Sponsor tersimpan'); loadAdminSponsors(); window.loadSponsors?.();
-    });
-  };
-  loadAdminSponsors();
-  let day = () => '';
-  const filter = inp => {
-    const q = inp.value.trim().toLowerCase(), id = inp.dataset.find;
-    document.querySelectorAll(`#${id} > .row`).forEach(r => r.classList.toggle('hidden',
-      !r.querySelector('.flex-1').textContent.toLowerCase().includes(q) || (id === 'lSesi' && !!day() && r.dataset.date !== day())));
-  };
-  document.querySelectorAll('[data-find]').forEach(inp => inp.oninput = () => filter(inp));
-  $('#aMonth').onchange = e => { adminMonth = e.target.value; run(null, async () => { await adminPanel(); say(''); }); };
-  // Hanya posisi baris yang dipindah, sehingga nomor data pada tombol tetap cocok
-  document.querySelectorAll('[data-sort]').forEach(btn => {
-    const id = btn.dataset.sort, list = document.getElementById(id), rows = [...list.querySelectorAll(':scope > .row')];
-    const name = r => r.querySelector('.flex-1 p').textContent.trim();
-    const apply = () => {
-      const dir = adminSort[id] === 'za' ? -1 : 1;
-      list.append(...(adminSort[id] ? [...rows].sort((a, b) => dir * name(a).localeCompare(name(b), 'id', { sensitivity: 'base' })) : rows));
-    };
-    btn.onclick = () => {
-      adminSort[id] = adminSort[id] === 'az' ? 'za' : 'az';
-      btn.textContent = sortLabel(id); btn.classList.add('on'); btn.setAttribute('aria-label', 'Urutkan nama, sekarang ' + sortLabel(id));
-      apply();
-    };
-    if (rows.length) apply();
-  });
-  day = dateFilter(d.items.map(x => x.date), () => filter($('[data-find="lSesi"]')));
-  const act = (btn, path, body) => run(btn, async () => {
-    try {
-      const res = await call(path, 'POST', body, auth);
-      if (path === 'admin/config' && !res.supports) throw new Error('Worker masih versi lama. Deploy worker.js terbaru.');
-      await adminPanel(); loadSpots(true); loadIndex(true); loadAbout(true); say('Tersimpan'); toast('Tersimpan');
-    } catch (e) { toast(e.message); throw e; }
-  });
-  $('#qFile').onchange = e => {
-    const file = e.target.files[0]; if (!file) return;
-    const save = $('#fc .cta');
-    run(save, async () => {
-      const fd = new FormData(); fd.set('qris', await shrink(file));
-      $('#fc').elements.qris.value = (await call('admin/qris', 'POST', fd, auth)).url;
-      $('#fc').requestSubmit(save); // QR langsung disimpan
-    });
-  };
-  $('#fc').onsubmit = e => {
-    e.preventDefault();
-    const supports = [...document.querySelectorAll('.srow')].map(row => Object.fromEntries([...row.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.value])));
-    act(e.submitter, 'admin/config', { ...data(e.target), supports });
-  };
-  // Gambar yang lebih besar dari 216px dikecilkan di perangkat admin; yang sudah kecil dilewati
-  $('#resize').onclick = e => run(e.target, async () => {
-    const snap = await call('admin/backup', 'GET', null, auth);
-    const keys = [...new Set([...snap.users.map(u => u.logo), ...snap.sessions.map(x => x.cover)].filter(Boolean))];
-    let done = 0, failed = 0;
-    for (const [i, key] of keys.entries()) {
-      say(`Memeriksa gambar ${i + 1} dari ${keys.length}…`);
-      try {
-        const r = await fetch(CDN + '/' + key, { cache: 'reload' });
-        if (!r.ok) throw new Error('Gagal mengambil gambar');
-        const bmp = await createImageBitmap(await r.blob());
-        if (bmp.width <= 216) continue;
-        const c = document.createElement('canvas'); c.width = c.height = 216;
-        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, 216, 216);
-        const to = type => new Promise(ok => c.toBlob(ok, type, 0.8));
-        let out = await to('image/webp');
-        if (out.type !== 'image/webp') out = await to('image/jpeg');
-        const fd = new FormData(); fd.set('key', key); fd.set('image', out, 'image');
-        await call('admin/shrink', 'POST', fd, auth);
-        done++;
-      } catch { failed++; }
-    }
-    loadIndex(true);
-    say(`Selesai: ${done} gambar dikecilkan${failed ? `, ${failed} gagal (tekan lagi untuk mengulang)` : ''}`);
-  });
-  $('#backup').onclick = e => run(e.target, async () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(await call('admin/backup', 'GET', null, auth), null, 2)], { type: 'application/json' }));
-    a.download = `backup-cijapati-${today()}.json`;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    say('Backup diunduh');
-  });
-  // Nama backup memakai UTC, ditampilkan dalam WIB
-  const wib = n => new Date(`${n.slice(0, 10)}T${n.slice(11).replace(/-/g, ':')}Z`).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
-  const loadBackups = async () => {
-    try {
-      const { backups } = await call('admin/backups', 'GET', null, auth);
-      $('#bList').innerHTML = backups.map(n => `<option value="${esc(n)}">${esc(wib(n))}</option>`).join('') || '<option value="">Belum ada backup</option>';
-    } catch (e) { $('#bList').innerHTML = `<option value="">${esc(e.message)}</option>`; }
-  };
-  loadBackups();
-  $('#bDel').onclick = e => {
-    const name = $('#bList').value;
-    if (!name) return say('Tidak ada backup yang bisa dihapus.');
-    if (!confirm(`Hapus backup ${wib(name)} secara permanen? Tindakan ini tidak bisa dibatalkan.`)) return;
-    run(e.target, async () => {
-      try {
-        await call('admin/backup-delete', 'POST', { name }, auth);
-        await loadBackups(); say('Backup dihapus.'); toast('Backup dihapus');
-      } catch (err) { toast(err.message); throw err; }
-    });
-  };
-  const rest = r => r.left ? ` Masih ${r.left} foto, tekan lagi.` : '';
-  $('#bNow').onclick = e => run(e.target, async () => {
-    const r = await call('admin/backup-now', 'POST', {}, auth);
-    await loadBackups(); say('Backup selesai.' + rest(r));
-  });
-  $('#bRestore').onclick = e => {
-    const name = $('#bList').value;
-    if (!name || !confirm('Tambahkan kembali akun, sesi, dan foto yang hilang dari backup ini? Sesi yang sengaja dihapus setelah backup juga akan muncul lagi.')) return;
-    run(e.target, async () => {
-      const r = await call('admin/restore', 'POST', { name }, auth);
-      loadIndex(true); say(`Dipulihkan: ${r.users} akun, ${r.sessions} sesi, ${r.copied} foto.` + rest(r));
-    });
-  };
-  $('#dBody').onclick = e => {
-    if (e.target.closest('[data-back-fg]')) return dashboard();
-    const { rm, admHide, reset, ok, no, copy, off, del } = e.target.dataset;
-    if (admHide !== undefined) {
-      const x = d.items[admHide];
-      act(e.target, 'admin/visibility', { id: x.id, month: x.month, hidden: !x.hidden });
-    }
-    if (off) {
-      const u = users[off];
-      if (u.disabled || confirm(`Nonaktifkan akun ${u.username}? Ia tidak bisa login, tetapi sesinya tetap tampil.`)) act(e.target, 'admin/disable', { username: u.username, disabled: !u.disabled });
-    }
-    if (del) {
-      const { username } = users[del];
-      const typed = prompt(`Hapus akun ${username} beserta SEMUA sesinya (${d.perOwner?.[username] || 0} sesi)? Backup dibuat otomatis sebelumnya.\n\nKetik username untuk konfirmasi:`);
-      if (typed?.trim().toLowerCase() === username) act(e.target, 'admin/delete-account', { username });
-      else if (typed !== null) say('Username tidak cocok, akun tidak dihapus.');
-    }
-    if (copy) return copyText(copy);
-    if (ok) act(e.target, 'admin/approve', { username: ok });
-    if (no && confirm(`Tolak pendaftaran ${no}?`)) act(e.target, 'admin/reject', { username: no });
-    if ('delrow' in e.target.dataset) return e.target.closest('.srow').remove();
-    if ('addrow' in e.target.dataset) {
-      if (document.querySelectorAll('.srow').length >= 10) return say('Metode support maksimal 10');
-      return $('#rows').insertAdjacentHTML('beforeend', supportRow());
-    }
-    if (reset) {
-      const password = prompt(`Password baru untuk ${users[reset].username} (min. 6 karakter)`);
-      if (password) act(e.target, 'admin/reset', { username: users[reset].username, password });
-    }
-    if (rm && confirm(`Hapus sesi ${d.items[rm].name}, ${fmtDate(d.items[rm].date)}?`)) act(e.target, 'admin/delete', d.items[rm]);
-  };
-}
-
-$('#btnLogin').onclick = () => { $('#dBody').onclick = null; token && me ? dashboard() : auth(); };
-$('#dClose').onclick = () => $('#dlg').close();
-$('#dlg').onclose = $('#zoom').onclose = () => document.body.append($('#oToast'));
-if (token && me) { $('#btnLogin').textContent = 'Dashboard'; scheduleSessionTimers(); }
-loadSpots();
-loadAbout();
-if (/^\/admin\/?$/.test(location.pathname)) {
-  document.querySelector('meta[name="robots"]').content = 'noindex,nofollow';
-  document.title = 'Admin – FOTO CIJAPATI';
-  if (token && me) {
-    if (isOwner()) adminPanel().catch(e => { auth(); say(e.message); });
-    else { dashboard(); say('Panel admin hanya dapat diakses owner bearmotoshoot.'); }
-  } else auth(); // login yang sama dengan akun fotografer
-}
-/* ---------- Beranda & album (alamat #album=YYYY-MM, tombol Kembali tetap jalan) ---------- */
-$('#hAbout').onclick = showAbout;
-$('#hLogin').onclick = () => $('#btnLogin').click();
-const syncLogin = () => {
-  const txt = $('#btnLogin').textContent;
-  $('#hLogin').textContent = txt;
-  const ll = document.getElementById('loginLink');
-  if (ll) ll.textContent = txt;
-};
-new MutationObserver(syncLogin).observe($('#btnLogin'), { childList: true });
-syncLogin();
-
-document.getElementById('loginLink').addEventListener('click', (e) => { e.preventDefault(); $('#btnLogin').click(); });
-$('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) location.reload(); });
-
-})();
-</script>
 <script>
 (() => {
   const own = ['fotocijapati.my.id', 'www.fotocijapati.my.id'].includes(location.hostname);
@@ -3462,6 +1899,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
     const list = visibleItems();
     const wrap = q('jadwal'), grid = q('jdCards');
     wrap.hidden = !list.length; // tanpa jadwal, seluruh bagian disembunyikan
+    window.renderLatestGal?.();
     if (!list.length) return;
     q('jdCount').textContent = `${list.length} jadwal terdekat`;
     grid.classList.toggle('is-single', list.length === 1);
@@ -3556,6 +1994,9 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
       route();
     } catch {
       q('jadwal').hidden = true;
+    } finally {
+      window._jdReady = true;
+      window.renderLatestGal?.();
     }
   };
   // Otomatis perbarui status hitung mundur & sembunyikan jadwal jika sudah melewati jam selesai
@@ -3593,7 +2034,7 @@ $('#dlg').addEventListener('close', () => { if (changed && !$('#dlg').open) loca
   document.addEventListener('click', e => {
     const alb = e.target.closest?.('.album-tile');
     if (alb) track('album', alb.getAttribute('href') || 'album');
-    const gal = e.target.closest?.('.card-go, .card-cover, .go');
+    const gal = e.target.closest?.('.card-go, .card-cover, .go, .latest-card');
     if (gal && gal.tagName === 'A') track('gallery', gal.getAttribute('href') || 'gallery');
   }, true);
   // Sponsor di Beranda & Halaman Booking
