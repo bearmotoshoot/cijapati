@@ -302,6 +302,75 @@
   .fg-page img { display: block; margin: 0 auto .75rem; }
   .fg-page h1 { margin: 0 0 1rem; font: italic 700 1.3rem/1.2 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e9f1f9; }
 </style>
+<style>
+  /* HP: daftar galeri saya cukup 2 baris */
+  @media (max-width: 639px) {
+    #dlg #mine { gap: .35rem !important; }
+    #dlg #mine .row.sesi { display: grid !important; grid-template-columns: 2.25rem auto minmax(0, 1fr) auto !important; grid-template-rows: auto auto !important; align-items: center !important; gap: .1rem .45rem !important; padding: .4rem .5rem !important; min-height: 0 !important; }
+    #dlg #mine .s1, #dlg #mine .smeta { display: contents !important; }
+    #dlg #mine .s1 img { grid-area: 1 / 1 / 3 / 2; width: 2.25rem !important; height: 2.25rem !important; margin: 0; }
+    #dlg #mine .smeta b { grid-area: 1 / 2; font-size: .8rem; white-space: nowrap; }
+    #dlg #mine .smeta span { grid-area: 1 / 3 / 2 / 5; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #dlg #mine .smeta em { display: none; }
+    #dlg #mine .row.sesi:has(em) [data-hide] { color: #fcd34d; border-color: #fcd34d; }
+    #dlg #mine .smeta .slink { grid-area: 2 / 2 / 3 / 4; min-width: 0; margin: 0; font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #dlg #mine .s2 { grid-area: 2 / 4; display: flex !important; gap: .25rem !important; margin: 0 !important; width: auto !important; }
+    #dlg #mine .s2 .btn { width: 2rem !important; height: 1.9rem !important; min-height: 0 !important; padding: 0 !important; }
+    #dlg #mine .s2 .btn svg { width: .95rem; height: .95rem; }
+  }
+</style>
+<style>
+  /* Tata letak panel FG & Admin (PC dan HP) */
+  #dlg.big { width: min(76rem, calc(100% - 1rem)) !important; max-width: none !important; }
+  #dlg .phead .tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
+  #dlg .phead .tabs .tab { flex: 1 1 6.5rem; min-width: 0; }
+  #dlg .list { grid-template-columns: minmax(0, 1fr) !important; align-items: start; }
+  #dlg .row, #dlg .row * { writing-mode: horizontal-tb; }
+  #dlg .row { min-width: 0; }
+  #dlg #lSesi .row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto; gap: .4rem; align-content: start; }
+  #dlg #lSesi .row > a { min-width: 0; }
+  #dlg #lSesi .row > a p { margin: 0; }
+  #dlg #lSesi .linkcol { grid-column: 1 / -1; display: flex !important; flex-wrap: nowrap !important; gap: .35rem; min-width: 0; width: 100%; }
+  #dlg #lSesi .linkcol .sel { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; min-height: 2rem; font-size: .78rem; }
+  #dlg #lSesi .linkcol .btn { flex: none; width: auto !important; }
+  #dlg #lAkun .row { display: flex !important; flex-wrap: wrap !important; justify-content: flex-end; align-content: flex-start; gap: .35rem; }
+  #dlg #lAkun .row > div:first-child { flex: 1 1 100% !important; }
+  #dlg #lAkun .row > span { margin-right: auto; }
+  #dlg #lAkun .adm-ic { display: inline-flex !important; flex-direction: row !important; width: auto !important; height: 2rem !important; min-height: 0 !important; padding: 0 .55rem !important; font-size: .75rem; }
+  #dlg .adm-ic svg { width: 1rem !important; height: 1rem !important; flex: none; }
+  #dlg [data-panel="sesi"] > .flex:first-child { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) auto auto; gap: .4rem; }
+  #dlg .adm-sponsor:not(.hidden) { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
+  @media (min-width: 768px) {
+    #dlg.big .list.md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #dlg .adm-sponsor:not(.hidden) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 639px) {
+    #dlg, #dlg.big { width: calc(100% - .5rem) !important; max-height: 96dvh !important; padding: .7rem !important; }
+    #dlg .phead .tabs .tab { flex: 1 1 22%; font-size: .72rem; padding: .45rem .2rem; }
+    #dlg.big .phead .tabs .tab { flex-basis: 22%; }
+    #dlg [data-panel="sesi"] > .flex:first-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.75rem; }
+    #dlg [data-panel="sesi"] > .flex:first-child > :nth-child(2), #dlg [data-panel="sesi"] > .flex:first-child > :nth-child(3) { grid-column: span 2; }
+    #dlg [data-panel="sesi"] > .flex:first-child > * { min-width: 0 !important; width: 100% !important; }
+    #dlg [data-panel="sesi"] > .flex:first-child .sortbtn { padding: 0 !important; }
+  }
+  /* Layar lebar (mis. 2400px): perbesar agar nyaman dibaca */
+  @media (min-width: 1800px) {
+    #dlg { zoom: 1.3; max-height: 70dvh !important; }
+    #dlg.big { width: min(90rem, 70vw) !important; }
+    #dlg.big .list.md\:grid-cols-2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  }
+</style>
+<style>
+  /* Posisi panel & tab tetap: tinggi dikunci, hanya isi yang bergulir */
+  #dlg[open]:has(.phead) { display: flex !important; flex-direction: column; height: 92dvh !important; max-height: 92dvh !important; overflow: hidden !important; }
+  #dlg:has(.phead) > * { flex: none; }
+  #dlg:has(.phead) > #msg { height: 1.25rem; margin: 0 0 .25rem !important; overflow-y: auto; line-height: 1.25rem; }
+  #dlg:has(.phead) > #dBody { flex: 1 1 0; min-height: 0; overflow-y: scroll; scrollbar-gutter: stable; display: block; }
+  #dlg #dBody > .phead { position: sticky; top: 0; z-index: 15; margin: 0 0 .75rem !important; padding: 0 0 .25rem; background: #0b1424; }
+  #dlg #dBody > .phead .tabs { margin-bottom: 0; }
+  @media (max-width: 639px) { #dlg[open]:has(.phead) { height: 96dvh !important; max-height: 96dvh !important; } }
+  @media (min-width: 1800px) { #dlg[open]:has(.phead) { height: 70dvh !important; max-height: 70dvh !important; } }
+</style>
 </head>
 <body>
 
