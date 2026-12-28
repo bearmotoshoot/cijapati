@@ -48,3 +48,19 @@ html #view-fg{padding-inline:.75rem}
 .about-dialog[open]{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:calc(100vh - var(--hh,48px) - var(--tabbar-h));min-height:calc(100dvh - var(--hh,48px) - var(--tabbar-h));padding-block:.75rem}
 .about-dialog[open] .about-panel{flex:none}
 }
+
+/* Info (HP): kartu memenuhi layar, isinya mengisi ruang */
+@media (max-width:767px){
+.about-dialog[open]{justify-content:flex-start}
+.about-dialog[open] .about-panel{flex:1 0 auto;display:flex;flex-direction:column}
+.about-dialog[open] .about-body{flex:1 0 auto;display:flex;flex-direction:column}
+.about-dialog[open] .about-grid{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+}
+@media (max-width:767px) and (min-height:740px){
+.about-dialog[open] .about-text,.about-dialog[open] .about-steps,.about-dialog[open] .about-steps li{line-height:1.6}
+.about-dialog[open] .about-steps li{margin-block:.3rem}
+}
+@media (max-width:767px) and (min-height:860px){
+.about-dialog[open] .about-text,.about-dialog[open] .about-steps,.about-dialog[open] .about-steps li{font-size:.95rem}
+.about-dialog[open] .qris-btn img{width:6.5rem;height:6.5rem}
+}
