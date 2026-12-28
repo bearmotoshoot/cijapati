@@ -1,5 +1,7 @@
-const CACHE = 'fc-static-v9';
-const ASSETS = ['/', '/styles.css?v=kalem4', '/dashboard.css?v=kalem4', '/site.webmanifest', '/logo-160.webp'];
+const CACHE = 'fc-static-v10';
+// Cache data terpisah agar tidak ikut terhapus saat versi aset dinaikkan
+const DATA_CACHE = 'fc-data-v1';
+const ASSETS = ['/', '/styles.css?v=kalem6', '/dashboard.css?v=kalem4', '/site.webmanifest', '/logo-160.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(
@@ -9,7 +11,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== DATA_CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -20,6 +22,26 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+
+  // Stale-while-revalidate untuk daftar album dan sesi
+  if (url.pathname.startsWith('/cijapati-dir/') && url.pathname.endsWith('.json')) {
+    const cache = caches.open(DATA_CACHE);
+    const network = fetch(req).then(async res => {
+      const c = await cache;
+      if (res.ok) await c.put(url.pathname, res.clone()).catch(() => {});
+      else if (res.status === 404) await c.delete(url.pathname);
+      return res;
+    });
+    e.waitUntil(network.catch(() => {}));
+    const cached = cache.then(c => c.match(url.pathname));
+    e.respondWith(
+      // cache: 'reload' dipakai setelah FG/admin menyimpan: utamakan data terbaru
+      req.cache === 'reload'
+        ? network.catch(async () => (await cached) || Response.error())
+        : cached.then(r => r || network)
+    );
+    return;
+  }
 
   // Stale-while-revalidate untuk aset statis (CSS, gambar, icon, manifest)
   if (isStaticAsset(url)) {
@@ -36,14 +58,21 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Network-first untuk halaman HTML dengan fallback cache saat offline
-  e.respondWith(
-    fetch(req).then(res => {
-      if (res.ok) {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(req, clone)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('/')))
-  );
+  // Network-first untuk halaman HTML; jika sinyal lambat (4 detik) atau putus, pakai cache
+  const page = fetch(req).then(res => {
+    if (res.ok) {
+      const clone = res.clone();
+      caches.open(CACHE).then(c => c.put(req, clone)).catch(() => {});
+    }
+    return res;
+  });
+  e.waitUntil(page.catch(() => {}));
+  const saved = () => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('/') : undefined));
+  e.respondWith(new Promise((resolve, reject) => {
+    const timer = setTimeout(() => saved().then(r => r && resolve(r)), 4000);
+    page.then(
+      res => { clearTimeout(timer); resolve(res); },
+      err => { clearTimeout(timer); saved().then(r => (r ? resolve(r) : reject(err))); }
+    );
+  }));
 });
