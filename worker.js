@@ -607,10 +607,12 @@ async function api(req, env, ctx, path) {
     const now = new Date(Date.now() + 7 * 36e5);
     const week = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
     const count = await mutate(env, ctx, req, '_private/visits.json', { weeks: {} }, d => {
-      // Sementara, hanya minggu 27 Des 2026: gabungkan hitungan versi lama (kunci Senin 21 & 28 Des).
-      // Data tersimpan per minggu, jadi kunci 21 Des ikut membawa kunjungan 21–26 Des.
-      if (week === '2026-12-27') for (const lama of ['2026-12-21', '2026-12-28']) {
-        if (d.weeks[lama]) { d.weeks[week] = (d.weeks[week] || 0) + d.weeks[lama]; delete d.weeks[lama]; }
+      // Sementara, hanya minggu 27 Des 2026: angka awal dari Cloudflare Web Analytics (72 jam, 26–28 Des).
+      // Diisi satu kali; kunjungan berikutnya ditambahkan di atasnya.
+      if (week === '2026-12-27' && !d.awal) {
+        d.weeks[week] = Math.max(225, ['2026-12-21', week, '2026-12-28'].reduce((n, k) => n + (d.weeks[k] || 0), 0));
+        delete d.weeks['2026-12-21']; delete d.weeks['2026-12-28'];
+        d.awal = week;
       }
       if (b.baru === true) d.weeks[week] = (d.weeks[week] || 0) + 1;
       for (const old of Object.keys(d.weeks).sort().slice(0, -12)) delete d.weeks[old]; // simpan 12 minggu
