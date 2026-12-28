@@ -195,12 +195,12 @@
   .latest-head h2 { margin: 0; font: italic 700 1rem/1.2 "Chakra Petch", sans-serif; text-transform: uppercase; color: #e9f1f9; }
   .latest-badge { flex: none; padding: .15rem .55rem; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; color: #67e8f9; font-size: .72rem; font-weight: 700; }
   .latest-date { margin: .1rem 0 .4rem; color: #a9b8ca; font-size: .78rem; }
-  .latest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .latest-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .55rem; padding: .5rem; border: 1px solid rgba(148,163,184,.25); border-radius: .75rem; background: #0b1424; color: #e2e8f0; }
+  .latest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .5rem; }
+  .latest-card { box-sizing: border-box; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .55rem; padding: .5rem; border: 1px solid rgba(148,163,184,.25); border-radius: .75rem; background: #0b1424; color: #e2e8f0; }
   .latest-card:hover, .latest-card:focus-visible { border-color: #22d3ee; }
   .latest-card img { grid-row: 1 / span 2; width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
-  .latest-card b { align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; text-transform: uppercase; }
-  .latest-card small { align-self: start; color: #a9b8ca; font-size: .72rem; }
+  .latest-card b { align-self: end; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.2; text-transform: uppercase; }
+  .latest-card small { align-self: start; margin-top: .15rem; color: rgba(103,232,249,.7); font-size: .72rem; }
   @media (max-width: 639px) {
     .latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .latest-card:nth-child(n+5) { display: none; }
@@ -209,6 +209,7 @@
   }
   /* Info mingguan menyatu dengan kotak utama */
   #view-home .week-stat { order: 2; box-sizing: border-box; width: 100%; max-width: 27rem; margin: .6rem auto 0; padding: .5rem 1rem; border: 1px solid rgba(34,211,238,.25); border-radius: 999px; background: rgba(15,23,42,.8); font-size: .875rem; line-height: 1.35; }
+  #view-home .week-stat .week-ico { display: inline-block; vertical-align: -.15em; color: #22d3ee; }
   #view-home .week-stat b { font-size: 1rem; font-weight: 700; }
   @media (max-width: 639px) { #view-home .week-stat { margin-top: .4rem; padding: .45rem .6rem; font-size: .8125rem; } }
   /* HP: kotak tawaran sponsor selebar kartu di atasnya */
@@ -351,7 +352,7 @@
         Gratis untuk semua rider
       </span>
     </div>
-    <p id="weekStat" class="week-stat">📊 <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
+    <p id="weekStat" class="week-stat"><svg class="ico week-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg> <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
     </div>
   </section>
 
@@ -932,7 +933,7 @@
   }
   // Panggil setKunjunganRider(angka) saat data kunjungan sudah tersedia
   window.setKunjunganRider = (n) => {
-    if (!Number.isFinite(n) || n <= 50) return; // tampil setelah lebih dari 50 kunjungan
+    if (!Number.isFinite(n) || n < 50) { $('#riderStat').hidden = true; return; } // tampil mulai 50 kunjungan
     $('#weeklyRiders').textContent = n.toLocaleString('id-ID');
     $('#riderStat').hidden = false;
   };
@@ -959,7 +960,7 @@
     $('#latestDate').textContent = `${dayLabel(date)} ${date.slice(0, 4)} · ${items.length} galeri`;
     $('#latestGrid').innerHTML = items.slice(0, 6).map((item) => {
       const cover = coverUrl(item.cover);
-      return `<a class="latest-card" href="${esc(safeUrl(item.link))}"><img src="${esc(cover)}" alt="" width="56" height="56" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><b>${esc(item.name)}</b><small>${esc(item.start || 'Buka galeri')}</small></a>`;
+      return `<a class="latest-card" href="${esc(safeUrl(item.link))}"><img src="${esc(cover)}" alt="" width="56" height="56" loading="lazy" decoding="async"${/^data:/i.test(cover) ? '' : ' data-fallback="fc"'}><b>${esc(item.name)}</b><small>Buka Galeri ↗&#xFE0E;</small></a>`;
     }).join('');
     box.hidden = false;
   }
