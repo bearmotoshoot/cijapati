@@ -42,3 +42,9 @@ html #view-fg{padding-inline:.75rem}
 
 /* Tombol kembali ke atas disembunyikan di semua ukuran layar */
 .to-top{display:none!important}
+
+/* Info (HP): jarak atas dan bawah kartu selalu sama */
+@media (max-width:767px){
+.about-dialog[open]{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:calc(100vh - var(--hh,48px) - var(--tabbar-h));min-height:calc(100dvh - var(--hh,48px) - var(--tabbar-h));padding-block:.75rem}
+.about-dialog[open] .about-panel{flex:none}
+}
