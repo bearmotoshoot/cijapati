@@ -207,6 +207,59 @@
   .latest-cta { width: 100%; max-width: 27rem; margin: .6rem auto 0; }
   #view-home .latest-cta #latestCta { display: flex; width: 100%; height: 2.9rem; }
   @media (max-width: 640px) and (max-height: 700px) { #view-home .latest-cta #latestCta { height: 2.3rem; padding-block: 0; } }
+  /* Ada jadwal: Galeri Terbaru tetap tampil, dibuat ringkas agar muat satu layar */
+  #view-home:has(#jadwal:not([hidden])) .latest-date { display: none; }
+  #view-home:has(#jadwal:not([hidden])) .latest-gal { margin-top: .4rem; }
+  #view-home:has(#jadwal:not([hidden])) .latest-head { margin-bottom: .3rem; }
+  #view-home:has(#jadwal:not([hidden])) .latest-card:nth-child(n+4) { display: none; }
+  #view-home:has(#jadwal:not([hidden])) .latest-card { padding-block: .3rem; }
+  @media (max-width: 639px) {
+    #view-home:has(#jadwal:not([hidden])) .latest-card:nth-child(n+3) { display: none; }
+    #view-home:has(#jadwal:not([hidden])) .latest-card img { width: 2rem; height: 2rem; }
+    #view-home:has(#jadwal:not([hidden])) .latest-head h2 { font-size: .85rem; }
+    #view-home:has(#jadwal:not([hidden])) .week-stat { display: none; }
+    #view-home:has(#jadwal:not([hidden])) .latest-cta { margin-top: .4rem; }
+    #view-home:has(#jadwal:not([hidden])) .latest-cta #latestCta { height: 2.3rem; padding-block: 0; }
+    #view-home:has(#jadwal:not([hidden])) .site-copy { display: none; }
+  }
+  /* Layar pendek saat ada jadwal */
+  @media (max-width: 639px) and (max-height: 760px) {
+    #view-home:has(#jadwal:not([hidden])) :is(.hero-kicker, .hero-lead) { display: none; }
+  }
+  @media (max-width: 639px) and (max-height: 680px) {
+    #view-home:has(#jadwal:not([hidden])) :is(.hero-stats, .sp-head, .latest-head) { display: none !important; }
+    #view-home:has(#jadwal:not([hidden])) .hero-title img { max-height: 2.5rem; }
+  }
+@media (max-width:639px){
+ #view-home:has(#jadwal:not([hidden])) .latest-card:nth-child(-n+4){display:grid}
+ #view-home:has(#jadwal:not([hidden])) .latest-card:nth-child(n+5){display:none}
+ #view-home:has(#jadwal:not([hidden])) .latest-grid{gap:.35rem}
+ #view-home .album-grid .album-tile{flex-direction:row!important;align-items:center!important;padding:.45rem .55rem!important}
+ #view-home .album-tile .al-label,#view-home .album-tile .al-fg,#view-home .album-tile .al-count span+span{display:none}
+ #view-home .album-tile h3{margin:0;font-size:.95rem}
+ #view-home #albumsBody,#view-home #albumsBody .album-grid{min-height:0!important;height:auto!important}
+}
+@media (max-width:639px){
+ #view-home .album-grid .album-tile{flex-direction:column!important;align-items:flex-start!important;gap:.1rem!important}
+ #view-home .album-tile .al-count{flex-direction:row;gap:.3rem;align-items:center;font-size:.7rem}
+ #view-home .album-tile .al-count span+span{display:inline}
+ #view-home .album-tile .al-count span+span::before{content:"· "}
+}
+#view-home .jd{background:#0b1424;border-color:rgba(148,163,184,.25);box-shadow:none}
+#view-home .jd-date{background:rgba(148,163,184,.12);color:#e2e8f0;box-shadow:none}
+#view-home .jd-act a.jd-open.is-later{border-color:rgba(148,163,184,.4);color:#cbd5e1}
+#view-home .jd-count{background:none;border-color:rgba(148,163,184,.3);color:#a9b8ca}
+@media (max-width:639px){#view-home .album-tile .al-top{flex-direction:column;align-items:flex-start;gap:.15rem}}
+  /* Layar pendek tanpa jadwal */
+  @media (max-width: 639px) and (max-height: 760px) {
+    #view-home .hero-kicker, #view-home .latest-date { display: none; }
+  }
+  @media (max-width: 639px) and (max-height: 680px) {
+    #view-home :is(.hero-lead, .hero-stats, .sp-head, .latest-head, .week-stat) { display: none !important; }
+    #view-home .hero-title img { max-height: 2.5rem; }
+    #view-home .site-copy { display: none; }
+    #view-home .latest-cta #latestCta { height: 2.3rem; padding-block: 0; }
+  }
 </style>
 </head>
 <body>
@@ -931,8 +984,8 @@
   }
   function renderLatestGal() {
     const box = $('#latestGal');
-    // Tunggu jadwal selesai dimuat; jadwal aktif selalu diutamakan
-    if (homeStatus !== 'ready' || !window._jdReady || !$('#jadwal').hidden || !allItems.length) { box.hidden = true; return; }
+    // Tunggu jadwal selesai dimuat agar tata letak tidak berubah dua kali
+    if (homeStatus !== 'ready' || !window._jdReady || !allItems.length) { box.hidden = true; return; }
     if (!window._latestShuffle) {
       const date = allItems.reduce((max, i) => (i.date > max ? i.date : max), '');
       window._latestShuffle = { date, items: fisherYates(allItems.filter((i) => i.date === date)) };
