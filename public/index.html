@@ -303,6 +303,75 @@
   @media (max-width: 639px) and (min-height: 700px) {
     .home-tight #view-home .hero-title img, #view-home .hero-title img { max-height: 4.4rem; }
   }
+  /* Statistik menyatu di panel atas: tombol, lalu angka, lalu ringkasan minggu ini */
+  #view-home .hero-side .hero-actions { order: 1 !important; }
+  #view-home .hero-side #heroStats { order: 2 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; max-width: 27rem; margin: .5rem auto 0 !important; padding: 0 !important; border: 0 !important; background: none; }
+  #view-home .hero-side #heroStats[hidden] { display: none; }
+  #view-home #heroStats .stat { --ac: #22d3ee; padding: .35rem .2rem !important; gap: .15rem; border: 1px solid color-mix(in srgb, var(--ac) 40%, transparent); border-top: 2px solid var(--ac); border-radius: .75rem; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 16%, transparent), rgba(6,13,24,.6)); }
+  #view-home #heroStats dt { display: flex; align-items: center; gap: .25rem; font-size: .6rem; color: #c3d0e0; }
+  #view-home #heroStats dt .ico { width: .8rem; height: .8rem; color: var(--ac); }
+  #view-home #heroStats dd { color: var(--ac); font-size: 1.35rem !important; text-shadow: none; }
+  #view-home .hero-side .week-stat { order: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15rem .9rem; box-sizing: border-box; width: 100%; max-width: 27rem; margin: .4rem auto 0; padding: .35rem .6rem; border: 1px solid rgba(34,211,238,.35); border-radius: .75rem; background: rgba(34,211,238,.08); font-size: .74rem; }
+  .ws-item { display: inline-flex; align-items: center; gap: .3rem; }
+  .ws-item[hidden] { display: none; }
+  .ws-item .ico { width: .9rem; height: .9rem; color: #22d3ee; }
+  .ws-item small { color: #a9b8ca; font-size: .9em; }
+  .ws-item small::before { content: "· "; }
+
+  /* Tentang (PC dan tablet): huruf dan jarak lebih besar */
+  @media (min-width: 768px) {
+    .about-panel { width: min(62rem, 100vw - 2rem); }
+    .about-head { padding: 1rem 1.5rem; }
+    .about-head h2 { font-size: 1.5rem; }
+    .about-head .kicker, .about-col h3.kicker { font-size: .78rem; }
+    .about-body { padding: 1.5rem; }
+    .about-grid { gap: 1.75rem; }
+    .about-text, .about-steps, .about-steps li { font-size: 1.05rem !important; line-height: 1.6; }
+    .about-steps { gap: .45rem; }
+    .copy-btn { height: 2.75rem; font-size: .95rem; }
+    .copy-btn.small { height: 2.4rem; font-size: .85rem; }
+    .qris-btn img { width: 8.5rem; height: 8.5rem; }
+    .support-info p { font-size: .9rem; }
+    .support-label { font-size: .75rem; }
+    .support-number { font-size: 1.15rem; }
+    .support-holder { font-size: .85rem; }
+    .support-row { padding: .7rem .8rem; }
+  }
+  /* Info (HP): perbesar sesuai tinggi layar agar tetap satu layar */
+  @media (max-width: 767px) and (min-height: 740px) {
+    .about-dialog[open] .about-head h2 { font-size: 1.35rem; }
+    .about-dialog[open] .about-col h3.kicker { font-size: .72rem; }
+    .about-dialog[open] .about-text, .about-dialog[open] .about-steps, .about-dialog[open] .about-steps li { font-size: .95rem; line-height: 1.55; }
+    .about-dialog[open] .qris-btn img { width: 6.5rem; height: 6.5rem; }
+    .about-dialog[open] .support-number { font-size: 1.05rem; }
+    .about-dialog[open] .copy-btn:not(.small) { height: 2.75rem; font-size: .9rem; }
+  }
+  @media (max-width: 767px) and (min-height: 830px) {
+    .about-dialog[open] .about-text, .about-dialog[open] .about-steps, .about-dialog[open] .about-steps li { font-size: 1.02rem; }
+    .about-dialog[open] .qris-btn img { width: 7.5rem; height: 7.5rem; }
+    .about-dialog[open] .support-row { padding-block: .75rem; }
+  }
+  /* Info (HP): susunan ringkas, rekening bersebelahan */
+  @media (max-width: 767px) {
+    .about-dialog[open] { padding-block: .5rem !important; }
+    .about-dialog[open] .about-head { padding-block: .5rem; }
+    .about-dialog[open] .about-body { padding: .7rem .8rem; }
+    .about-dialog[open] .about-grid { gap: .6rem; }
+    .about-dialog[open] .about-text, .about-dialog[open] .about-steps, .about-dialog[open] .about-steps li { line-height: 1.4; margin-block: 0; }
+    .about-dialog[open] .about-text { margin-top: .25rem; }
+    .about-dialog[open] .about-mt { margin-top: .5rem; }
+    .about-dialog[open] .about-steps { margin-top: .25rem; gap: .2rem; }
+    .about-dialog[open] .copy-btn:not(.small) { height: 2.4rem; margin-top: .5rem; }
+    .about-dialog[open] .about-support { padding-top: .5rem; }
+    .about-dialog[open] .support-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-top: .4rem; }
+    .about-dialog[open] .support-qris { grid-column: 1 / -1; padding: .5rem; }
+    .about-dialog[open] .support-row { flex-direction: column; align-items: stretch; gap: .3rem; padding: .45rem .55rem; }
+    .about-dialog[open] .support-row .copy-btn { width: 100%; }
+    .about-dialog[open] .qris-btn img { width: 5.5rem; height: 5.5rem; }
+  }
+  @media (max-width: 767px) and (min-height: 830px) {
+    .about-dialog[open] .qris-btn img { width: 7rem; height: 7rem; }
+  }
 </style>
 </head>
 <body>
@@ -333,6 +402,8 @@
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol>
   <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 14.5a7 7 0 0 1 4 6.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
 </svg>
 
@@ -408,7 +479,8 @@
     <p class="hero-desc">Temukan foto terbaikmu di Cijapati: pilih galeri, lalu buka galeri fotografernya.</p>
 
     <div class="hero-side">
-    <dl class="hero-stats" id="heroStats"><div class="stat"><dt>FG Aktif</dt><dd>–</dd></div><div class="stat"><dt>Galeri</dt><dd>–</dd></div><div class="stat"><dt>Tanggal</dt><dd>–</dd></div></dl>
+    <dl class="hero-stats" id="heroStats"><div class="stat"><dt><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>FG Aktif</dt><dd>–</dd></div><div class="stat"><dt><svg class="ico" aria-hidden="true"><use href="#i-gallery"/></svg>Galeri</dt><dd>–</dd></div><div class="stat"><dt><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Tanggal</dt><dd>–</dd></div></dl>
+    <div id="weekStat" class="week-stat"><span class="ws-item"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span><b id="weeklyGalleries">–</b> galeri baru <small id="weekLabel">Minggu Ini</small></span></span><span id="riderStat" class="ws-item ws-rider" hidden><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span><b id="weeklyRiders">–</b> kunjungan rider</span></span></div>
     <div class="hero-actions">
       <div class="field-wrap home-date" id="homeDateBox">
         <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal galeri</button>
@@ -424,7 +496,6 @@
     </div>
   </section>
 
-  <p id="weekStat" class="week-stat">📊 <span id="weekLabel">Minggu Ini</span>: <b id="weeklyGalleries">–</b> Galeri Baru<span id="riderStat" hidden> • <b id="weeklyRiders">–</b> Kunjungan Rider</span></p>
 
   <section id="favHome" class="fav-home" aria-labelledby="favHomeTitle" hidden>
     <h2 id="favHomeTitle">Favoritmu</h2>
@@ -902,8 +973,8 @@
     }
     const sum = (key) => summaries.reduce((total, item) => total + item[key], 0);
     const active = new Set(summaries.flatMap((item) => item.owners || [])).size;
-    box.innerHTML = [['FG Aktif', registeredFg ?? active], ['Galeri', sum('sessions')], ['Tanggal', sum('dates')]]
-      .map(([label, value]) => `<div class="stat"><dt>${label}</dt><dd>${value}</dd></div>`)
+    box.innerHTML = [['FG Aktif', registeredFg ?? active, 'camera'], ['Galeri', sum('sessions'), 'gallery'], ['Tanggal', sum('dates'), 'calendar']]
+      .map(([label, value, ic]) => `<div class="stat"><dt>${icon(ic)}${label}</dt><dd>${value}</dd></div>`)
       .join('');
     box.hidden = false;
   }
@@ -1111,7 +1182,13 @@
   function fitScreens() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      if (!phone.matches && $('#aboutDialog').open) shrinkToFit($('.about-body'), [$('.about-grid')]);
+      if (!$('#aboutDialog').open) return;
+      const grid = $('.about-grid');
+      if (!phone.matches) { shrinkToFit($('.about-body'), [grid]); return; }
+      // HP: tab Info tidak boleh bergulir, isi diperkecil seperlunya
+      grid.style.zoom = '';
+      const root = document.documentElement;
+      for (let z = .98; root.scrollHeight > innerHeight + 1 && z >= .72; z -= .02) grid.style.zoom = z.toFixed(2);
     });
   }
 
@@ -1253,8 +1330,8 @@
     document.title = 'Info | FOTO CIJAPATI';
     if (!$('#aboutDialog').open) $('#aboutDialog').show();
     if (aboutStatus === 'idle' || aboutStatus === 'error') loadAbout();
-    $('.about-grid').style.zoom = '';
     scrollTo(0, 0);
+    fitScreens();
   }
   function updateFavFilter() {
     const button = $('#favFilter');
