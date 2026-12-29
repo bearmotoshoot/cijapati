@@ -408,6 +408,13 @@
   @media (max-width: 379px) { #view-home .hero-side .act-top { font-size: .76rem; gap: .25rem; } }
   @media (max-width: 639px) and (max-height: 680px) { #view-home .hero-side .hero-actions :is(.date-btn, .fg-link) { min-height: 2.5rem !important; } }
 </style>
+<style>
+  /* Background hero: garis kecepatan */
+  #view-home .hero-plate { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20200%27%20preserveAspectRatio%3D%27none%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M460%2012h140%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.5%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M460%2024h140%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M0%20185h180%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.45%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M0%20195h120%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M330%20192h270%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.4%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M520%2052h80%27%20stroke%3D%27%2322d3ee%27%20stroke-opacity%3D%270.25%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat, linear-gradient(165deg, #12263f, #08111f) !important; border-color: rgba(34,211,238,.55) !important; border-bottom: 4px solid #22d3ee !important; }
+  #view-home .hero-plate::after { display: none; }
+  #view-home .hero-plate .checker-flag { opacity: .45; }
+  @media (min-width: 1024px) { #view-home .hero-side { background: rgba(4,10,20,.82) !important; } }
+</style>
 </head>
 <body>
 
