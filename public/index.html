@@ -266,7 +266,7 @@
     #view-home .jd-date .jd-badge-tab { flex-basis: auto; padding: 0 .2rem; font-size: .52rem; white-space: nowrap; }
     #view-home .jd-main { grid-column: 2; grid-row: 1; text-align: center; }
     #view-home .jd-main p, #view-home .jd-live-txt, #view-home .jd-faces { display: none; }
-    #view-home .jd-who { justify-content: center; margin: 0; font-size: .66rem; white-space: nowrap; }
+    #view-home .jd-who { justify-content: center; margin: 0; font-size: .66rem; line-height: 1.15; white-space: normal; }
     #view-home .jd-act { grid-column: 2; grid-row: 2; margin: 0; align-items: center; }
     #view-home .jd-act .jd-open { width: 100% !important; min-height: 26px !important; }
   }
@@ -276,6 +276,32 @@
     #view-home #sponsors .sp-head h2 { font-size: .82rem !important; }
     #view-home #sponsors .sp-pitch { padding: .1rem .45rem; font-size: .66rem; line-height: 1.4; }
     #view-home #spCards > .sp-empty { box-sizing: border-box; flex: 1 0 100%; min-width: 0; flex-wrap: nowrap; padding-inline: .75rem; font-size: .72rem; }
+  }
+  /* PC: album bulanan dan sponsor bersebelahan */
+  @media (min-width: 1024px) {
+    #view-home.home:not([hidden]) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; align-content: start; }
+    #view-home > * { grid-column: 1 / -1; min-width: 0; }
+    #view-home > #albums { grid-column: 1; display: flex; flex-direction: column; }
+    #view-home > #sponsors { grid-column: 2; }
+    #view-home > .site-copy { margin-top: .4rem; }
+    #view-home #albums, #view-home #sponsors { margin-top: .7rem !important; margin-bottom: 0 !important; padding-block: 0 !important; }
+    #view-home #albums .section-head, #view-home #sponsors .sp-head { min-height: 1.9rem; margin: 0 0 .45rem !important; align-items: center !important; }
+    #view-home #albumsBody { flex: 1; height: auto !important; min-height: 0 !important; }
+    #view-home #albumsBody .album-grid { height: 100%; }
+    #view-home .album-grid:is([data-count="3"], [data-count="4"]) { grid-template-columns: repeat(var(--album-cols), minmax(0, 1fr)); }
+    #view-home .album-grid:is([data-count="3"], [data-count="4"]) :is(.al-fg, .al-label) { display: none; }
+    #view-home .album-grid:is([data-count="3"], [data-count="4"]) .al-top { flex-direction: column; }
+    #view-home .album-grid:is([data-count="3"], [data-count="4"]) .al-count { flex-direction: row; gap: .4rem; }
+  }
+  /* HP: judul FOTO CIJAPATI sedikit lebih besar */
+  @media (max-width: 640px) {
+    .site-header .brand-name { font-size: clamp(.82rem, 4.4vw, 1.15rem); }
+  }
+  @media (max-width: 379px) {
+    .site-header .brand-name { font-size: .88rem; }
+  }
+  @media (max-width: 639px) and (min-height: 700px) {
+    .home-tight #view-home .hero-title img, #view-home .hero-title img { max-height: 4.4rem; }
   }
 </style>
 </head>
