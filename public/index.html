@@ -397,6 +397,17 @@
     .about-dialog .support-card .qris-btn img { width: 6.5rem; height: 6.5rem; }
   }
 </style>
+<style>
+  /* Tombol aksi: satu baris, dibedakan dari kotak statistik */
+  #view-home .hero-side .hero-actions { margin-top: .75rem !important; gap: .5rem !important; }
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link) { flex-direction: row; min-height: 3rem !important; border: 1px solid #22d3ee; border-radius: 999px; background: rgba(34,211,238,.18); }
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link):hover { background: rgba(34,211,238,.32); }
+  #view-home .hero-side .act-top { gap: .4rem; font-size: .85rem; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: nowrap; color: #eafcff; }
+  #view-home .hero-side .act-top .ico { width: 1rem; height: 1rem; }
+  #view-home .hero-side .home-date .date-btn { padding-inline: .4rem 1.4rem !important; }
+  @media (max-width: 379px) { #view-home .hero-side .act-top { font-size: .76rem; gap: .25rem; } }
+  @media (max-width: 639px) and (max-height: 680px) { #view-home .hero-side .hero-actions :is(.date-btn, .fg-link) { min-height: 2.5rem !important; } }
+</style>
 </head>
 <body>
 
@@ -507,11 +518,11 @@
     <div id="weekStat" class="week-stat"><span class="ws-item"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span><b id="weeklyGalleries">–</b> galeri baru <small id="weekLabel">Minggu Ini</small></span></span><span id="riderStat" class="ws-item ws-rider" hidden><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span><b id="weeklyRiders">–</b> kunjungan rider</span></span></div>
     <div class="hero-actions">
       <div class="field-wrap home-date" id="homeDateBox">
-        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal</span><span class="act-val">Galeri</span></button>
+        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Tanggal Galeri</span></button>
         <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
         <div id="homeDateList" class="date-list" role="listbox" aria-label="Pilih tanggal galeri" hidden></div>
       </div>
-      <a href="#fotografer" class="btn btn-quiet fg-link"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>List</span><span class="act-val">Fotografer</span></a>
+      <a href="#fotografer" class="btn btn-quiet fg-link"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>Fotografer</span></a>
       <span class="hero-free">
         <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
         Gratis untuk semua rider
