@@ -605,18 +605,13 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: kunjungan rider minggu ini (mulai Minggu 00:00 WIB s.d. Sabtu). baru=true menambah 1
+  // Publik: kunjungan rider minggu ini (reset setiap Sabtu 00:00 WIB). baru=true menambah 1
   if (path === 'visit' && method === 'POST') {
     await throttle(env.RL_STAT, req);
     const b = await body().catch(() => ({}));
     const now = new Date(Date.now() + 7 * 36e5);
-    const week = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
+    const week = new Date(now.getTime() - ((now.getUTCDay() + 1) % 7) * 864e5).toISOString().slice(0, 10);
     const count = await mutate(env, ctx, req, '_private/visits.json', { weeks: {} }, d => {
-      // Sementara, hanya minggu 27 Des 2026: gabungkan hitungan versi lama (kunci Senin 21 & 28 Des).
-      // Data tersimpan per minggu, jadi kunci 21 Des ikut membawa kunjungan 21–26 Des.
-      if (week === '2026-12-27') for (const lama of ['2026-12-21', '2026-12-28']) {
-        if (d.weeks[lama]) { d.weeks[week] = (d.weeks[week] || 0) + d.weeks[lama]; delete d.weeks[lama]; }
-      }
       if (b.baru === true) d.weeks[week] = (d.weeks[week] || 0) + 1;
       for (const old of Object.keys(d.weeks).sort().slice(0, -12)) delete d.weeks[old]; // simpan 12 minggu
       return d.weeks[week] || 0;
