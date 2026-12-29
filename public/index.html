@@ -509,6 +509,13 @@ html #view-fg{padding-inline:.75rem}
   @media (max-width: 639px) and (min-height: 840px) and (max-height: 879.98px) { #view-home > * { zoom: 0.91; } }
   @media (max-width: 639px) and (min-height: 880px) and (max-height: 919.98px) { #view-home > * { zoom: 0.95; } }
 </style>
+<style>
+  /* Seragam dengan kotak FG Aktif, Galeri, dan Tanggal */
+  #view-home .hero-side .week-stat,
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link),
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link):hover { border: 1px solid color-mix(in srgb, #22d3ee 40%, transparent); border-top: 2px solid #22d3ee; border-radius: .75rem; background: linear-gradient(180deg, color-mix(in srgb, #22d3ee 16%, transparent), rgba(6,13,24,.6)); box-shadow: none; }
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link):hover { border-color: #22d3ee; }
+</style>
 </head>
 <body>
 
