@@ -1,7 +1,7 @@
-const CACHE = 'fc-static-v18';
+const CACHE = 'fc-static-v19';
 // Cache data terpisah agar tidak ikut terhapus saat versi aset dinaikkan
 const DATA_CACHE = 'fc-data-v1';
-const ASSETS = ['/', '/styles.css?v=kalem13', '/site.webmanifest', '/logo-160.webp'];
+const ASSETS = ['/', '/styles.css?v=kalem13', '/site.webmanifest', '/logo-96.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(
