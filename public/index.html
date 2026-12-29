@@ -827,10 +827,16 @@ html #view-fg{padding-inline:.75rem}
 
     <div class="filter-summary" id="filterSummary" hidden>
       <span id="resultCount" aria-live="polite"></span>
-      <button type="button" class="reset-btn" data-reset>
-        <svg class="ico" aria-hidden="true"><use href="#i-rotate"/></svg>
-        Reset filter
-      </button>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button type="button" class="reset-btn" id="resetCheckedBtn" title="Hapus semua tanda sudah dicek">
+          <svg class="ico" aria-hidden="true"><use href="#i-rotate"/></svg>
+          Reset ceklis
+        </button>
+        <button type="button" class="reset-btn" data-reset>
+          <svg class="ico" aria-hidden="true"><use href="#i-rotate"/></svg>
+          Reset filter
+        </button>
+      </div>
     </div>
   </div>
 
@@ -918,7 +924,10 @@ html #view-fg{padding-inline:.75rem}
 (()=>{const pc=matchMedia('(min-width:1024px)'),cta=document.querySelector('#view-home>.latest-cta'),head=document.querySelector('#view-home .hero-actions'),gal=document.getElementById('latestGal');
 if(!cta||!head||!gal)return;
 const place=()=>{if(pc.matches)head.append(cta);else gal.after(cta)};
-pc.addEventListener('change',place);place()})();
+pc.addEventListener('change',place);place();
+const rcb=document.getElementById('resetCheckedBtn');
+if(rcb)rcb.addEventListener('click',()=>{try{localStorage.removeItem('cjChecked')}catch{}document.querySelectorAll('.session-card.is-checked').forEach(el=>el.classList.remove('is-checked'));const t=document.getElementById('toast');if(t){t.textContent='Semua tanda ceklis direset';t.hidden=!1;setTimeout(()=>{t.hidden=!0},2200)}});
+})();
 </script>
 </body>
 </html>

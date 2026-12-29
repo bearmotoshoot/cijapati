@@ -764,7 +764,7 @@ function dashboard(tab = 'sesi') {
           <input type="file" id="fgStoryFile" accept="image/*" hidden>
         </div>
       </section>
-      <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select></div>
+      <div class="fgbar"><select id="mMonth" aria-label="Filter bulanan"></select><select id="mSort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="old">Terlama</option></select><button type="button" id="fgExportCsv" class="btn sm" style="white-space:nowrap">Export CSV</button></div>
       <div id="mine" class="list">Memuat galeri…</div></div>
     <div data-panel="jadwal" class="space-y-2"><div class="jd-serv"><p>Layanan booking saya</p><label><input type="checkbox" id="svFoto"> Foto</label><label><input type="checkbox" id="svVideo"> Video</label></div><div id="jdMine" class="list">Memuat jadwal…</div></div>
     <div data-panel="profil" class="space-y-3">
@@ -812,6 +812,19 @@ function dashboard(tab = 'sesi') {
     saveToken((await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) })).token); e.target.reset(); say('Password diganti');
   }); };
   wireShare();
+  if ($('#fgExportCsv')) $('#fgExportCsv').onclick = () => {
+    if (!mine.length) return say('Belum ada data galeri untuk diexport.');
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['Tanggal', 'Jam Mulai', 'Jam Selesai', 'Spot', 'Link Galeri', 'Status']];
+    mine.forEach(x => rows.push([x.date, x.start, x.end, x.spot || '', x.link, x.hidden ? 'Tersembunyi' : 'Tampil']));
+    const csv = '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `rekap-${me.username}-${myMonth || 'semua'}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Rekap CSV diunduh');
+  };
   call('me/stats').then(st => {
     if ($('#stGal')) $('#stGal').textContent = st.gallery ?? 0;
     if ($('#stWa')) $('#stWa').textContent = st.wa ?? 0;
