@@ -628,10 +628,10 @@ async function api(req, env, ctx, path) {
   if (path === 'stat' && method === 'POST') {
     await throttle(env.RL_STAT, req);
     const b = await body().catch(() => ({}));
-    const type = ['album', 'gallery', 'booking', 'sponsor'].includes(b.type) ? b.type : '';
+    const type = ['album', 'gallery', 'booking', 'sponsor', 'wa', 'ig'].includes(b.type) ? b.type : '';
     const key = String(b.key || '').trim().slice(0, 80);
     if (!type || !key) return json({ ok: false }, 400);
-    await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {} }, d => {
+    await mutate(env, ctx, req, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {}, wa: {}, ig: {} }, d => {
       d[type] ||= {};
       if (!(key in d[type]) && Object.keys(d[type]).length >= 200) return;
       d[type][key] = (d[type][key] || 0) + 1;
@@ -801,6 +801,32 @@ async function api(req, env, ctx, path) {
   if (!account || account.pending || account.disabled) throw new Fail('Akun tidak aktif', 401);
   if (session.v !== await stamp(env, account)) throw new Fail('Sesi habis, silakan login lagi', 401);
   if (path === 'me' && method === 'GET') return json({ user: profile(account) });
+  if (path === 'me/stats' && method === 'GET') {
+    const [st, all, sched] = await Promise.all([
+      read(env, '_private/stats.json', { album: {}, gallery: {}, booking: {}, sponsor: {}, wa: {}, ig: {} }),
+      allItems(env),
+      read(env, SCHED, { items: [] }),
+    ]);
+    const mine = all.filter(x => x.owner === username);
+    const myLinks = new Set(mine.map(x => String(x.link || '').slice(0, 80)));
+    const myDates = new Set(mine.map(x => x.date));
+    let gallery = 0;
+    for (const [k, v] of Object.entries(st.gallery || {})) {
+      if (myLinks.has(k)) gallery += Number(v) || 0;
+    }
+    const today = todayWib();
+    const missingSchedules = (sched.items || [])
+      .filter(x => (x.users || []).includes(username) && x.date <= today && !myDates.has(x.date))
+      .map(x => ({ date: x.date, start: x.start || '', end: x.end || '' }))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return json({
+      gallery,
+      wa: Number(st.wa?.[username]) || 0,
+      ig: Number(st.ig?.[username]) || 0,
+      booking: Number(st.booking?.[account.name]) || 0,
+      missingSchedules,
+    });
+  }
   if (path === 'me/logo' && method === 'POST') return saveLogo(env, ctx, req, username);
   if (path === 'me' && method === 'PUT') {
     const b = await body();
