@@ -220,7 +220,6 @@
     #view-home:has(#jadwal:not([hidden])) .week-stat { display: none; }
     #view-home:has(#jadwal:not([hidden])) .latest-cta { margin-top: .4rem; }
     #view-home:has(#jadwal:not([hidden])) .latest-cta #latestCta { height: 2.3rem; padding-block: 0; }
-    #view-home:has(#jadwal:not([hidden])) .site-copy { display: none; }
   }
   /* Layar pendek saat ada jadwal */
   @media (max-width: 639px) and (max-height: 760px) {
@@ -257,8 +256,26 @@
   @media (max-width: 639px) and (max-height: 680px) {
     #view-home :is(.hero-lead, .hero-stats, .sp-head, .latest-head, .week-stat) { display: none !important; }
     #view-home .hero-title img { max-height: 2.5rem; }
-    #view-home .site-copy { display: none; }
     #view-home .latest-cta #latestCta { height: 2.3rem; padding-block: 0; }
+  }
+  /* HP: kartu jadwal ringkas, tanggal di kiri, info FG dan tombol di kanan */
+  @media (max-width: 640px) {
+    #view-home .jd { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: .2rem .4rem; padding: .35rem; }
+    #view-home .jd-date { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 0; min-width: 2.7rem; padding: .15rem .25rem; }
+    #view-home .jd-date > small:first-child, #view-home .jd-date .jd-yr { display: none; }
+    #view-home .jd-date .jd-badge-tab { flex-basis: auto; padding: 0 .2rem; font-size: .52rem; white-space: nowrap; }
+    #view-home .jd-main { grid-column: 2; grid-row: 1; text-align: center; }
+    #view-home .jd-main p, #view-home .jd-live-txt, #view-home .jd-faces { display: none; }
+    #view-home .jd-who { justify-content: center; margin: 0; font-size: .66rem; white-space: nowrap; }
+    #view-home .jd-act { grid-column: 2; grid-row: 2; margin: 0; align-items: center; }
+    #view-home .jd-act .jd-open { width: 100% !important; min-height: 26px !important; }
+  }
+  /* HP: baris Partner & Sponsor sejajar dengan judul bagian di atasnya */
+  @media (max-width: 640px) {
+    #view-home #sponsors .sp-head { margin: 0 0 .3rem !important; }
+    #view-home #sponsors .sp-head h2 { font-size: .82rem !important; }
+    #view-home #sponsors .sp-pitch { padding: .1rem .45rem; font-size: .66rem; line-height: 1.4; }
+    #view-home #spCards > .sp-empty { box-sizing: border-box; flex: 1 0 100%; min-width: 0; flex-wrap: nowrap; padding-inline: .75rem; font-size: .72rem; }
   }
 </style>
 </head>
