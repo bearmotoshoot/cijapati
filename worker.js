@@ -315,6 +315,11 @@ async function saveSession(env, ctx, req, username, id) {
   if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) || new Date(date + 'T00:00Z').toISOString().slice(0, 10) !== date) throw new Fail('Tanggal tidak valid');
   const start = String(f.get('start')), end = String(f.get('end'));
   if (![start, end].every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Fail('Jam tidak valid');
+  const startMs = new Date(`${date}T${start}:00+07:00`).getTime();
+  if (!Number.isFinite(startMs) || startMs > Date.now()) {
+    throw new Fail('Tanggal atau jam mulai sesi tidak boleh melebihi waktu sekarang (WIB)');
+  }
+  if (end <= start) throw new Fail('Jam selesai harus setelah jam mulai');
   let link;
   try { link = new URL(f.get('link')); } catch { throw new Fail('Link galeri tidak valid'); }
   if (link.protocol !== 'https:') throw new Fail('Link harus diawali https://');
@@ -600,19 +605,17 @@ async function api(req, env, ctx, path) {
     return res;
   }
 
-  // Publik: kunjungan rider minggu ini (mulai Sabtu 00:00 WIB s.d. Jumat). baru=true menambah 1
+  // Publik: kunjungan rider minggu ini (mulai Minggu 00:00 WIB s.d. Sabtu). baru=true menambah 1
   if (path === 'visit' && method === 'POST') {
     await throttle(env.RL_STAT, req);
     const b = await body().catch(() => ({}));
     const now = new Date(Date.now() + 7 * 36e5);
-    const week = new Date(now.getTime() - ((now.getUTCDay() + 1) % 7) * 864e5).toISOString().slice(0, 10);
+    const week = new Date(now.getTime() - now.getUTCDay() * 864e5).toISOString().slice(0, 10);
     const count = await mutate(env, ctx, req, '_private/visits.json', { weeks: {} }, d => {
-      // Sementara, hanya minggu mulai 26 Des 2026: angka awal dari Cloudflare Web Analytics (26–28 Des).
-      // Diisi satu kali; kunjungan berikutnya ditambahkan di atasnya.
-      if (week === '2026-12-26' && d.awal !== week) {
-        d.weeks[week] = Math.max(225, [week, '2026-12-27', '2026-12-28'].reduce((n, k) => n + (d.weeks[k] || 0), 0));
-        for (const k of ['2026-12-21', '2026-12-27', '2026-12-28']) delete d.weeks[k];
-        d.awal = week;
+      // Sementara, hanya minggu 27 Des 2026: gabungkan hitungan versi lama (kunci Senin 21 & 28 Des).
+      // Data tersimpan per minggu, jadi kunci 21 Des ikut membawa kunjungan 21–26 Des.
+      if (week === '2026-12-27') for (const lama of ['2026-12-21', '2026-12-28']) {
+        if (d.weeks[lama]) { d.weeks[week] = (d.weeks[week] || 0) + d.weeks[lama]; delete d.weeks[lama]; }
       }
       if (b.baru === true) d.weeks[week] = (d.weeks[week] || 0) + 1;
       for (const old of Object.keys(d.weeks).sort().slice(0, -12)) delete d.weeks[old]; // simpan 12 minggu
