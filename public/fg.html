@@ -750,6 +750,12 @@ function dashboard(tab = 'sesi') {
   const save = label => `<button class="btn cta w-full">${label}</button>`;
   open('Halo, ' + me.name.toUpperCase(), `<div class="phead">${isOwner() ? '<div class="flex justify-end mb-2"><button type="button" id="openAdmin" class="btn !text-cyan-300">Panel Admin <span aria-hidden="true">→</span></button></div>' : ''}` + tabBar(FG_TABS) + `</div>
     <div data-panel="sesi" class="space-y-3">
+      <div id="fgMissing" class="hidden" style="border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:.75rem;padding:.65rem .8rem;font-size:.82rem;color:#fde68a"></div>
+      <div id="fgStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.1rem">
+        <div class="glass" style="padding:.5rem .4rem;text-align:center;border-radius:.7rem"><div style="font-size:.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Lihat Galeri</div><b id="stGal" style="font-size:1.15rem;color:#67e8f9">–</b></div>
+        <div class="glass" style="padding:.5rem .4rem;text-align:center;border-radius:.7rem"><div style="font-size:.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Klik WA</div><b id="stWa" style="font-size:1.15rem;color:#6ee7b7">–</b></div>
+        <div class="glass" style="padding:.5rem .4rem;text-align:center;border-radius:.7rem"><div style="font-size:.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Klik IG</div><b id="stIg" style="font-size:1.15rem;color:#f9a8d4">–</b></div>
+      </div>
       <section class="fg-add"><h3>Tambah galeri</h3><div id="addSessionForm"></div>
         <div class="fg-share-bar">
           <button type="button" id="fgCopyDeepLink" class="btn !text-cyan-300">🔗 Salin Link Khusus Saya</button>
@@ -806,6 +812,17 @@ function dashboard(tab = 'sesi') {
     saveToken((await call('me', 'PUT', { name: me.name, wa: me.wa, ig: me.ig, ...data(e.target) })).token); e.target.reset(); say('Password diganti');
   }); };
   wireShare();
+  call('me/stats').then(st => {
+    if ($('#stGal')) $('#stGal').textContent = st.gallery ?? 0;
+    if ($('#stWa')) $('#stWa').textContent = st.wa ?? 0;
+    if ($('#stIg')) $('#stIg').textContent = st.ig ?? 0;
+    const box = $('#fgMissing');
+    if (box && Array.isArray(st.missingSchedules) && st.missingSchedules.length) {
+      box.classList.remove('hidden');
+      box.innerHTML = `<b style="display:block;margin-bottom:.25rem">⚠️ Reminder: Sesi belum upload</b>` +
+        st.missingSchedules.map(x => `<div>• <b>${esc(fmtDate(x.date))}</b>${x.start ? ` (${esc(x.start)}–${esc(x.end)} WIB)` : ''} — belum ada link galeri</div>`).join('');
+    }
+  }).catch(() => {});
   const list = () => {
     const dir = $('#mSort').value === 'old' ? -1 : 1;
     mine.sort((a, b) => dir * (b.date + b.start).localeCompare(a.date + a.start));
