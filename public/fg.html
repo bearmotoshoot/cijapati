@@ -39,7 +39,9 @@
   .fg-session-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
   .fg-date-field { grid-column: 1 / -1; }
   .linkrow { display: flex; align-items: end; gap: .4rem; } .linkrow > label { flex: 1; min-width: 0; }
-  .fgbar { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .fgbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .4rem; align-items: center; }
+  .fgbar .dd-icon .dd-btn, #fgExportCsv { height: 2.35rem; min-height: 2.35rem; padding: 0 .65rem; font-size: .78rem; width: auto !important; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  #fgExportCsv { gap: .3rem; }
   .dd { position: relative; } .dd > .dd-btn { width: 100%; }
   .dd-list { position: absolute; left: 0; right: 0; z-index: 20; max-height: 14rem; overflow-y: auto; padding: .25rem; border: 1px solid #22d3ee; border-radius: .65rem; background: #0b1424; }
   .dd-list button { display: block; width: 100%; padding: .45rem .6rem; border: 0; border-radius: .4rem; background: none; color: #e2e8f0; text-align: left; cursor: pointer; }
