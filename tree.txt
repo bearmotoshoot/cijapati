@@ -26,6 +26,7 @@
 ./public/llms.txt
 ./public/logo-130.webp
 ./public/logo-160.webp
+./public/logo-96.webp
 ./public/logo.webp
 ./public/og.jpg
 ./public/qris.webp
