@@ -304,7 +304,7 @@
     .home-tight #view-home .hero-title img, #view-home .hero-title img { max-height: 4.4rem; }
   }
   /* Statistik menyatu di panel atas: tombol, lalu angka, lalu ringkasan minggu ini */
-  #view-home .hero-side .hero-actions { order: 1 !important; }
+  #view-home .hero-side .hero-actions { order: 4 !important; }
   #view-home .hero-side #heroStats { order: 2 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; max-width: 27rem; margin: .5rem auto 0 !important; padding: 0 !important; border: 0 !important; background: none; }
   #view-home .hero-side #heroStats[hidden] { display: none; }
   #view-home #heroStats .stat { --ac: #22d3ee; padding: .35rem .2rem !important; gap: .15rem; border: 1px solid color-mix(in srgb, var(--ac) 40%, transparent); border-top: 2px solid var(--ac); border-radius: .75rem; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 16%, transparent), rgba(6,13,24,.6)); }
@@ -335,7 +335,6 @@
     .support-label { font-size: .75rem; }
     .support-number { font-size: 1.15rem; }
     .support-holder { font-size: .85rem; }
-    .support-row { padding: .7rem .8rem; }
   }
   /* Info (HP): perbesar sesuai tinggi layar agar tetap satu layar */
   @media (max-width: 767px) and (min-height: 740px) {
@@ -349,7 +348,6 @@
   @media (max-width: 767px) and (min-height: 830px) {
     .about-dialog[open] .about-text, .about-dialog[open] .about-steps, .about-dialog[open] .about-steps li { font-size: 1.02rem; }
     .about-dialog[open] .qris-btn img { width: 7.5rem; height: 7.5rem; }
-    .about-dialog[open] .support-row { padding-block: .75rem; }
   }
   /* Info (HP): susunan ringkas, rekening bersebelahan */
   @media (max-width: 767px) {
@@ -363,14 +361,40 @@
     .about-dialog[open] .about-steps { margin-top: .25rem; gap: .2rem; }
     .about-dialog[open] .copy-btn:not(.small) { height: 2.4rem; margin-top: .5rem; }
     .about-dialog[open] .about-support { padding-top: .5rem; }
-    .about-dialog[open] .support-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-top: .4rem; }
-    .about-dialog[open] .support-qris { grid-column: 1 / -1; padding: .5rem; }
-    .about-dialog[open] .support-row { flex-direction: column; align-items: stretch; gap: .3rem; padding: .45rem .55rem; }
-    .about-dialog[open] .support-row .copy-btn { width: 100%; }
     .about-dialog[open] .qris-btn img { width: 5.5rem; height: 5.5rem; }
   }
   @media (max-width: 767px) and (min-height: 830px) {
     .about-dialog[open] .qris-btn img { width: 7rem; height: 7rem; }
+  }
+</style>
+<style>
+  /* Tombol Cari tanggal & List fotografer: senada dengan kotak statistik */
+  #view-home .hero-side .hero-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .4rem !important; width: 100%; max-width: 27rem !important; margin: .4rem auto 0 !important; }
+  #view-home .hero-side .home-date[hidden] + .fg-link { grid-column: 1 / -1; }
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link) { display: flex !important; flex-direction: column; justify-content: center; align-items: center; gap: .15rem; box-sizing: border-box; width: 100%; height: auto !important; min-height: 3rem !important; padding: .35rem .2rem !important; border: 1px solid rgba(34,211,238,.4); border-top: 2px solid #22d3ee; border-radius: .75rem; background: linear-gradient(180deg, rgba(34,211,238,.16), rgba(6,13,24,.6)); }
+  #view-home .hero-side .hero-actions :is(.date-btn, .fg-link):hover { border-color: #22d3ee; }
+  .act-top { display: flex; align-items: center; gap: .25rem; font-size: .6rem; font-weight: 600; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; color: #c3d0e0; }
+  #view-home .hero-side .act-top .ico { width: .8rem; height: .8rem; color: #22d3ee; }
+  .act-val { font: italic 700 1.15rem/1.1 "Chakra Petch", sans-serif; color: #22d3ee; }
+  #view-home .hero-side .home-date > .trail { right: .5rem; }
+  @media (max-width: 639px) and (max-height: 680px) {
+    #view-home .hero-side .hero-actions :is(.date-btn, .fg-link) { min-height: 2.5rem !important; padding-block: .2rem !important; }
+    .act-val { font-size: 1rem; }
+  }
+  /* Dukungan: QRIS dan rekening dalam satu kartu (HP dan PC) */
+  .support-card { display: flex; align-items: center; gap: .75rem; margin-top: .6rem; padding: .65rem; border: 1px solid var(--border); border-radius: .75rem; background: #060b1499; }
+  .about-dialog .support-card .qris-btn img { width: 8rem; height: 8rem; }
+  .support-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+  .support-acc + .support-acc { border-top: 1px solid var(--border); padding-top: .5rem; }
+  .support-side .copy-btn.small { width: 100%; margin-top: 0; }
+  .support-acc .copy-btn.small { margin-top: .35rem; }
+  @media (min-width: 768px) {
+    .support-card { gap: 1.25rem; padding: 1rem; }
+    .about-dialog .support-card .qris-btn img { width: 11rem; height: 11rem; }
+  }
+  @media (max-width: 359px) {
+    .support-card { gap: .5rem; padding: .5rem; }
+    .about-dialog .support-card .qris-btn img { width: 6.5rem; height: 6.5rem; }
   }
 </style>
 </head>
@@ -483,11 +507,11 @@
     <div id="weekStat" class="week-stat"><span class="ws-item"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span><b id="weeklyGalleries">–</b> galeri baru <small id="weekLabel">Minggu Ini</small></span></span><span id="riderStat" class="ws-item ws-rider" hidden><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span><b id="weeklyRiders">–</b> kunjungan rider</span></span></div>
     <div class="hero-actions">
       <div class="field-wrap home-date" id="homeDateBox">
-        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal galeri</button>
+        <button type="button" id="homeDateBtn" class="field date-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="homeDateList"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Cari tanggal</span><span class="act-val">Galeri</span></button>
         <svg class="ico trail" aria-hidden="true"><use href="#i-chevron-down"/></svg>
         <div id="homeDateList" class="date-list" role="listbox" aria-label="Pilih tanggal galeri" hidden></div>
       </div>
-      <a href="#fotografer" class="btn btn-quiet fg-link"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>List fotografer</a>
+      <a href="#fotografer" class="btn btn-quiet fg-link"><span class="act-top"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>List</span><span class="act-val">Fotografer</span></a>
       <span class="hero-free">
         <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
         Gratis untuk semua rider
@@ -1702,36 +1726,25 @@
     const current = aboutData || {};
     const qris = current.qris;
     const supports = current.supports || [];
-    let html = '';
-    if (qris) {
-      html += `<div class="support-qris">
-        <button type="button" class="qris-btn" data-zoom aria-label="Perbesar gambar QRIS">
-          <img src="${esc(qris)}" alt="QRIS dukungan pengembangan FOTO CIJAPATI" width="88" height="88" loading="lazy">
-          <span class="qris-zoom" aria-hidden="true">${icon('zoom')}</span>
-        </button>
-        <div class="support-info">
-          <p class="kicker">${icon('qr')}QRIS</p>
-          <p>Ketuk gambar untuk memperbesar, atau unduh untuk memindai nanti.</p>
-          <button type="button" class="btn btn-quiet copy-btn small" data-download-qris>${icon('download')}Unduh QRIS</button>
-        </div>
-      </div>`;
-    }
-    supports.forEach((support, index) => {
-      const key = `support-${index}`;
-      const done = copiedKey === key;
-      html += `<div class="support-row">
-        <div class="support-row-info">
-          <p class="support-label">${esc(support.label)}</p>
-          <p class="support-number">${esc(support.number)}</p>
-          ${support.holder ? `<p class="support-holder">a.n. ${esc(support.holder)}</p>` : ''}
-        </div>
+    const download = qris ? `<button type="button" class="btn btn-quiet copy-btn small" data-download-qris>${icon('download')}Unduh QRIS</button>` : '';
+    const accounts = supports.map((support, index) => {
+      const done = copiedKey === `support-${index}`;
+      return `<div class="support-acc">
+        <p class="support-label">${esc(support.label)}</p>
+        <p class="support-number">${esc(support.number)}</p>
+        ${support.holder ? `<p class="support-holder">a.n. ${esc(support.holder)}</p>` : ''}
         <button type="button" class="btn btn-quiet copy-btn small" data-copy-number="${index}" aria-label="Salin nomor ${esc(support.label)}">
           ${icon(done ? 'check' : 'copy')}<span>${done ? 'Tersalin' : 'Salin nomor'}</span>
         </button>
       </div>`;
-    });
-    if (!qris && !supports.length) html = '<p class="about-text" style="margin-top:.75rem">Metode dukungan belum tersedia.</p>';
-    box.innerHTML = `<div class="support-list">${html}</div>`;
+    }).join('');
+    const image = qris ? `<button type="button" class="qris-btn" data-zoom aria-label="Perbesar gambar QRIS">
+        <img src="${esc(qris)}" alt="QRIS dukungan pengembangan FOTO CIJAPATI" width="128" height="128" loading="lazy">
+        <span class="qris-zoom" aria-hidden="true">${icon('zoom')}</span>
+      </button>` : '';
+    box.innerHTML = qris || supports.length
+      ? `<div class="support-card">${image}<div class="support-side">${accounts}${download}</div></div>`
+      : '<p class="about-text" style="margin-top:.75rem">Metode dukungan belum tersedia.</p>';
     renderCopyLink();
     box.querySelectorAll('img').forEach((img) => img.addEventListener('load', fitScreens));
     fitScreens();
