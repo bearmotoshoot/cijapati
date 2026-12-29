@@ -382,29 +382,31 @@
   #dlg #dBody > .phead .tabs { margin-bottom: 0; }
   @media (max-width: 639px) { #dlg[open]:has(.phead) { height: 96dvh !important; max-height: 96dvh !important; } }
   @media (min-width: 1800px) { #dlg[open]:has(.phead) { height: 70dvh !important; max-height: 70dvh !important; } }
-  /* HP: panel FG & Admin lebih lega */
-  @media (max-width: 639px) {
-    #dlg, #dlg.big { width: calc(100% - 1.25rem) !important; padding: .75rem !important; }
-    #dlg[open]:has(.phead) { height: 90dvh !important; max-height: 90dvh !important; }
-    #dlg > .flex:first-child { gap: .5rem; margin-bottom: .5rem; }
-    #dlg #dTitle { min-width: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #dlg:has(.phead) > #msg:empty { height: 0; margin: 0 !important; }
-    #dlg .btn { min-height: 2.1rem; padding: .3rem .6rem; font-size: .76rem; }
-    #dlg .inp, #dlg .sel { min-height: 2.2rem; padding: .35rem .55rem; font-size: .82rem; }
-    #dlg .row { padding: .5rem; }
-    #dlg .fgname { font-size: .88rem; }
-    #dlg .phead .tabs { gap: .25rem; }
-    #dlg .phead .tabs .tab { min-height: 1.95rem; padding: .3rem .15rem; font-size: .7rem; }
-    #dlg #dBody > .phead { margin-bottom: .5rem !important; }
-    #dlg.big #lAkun .adm-ic { padding: 0 .4rem !important; gap: .25rem; height: 1.85rem !important; min-height: 0 !important; font-size: .7rem; }
-    #dlg.big #lAkun .row > span { line-height: 1.85rem; font-size: .66rem; }
-    #dlg.big #lAkun .row { column-gap: .25rem; }
-  }
-  /* HP: garis indikator scroll disembunyikan (isi tetap bisa digeser) */
-  @media (max-width: 639px) {
-    #dlg, #dlg #dBody { scrollbar-width: none !important; scrollbar-gutter: auto !important; }
-    #dlg::-webkit-scrollbar, #dlg #dBody::-webkit-scrollbar { display: none; width: 0; }
-  }
+</style>
+<style>
+  /* Mini kalender: form galeri, jadwal admin, dan filter galeri admin */
+  #dlg .mcal { box-sizing: border-box; width: 100%; max-width: 20rem; margin: .4rem auto 0; padding: .6rem; border: 1px solid rgba(34,211,238,.4); border-radius: .8rem; background: #0e1a2f; color: #e2e8f0; text-align: center; }
+  #dlg .mc-head { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem; align-items: center; margin-bottom: .4rem; }
+  #dlg .mc-head b { font-size: .95rem; white-space: nowrap; }
+  #dlg .mc-head .btn { width: 2.25rem; height: 2.25rem; min-height: 0; padding: 0; font-size: 1.1rem; }
+  #dlg .mc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  #dlg .mc-dow { padding: .2rem 0; color: #94a3b8; font-size: .7rem; font-weight: 600; }
+  #dlg .mcal .day { position: relative; height: 2.35rem; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: .55rem; background: transparent; color: inherit; font: 500 .9rem Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+  #dlg .mcal .day:hover:not(:disabled) { background: rgba(34,211,238,.16); }
+  #dlg .mcal .day.is-today { border-color: #22d3ee; }
+  #dlg .mcal .day.is-sel { background: #22d3ee; color: #061016; font-weight: 700; }
+  #dlg .mcal .day:disabled { opacity: .28; cursor: default; }
+  #dlg .mcal .day:focus-visible { outline: 2px solid #67e8f9; outline-offset: 1px; }
+  #dlg .mc-dot { position: absolute; bottom: .2rem; left: 50%; width: .3rem; height: .3rem; margin-left: -.15rem; border-radius: 50%; background: #67e8f9; }
+  #dlg .day.is-sel .mc-dot { background: #061016; }
+  #dlg .mcal > .btn { width: 100%; margin-top: .45rem; }
+  /* Form galeri: kolom tanggal selalu selebar form */
+  #dlg .fg-session-form > .fg-date-field { grid-column: 1 / -1 !important; }
+  #dlg .fg-session-form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  /* Jadwal admin: kalender melayang selebar kotak, tidak terjepit di kolom Tanggal */
+  #dlg .jd-line { position: relative; }
+  #dlg .jd-datewrap { position: static; }
+  #dlg #jdCal { position: absolute; z-index: 25; top: 100%; left: 0; font-size: 1rem; box-shadow: 0 18px 40px -12px #000; }
 </style>
 </head>
 <body>
@@ -457,11 +459,12 @@ const timeField = (name, label, v, keep) => { let options = name === 'start' ? S
 function calendar(box, { view, selected, marks, onPick, onNav, all, maxDate }) {
   const [y, m] = view.split('-').map(Number);
   const gap = (new Date(y, m - 1, 1).getDay() + 6) % 7, len = new Date(y, m, 0).getDate();
-  box.innerHTML = `<div class="flex items-center justify-between mb-1"><button type="button" class="btn !py-1" data-nav="-1" aria-label="Bulan sebelumnya">‹</button><b>${fmtMonth(view)}</b><button type="button" class="btn !py-1" data-nav="1" aria-label="Bulan berikutnya">›</button></div>
-    <div class="grid grid-cols-7 text-center">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<span class="text-xs text-slate-400">${d}</span>`).join('')}${'<span></span>'.repeat(gap)}${Array.from({ length: len }, (_, i) => {
+  box.classList.add('mcal');
+  box.innerHTML = `<div class="mc-head"><button type="button" class="btn !py-1" data-nav="-1" aria-label="Bulan sebelumnya">‹</button><b>${fmtMonth(view)}</b><button type="button" class="btn !py-1" data-nav="1" aria-label="Bulan berikutnya">›</button></div>
+    <div class="mc-grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<span class="mc-dow">${d}</span>`).join('')}${'<span></span>'.repeat(gap)}${Array.from({ length: len }, (_, i) => {
       const d = `${view}-${pad(i + 1)}`;
       const dis = maxDate && d > maxDate;
-      return `<button type="button" data-day="${d}" ${dis ? 'disabled aria-disabled="true"' : ''} class="day ${dis ? 'opacity-30 cursor-not-allowed pointer-events-none' : d === selected ? '!bg-cyan-400 text-slate-950 font-bold' : d === today() ? 'ring-1 ring-cyan-500' : ''}">${i + 1}${marks?.has(d) ? '<i class="absolute bottom-1 left-1/2 -ml-0.5 w-1 h-1 rounded-full bg-cyan-300"></i>' : ''}</button>`;
+      return `<button type="button" data-day="${d}" ${dis ? 'disabled aria-disabled="true"' : ''} class="day${d === selected ? ' is-sel' : ''}${d === today() ? ' is-today' : ''}">${i + 1}${marks?.has(d) ? '<i class="mc-dot"></i>' : ''}</button>`;
     }).join('')}</div>${all ? '<button type="button" data-day="" class="btn w-full mt-2">Semua tanggal bulan ini</button>' : ''}`;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
